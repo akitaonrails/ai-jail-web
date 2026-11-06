@@ -20,10 +20,10 @@
         "text": "תיקיית הבית שלכם ופרטי הגישה שבה. הסוכן מקבל תיקיית בית חדשה וריקה, כך ש-<code>~/.ssh</code> ו-<code>~/.aws</code> לא קיימים שם."
       },
       {
-        "text": "סודות ב-shell שלכם. הכלי ai-jail מצמצם את משתני הסביבה לרשימת היתרים קטנה, כך שטוקנים שיוצאו נשארים בחוץ. היוצא מן הכלל היחיד הוא מפתח ה-API של ה-harness שהופעל, למשל <code>ANTHROPIC_API_KEY</code> עבור Claude, שמועתק כברירת מחדל יחד עם ההתחברות שלו; <code>--no-agent-state</code> עוצר את זה."
+        "text": "סודות ב-shell שלכם. הכלי ai-jail מצמצם את משתני הסביבה לרשימת היתרים קטנה, כך שטוקנים שיוצאו נשארים בחוץ. עם ה-preset למפתחים (או <code>--agent-state</code>), מפתח ה-API של ה-harness שהופעל מועתק יחד עם ההתחברות שלו; <code>--no-agent-state</code> עוצר את זה. שמות של משתנים שאושרו ב-<code>ai-jail configure</code> שומרים על הדיסק רק את השם, ולעולם לא את הערך הסודי."
       },
       {
-        "text": "הרשת. היא סגורה, עם שני חריגים שעוברים דרך הפרוקסי המסנן: רשימה קצרה של registries של חבילות כשה-toolchains דלוקים, ברירת המחדל ב-Linux, ועבור <a class=\"link\" href=\"/install/#first\">סוכן מוכר</a>, ה-host של ה-API שלו, בשתי הפלטפורמות. hosts של טלמטריה נשארים סגורים. <code>--no-network</code> סוגר את שניהם."
+        "text": "הרשת. היא סגורה, עם שני חריגים שעוברים דרך הפרוקסי המסנן: רשימה קצרה של registries של חבילות כשה-toolchains דלוקים ב-Linux, ועבור <a class=\"link\" href=\"/install/#first\">סוכן מוכר</a>, ה-host של ה-API שלו, בשתי הפלטפורמות. hosts של טלמטריה נשארים סגורים. <code>--no-network</code> סוגר את שניהם."
       },
       {
         "text": "הזיכרון המשותף של המארח, שרת התצוגה ולוח ההעתקה שלכם. הפלט של הסוכן עובר דרך מסנן שזורק sequences של טרמינל שנוגעים בלוח ההעתקה או מתשאלים את הטרמינל."
@@ -32,7 +32,7 @@
         "text": "הקלדה לתוך הטרמינל שלכם. ב-Linux נחסמת הקריאה <code>TIOCSTI</code> שמזייפת הקשות, וב-macOS השליטה בטרמינל מוגבלת לטרמינל האחד שנוצר עבור ההרצה."
       },
       {
-        "text": "הכללים שלו עצמו. קובץ <code>.ai-jail</code> בתוך ריפוזיטורי נחשב לא אמין: הוא יכול להדק את ה-sandbox, ולעולם לא לפתוח אותו."
+        "text": "הכללים שלו עצמו. מדיניות שמורה יושבת מחוץ לעץ הקוד תחת <code>~/.config/ai-jail</code>, בהרשאות בעלים בלבד ומוסתרת מה-sandbox, כך שתהליך כלוא לא יכול לערוך את ההרשאות של עצמו להרצה הבאה. קובץ <code>.ai-jail</code> מסוג legacy בתוך ריפוזיטורי יכול רק להדק את ה-sandbox ולעולם לא לפתוח אותו."
       }
     ],
     "link": "איך כל שכבה עושה את זה"
@@ -46,10 +46,10 @@
       "title": "מה זה אומר על הנתונים שלכם",
       "items": [
         "סודות בתוך הפרויקט. קובץ <code>.env</code> בריפוזיטורי קריא, אלא אם מיסכתם אותו. <a class=\"link\" href=\"/configure/#secrets\">כך ממסכים קבצים</a>.",
-        "מיסוך מכסה רק נתיבים שקיימים כשה-sandbox עולה. קובץ סודות שנוצר מאוחר יותר, במהלך הסשן, לא מוסתר.",
-        "host מורשה זוכה לאמון מלא. מי שמתיר את <code>github.com</code> עם <code>--allow-host</code> נותן לסוכן לעשות push לכל ריפוזיטורי שם, לא רק לשלכם.",
+        "מיסוך מכסה רק נתיבים שקיימים כשה-sandbox עולה, וב-Linux מיסוך של קובץ נקשר מעל ה-inode הקיים בתוך עץ הקוד הפתוח לכתיבה. אם תהליך כלוא מנתק (unlink) או משנה שם מעל הנתיב הזה, הסוד המקורי במארח נשאר מוסתר אבל הנתיב החדש בעץ הקוד לא ממוסך. שמרו סודות אמיתיים מחוץ לעץ הקוד והזריקו אותם עם <code>--env-from-file</code> או עם <code>--secret</code>.",
+        "host מורשה זוכה לאמון מלא. מי שמתיר את <code>github.com</code> עם <code>--allow-host</code> נותן לסוכן לעשות push לכל ריפוזיטורי שפרטי הגישה שלכם מתירים. לגישה שתוחמה לריפוזיטורי, השתמשו ב-<code>ai-jail forge setup</code>.",
         "<code>--network</code> פותח את כל הרשת, ולכן כל מה שהסוכן יכול לקרוא, כולל הפרויקט שלכם, הוא יכול לשלוח החוצה.",
-        "הכלי ai-jail מעגן את ההתחברות של הסוכן עצמו כברירת מחדל, לקריאה וכתיבה, ולכן סוכן שהוטעה יכול להשתמש בה למשך ההרצה. הפרויקט מתעד את זה כפשרה לטובת הנוחות; <code>--no-agent-state</code> נותן הרצה ללא התחברות.",
+        "עם ה-preset למפתחים (או <code>--agent-state</code>), הכלי ai-jail מעגן את ההתחברות של הסוכן עצמו לקריאה וכתיבה, ולכן סוכן שהוטעה יכול להשתמש בה למשך ההרצה. הדגל <code>--no-agent-state</code> או ה-preset <code>Fully closed</code> נותנים הרצה ללא התחברות.",
         "git בצד המארח סומך על <code>.git/</code> של הפרויקט, שפתוח לכתיבה. תוכנית ששמה מופיע ב-<code>.git/config</code>, למשל ב-<code>core.fsmonitor</code> או ב-<code>core.pager</code>, או שהונחה ב-<code>.git/hooks/</code>, רצה בשמכם, מחוץ ל-sandbox, בפעם הבאה שפקודת git מתאימה רצה על המארח; ל-<code>core.fsmonitor</code> מספיק <code>git status</code> רגיל, גם כזה שהעורך שלכם מריץ ברקע, ושום דבר לא מופיע ב-<code>git diff</code>. <code>--lockdown</code> סוגר את זה בכך שהפרויקט הופך לקריאה בלבד, ו-<code>--map .git</code> שומר את הריפוזיטורי לקריאה בלבד בהרצה רגילה, במחיר של commit מבפנים. אחרי סשן שהפתיע אתכם, קראו את <code>.git/config</code> ורשמו את התוכן של <code>.git/hooks</code> עם כלי קבצים רגילים לפני שאתם מריצים git על המארח, כי <code>git config --list</code> בעצמו מפעיל את ה-pager שהוגדר.",
         "<code>--mask</code> ו-<code>--deny-path</code> משנים רק את מה שה-sandbox רואה. כל מה שמחוץ ל-sandbox ופועל בשם הסוכן עדיין קורא את הקבצים האמיתיים: ה-daemon של Docker תחת <code>--docker</code>, שרת MCP שמגיעים אליו דרך socket ממופה, או שירות שמאחורי <code>--forward-port</code>."
       ]
@@ -65,8 +65,8 @@
         "יציאה מסוננת היא TCP בלבד. אין UDP, ולכן תוכנית שצריכה אותו לא עובדת, וגם לא יכולה להדליף דרכו.",
         "DNS תחת <code>--allow-host</code>. ב-Linux, פתרון שמות בתוך ה-sandbox נכשל, ולכן אין ערוץ DNS החוצה. ב-macOS ה-resolver של המערכת לא מגודר, ולכן נשאר ערוץ DNS ברוחב פס נמוך, אותו פער ש-Anthropic מתעדת ב-sandbox-runtime שלה.",
         "הפרוקסי רואה את ה-host, את הפורט ואת התזמון של כל חיבור. מה שעובר בפנים נשאר בין שני הקצוות. <a class=\"link\" href=\"/how-it-works/#network\">איך בנויה היציאה המסוננת</a>.",
-        "פרטי גישה פנטום מעבירים את האמון אל ai-jail עצמו. עם <code>--secret</code>, בקשות אל ה-host שנקשר אליו עוברות דרך ai-jail בגלוי כדי שיוכל להכניס את המפתח האמיתי, והוא מצפין אותן מחדש בדרך החוצה. מנהרות לכל host אחר נשארות אטומות. זה מכסה רק לקוחות שיכולים לדבר HTTP רגיל עם הפרוקסי בשביל אותו host.",
-        "פרטי גישה שאתם מעבירים עם <code>--github</code>, <code>--aws</code>, <code>--kube</code>, <code>--gcloud</code> או <code>--docker-config</code>. קריאה בלבד מגינה על הקובץ מפני שינוי, לא על פרטי הגישה מפני שימוש: כל דבר בתוך ה-sandbox יכול לפעול בשמכם מול השירות הזה כל עוד הם בתוקף.",
+        "פרטי גישה פנטום מעבירים את האמון אל ai-jail עצמו. עם <code>--secret</code>, בקשות אל ה-host הציבורי או ה-host הפרטי המאושר שנקשר אליו עוברות דרך ai-jail בגלוי כדי שיוכל להכניס את המפתח האמיתי, והוא מצפין אותן מחדש בדרך החוצה. מנהרות לכל host אחר נשארות אטומות. זה מכסה רק לקוחות שיכולים לדבר HTTP רגיל עם הפרוקסי בשביל אותו host.",
+        "פרטי גישה שאתם מעבירים עם <code>--github</code>, <code>--aws</code>, <code>--kube</code>, <code>--gcloud</code> או <code>--docker-config</code>. קריאה בלבד מגינה על הקובץ מפני שינוי, לא על פרטי הגישה מפני שימוש: כל דבר בתוך ה-sandbox יכול לפעול בשמכם מול השירות הזה כל עוד הם בתוקף. עבור GitHub, הפקודה <code>ai-jail forge setup github-app</code> מנפיקה טוקן התקנה קצר-מועד שתוחם לריפוזיטורי בכל הפעלה במקום לחשוף את טוקן המארח שלכם.",
         "ב-macOS, הממשק <code>sandbox-exec</code> סומן על ידי Apple כ-deprecated ואינו שקול לבידוד שמתקבל ב-Linux. <a class=\"link\" href=\"/how-it-works/\">להבדלים ב-macOS</a>."
       ]
     },
@@ -78,7 +78,7 @@
   "switches": {
     "title": "מתגים שפותחים את החומה",
     "expand": "הצגת כל המתגים וההשלכות",
-    "lede": "כל מה שמופיע כאן כבוי עד שתדליקו אותו, חוץ משני מתגים שדלוקים כברירת מחדל: <code>--toolchains</code> ב-Linux ו-<code>--agent-state</code> בכל מקום. רובם נותנים לסוכן גישה אמיתית. <a class=\"link\" href=\"/configure/#switches\">איך מגדירים אותם מוסבר בעמוד ההגדרה</a>.",
+    "lede": "כל מה שמופיע כאן כבוי בהרצות לא אינטראקטיביות שלא הוגדרו, בעוד ש-<code>--toolchains</code> ב-Linux ו-<code>--agent-state</code> מסומנים מראש ב-preset האינטראקטיבי <code>For developers</code>. הרשאות רחבות מסומנות ב-<code>OPEN</code> ב-TUI ומבקשות אישור. <a class=\"link\" href=\"/configure/#switches\">איך מגדירים אותם מוסבר בעמוד ההגדרה</a>.",
     "head": {
       "flag": "מתג",
       "gives": "מה כל דבר שרץ ב-sandbox יכול לעשות אחר כך"
@@ -86,17 +86,17 @@
     "rows": [
       "לשלוח לכל מקום את כל מה שהוא יכול לקרוא, בלי הגבלה על התעבורה. ברירת המחדל מתירה רק את ה-host של ה-API של סוכן מוכר, וב-Linux גם את ה-registries של החבילות; <code>--allow-host</code> היא החלופה ההדוקה יותר.",
       "להגיע בדיוק ל-hosts שציינתם ולתת-הדומיינים שלהם, ב-TCP דרך פרוקסי מובנה. כל host ברשימה זוכה לאמון מלא. הרשימה שלכם מתווספת ל-host של ה-API של הסוכן; <code>--no-network</code> עם רשימה נותן לכם את הרשימה הזו בלבד.",
-      "להשתמש במלואו בשירות אחד שיושב על ה-loopback של המארח. כל מה ששרת ה-MCP, ה-socket של העורך או מסד הנתונים שבפורט הזה מקבלים, הסוכן יכול לבקש, בלי רשימת היתרים, בלי בדיקה ובלי רישום ביומן הביקורת. כל שאר הפורטים של המארח נשארים סגורים. רק ב-Linux, ונדחה יחד עם <code>--network</code>.",
-      "דלוק כברירת מחדל ב-Linux. להריץ את ה-toolchains שלכם: <code>~/.cargo/bin</code> ו-<code>~/.rustup</code> לקריאה בלבד, cache של תלויות ששייך לכלא תחת <code>~/.local/share/ai-jail/cache/</code> ושורד בין הרצות, ויציאה מסוננת ל-registries של חבילות. ה-caches האמיתיים של המארח לעולם לא מעוגנים. כבוי תחת <code>--lockdown</code> ועם <code>--no-toolchains</code>.",
+      "להשתמש במלואו בשירות אחד שיושב על ה-loopback של המארח, ב-Linux וב-macOS. כל מה ששרת ה-MCP, ה-socket של העורך או מסד הנתונים שבפורט הזה מקבלים, הסוכן יכול לבקש, בלי רשימת היתרים, בלי בדיקה ובלי רישום ביומן הביקורת. כל שאר הפורטים של המארח נשארים סגורים. נדחה יחד עם <code>--network</code>.",
+      "מסומן מראש ב-preset למפתחים ב-Linux. להריץ את ה-toolchains שלכם: <code>~/.cargo/bin</code> ו-<code>~/.rustup</code> לקריאה בלבד, cache של תלויות ששייך לכלא תחת <code>~/.local/share/ai-jail/cache/</code> ושורד בין הרצות, ויציאה מסוננת ל-registries של חבילות. ה-caches האמיתיים של המארח לעולם לא מעוגנים. כבוי תחת <code>--lockdown</code> ועם <code>--no-toolchains</code>.",
       "שום דבר חדש. הערך האמיתי של המפתח הזה אף פעם לא נכנס ל-sandbox: הסוכן רואה placeholder, והפרוקסי מחליף אותו בערך האמיתי רק בבקשות HTTP רגיל אל ה-host האחד שקשרתם אותו אליו. התהליך של ai-jail עצמו רואה את הבקשה הזאת בגלוי.",
       "שום דבר חדש. המתג הזה לא מחליש כלום: הוא כותב שורה אחת לכל הפעלה לקובץ במצב 0600 מחוץ ל-sandbox, כך שהסוכן אף פעם לא רואה אותו.",
-      "לפעול כ-root על המחשב שלכם דרך ה-daemon של Docker.",
-      "לפתוח את <code>/dev/kvm</code>, ממשק הווירטואליזציה של הקרנל, כדי ש-QEMU, Firecracker או האמולטור של Android ירוצו במהירות החומרה. בלינוקס בלבד. האורחים מקבלים רק את הרשת של ה-sandbox, ושום <code>/dev/net/tun</code> לא מועבר.",
+      "לפעול כ-root על המחשב שלכם דרך ה-daemon של Docker או של Podman.",
+      "לפתוח את <code>/dev/kvm</code>, ממשק הווירטואליזציה של הקרנל, כדי ש-QEMU, Firecracker או האמולטור של Android ירוצו במהירות החומרה. רק ב-Linux. האורחים מקבלים רק את הרשת של ה-sandbox, ושום <code>/dev/net/tun</code> לא מועבר.",
       "להקליט הקשות מקלדת ולצלם חלונות X11 אחרים.",
       "לבקש מה-user manager של systemd להריץ שירותים על המארח.",
-      "לקרוא את כל סביבת ה-shell שלכם, כולל הסודות. למפתחות API, <a class=\"link\" href=\"/configure/#secrets\"><code>--env-from-file</code></a> מעביר קובץ אחד במקום זה.",
-      "דלוק כברירת מחדל. להשתמש בהתחברות השמורה של הסוכן, למשל <code>~/.claude</code> של Claude או <code>~/.local/share/devin</code> ו-<code>~/.config/devin</code> של Devin, מעוגנות לקריאה וכתיבה, ובנוסף מפתח ה-API שלו שמועתק מה-shell שלכם כשהוא מוגדר, כך שהוא עולה מחובר. כל מה שרץ ב-sandbox יכול להשתמש בפרטי הגישה האלה למשך ההרצה. <code>--no-agent-state</code> נותן הרצה מבודדת, ללא התחברות; כבוי תחת <code>--lockdown</code>.",
-      "לפעול בשמכם ב-GitHub. תיקיית ההגדרות של <code>gh</code> מעוגנת לקריאה בלבד, וה-token הפעיל של github.com נקרא מה-keyring של המערכת במארח ומועבר כ-<code>GH_TOKEN</code> להרצה הזאת בלבד, אף פעם לא בשורת הפקודה או בדיסק. קריאה בלבד מגינה על הקובץ, וה-token ממשיך לעבוד כל עוד הוא בתוקף.",
+      "לקרוא את כל סביבת ה-shell שלכם, כולל הסודות. עדיף לאשר שמות של משתנים ספציפיים ב-<code>ai-jail configure</code> או להעביר קובץ אחד עם <a class=\"link\" href=\"/configure/#secrets\"><code>--env-from-file</code></a>.",
+      "מסומן מראש ב-preset למפתחים. להשתמש בהתחברות השמורה של הסוכן, למשל <code>~/.claude</code> של Claude או <code>~/.local/share/devin</code> ו-<code>~/.config/devin</code> של Devin, מעוגנות לקריאה וכתיבה, ובנוסף מפתח ה-API שלו שמועתק מה-shell שלכם כשהוא מוגדר, כך שהוא עולה מחובר. כל מה שרץ ב-sandbox יכול להשתמש בפרטי הגישה האלה למשך ההרצה. <code>--no-agent-state</code> נותן הרצה מבודדת, ללא התחברות; כבוי תחת <code>--lockdown</code>.",
+      "לפעול בשמכם בכל הריפוזיטוריז והארגונים שלכם ב-GitHub. תיקיית ההגדרות של <code>gh</code> מעוגנת לקריאה בלבד, וה-token הפעיל של github.com מועבר כ-<code>GH_TOKEN</code> דרך קובץ בזיכרון. לגישה לריפוזיטורי בודד, השתמשו במקום זה ב-<code>ai-jail forge setup github-app</code>.",
       "לפעול בשמכם ב-AWS עם <code>~/.aws</code>, מעוגן לקריאה בלבד.",
       "לפעול בשמכם בכל cluster שב-<code>~/.kube</code>, מעוגן לקריאה בלבד.",
       "לפעול בשמכם ב-Google Cloud עם <code>~/.config/gcloud</code>, מעוגן לקריאה בלבד.",
@@ -110,14 +110,14 @@
     "lede": "כלי sandbox שעולה בשקט במצב חלש ממה שביקשתם גרוע מכלי שעוצר עם שגיאה. במקרים האלה ai-jail עוצר.",
     "items": [
       "קובץ הגדרות שקיים, אבל לא תקין או לא קריא.",
-      "קובץ <code>.ai-jail</code> של פרויקט שהוא symlink. כשהקובץ הגלובלי <code>~/.ai-jail</code> הוא symlink, הולכים אחריו רק אם הוא מוביל לקובץ רגיל בבעלותכם, שאף אחד אחר לא יכול לכתוב אליו ושנמצא מחוץ לפרויקט.",
+      "קובץ <code>.ai-jail</code> בריפוזיטורי שהוא symlink, או קובץ הגדרות חיצוני או קובץ בקשה של עטיפה שהוא symlink,‏ hard link, בבעלות משתמש אחר או פתוח לכתיבה לקבוצה או לכולם.",
       "הדגל <code>--lockdown</code> כש-Landlock, כללי מערכת הקבצים של הקרנל עצמו, חסר, חלקי או לא מצליח לחול. גם הצירוף <code>--lockdown --no-landlock</code> נדחה.",
       "הדגל <code>--allow-tcp-port</code>. הממשק הזה לא מסוגל להגביל UDP, ולכן הדגל מתקבל לצורכי תאימות, ההפעלה נכשלת, והשגיאה מפנה אל <code>--allow-host</code>.",
       "<code>--network</code> יחד עם <code>--allow-host</code>, או <code>--browser</code> עם <code>--allow-host</code>. השניים סותרים זה את זה, ולכן ai-jail מסרב לעלות.",
-      "<code>--forward-port</code> יחד עם <code>--network</code>, כשה-loopback של המארח כבר נגיש; מחוץ ל-Linux; ולפורט 0 או לפורט מתחת ל-1024, שה-sandbox לא יכול לקשור. ערך <code>forward_ports</code> בטבלת הבסיס של הקובץ הגלובלי נתקל בשני הראשונים בכל הפעלה של דפדפן ובכל הפעלה ב-macOS.",
+      "<code>--forward-port</code> או <code>--publish-port</code> יחד עם <code>--network</code>, כשה-loopback של המארח כבר משותף; ולפורט 0 או לפורט מתחת ל-1024, שה-sandbox לא יכול לקשור.",
       "קובץ של <code>--env-from-file</code> שהוא symlink, שקריא לקבוצה שלו או לכולם, שבבעלות מישהו אחר או שנמצא בתוך הפרויקט.",
       "ערך של <code>BWRAP_BIN</code> שמצביע על קובץ בינארי של bubblewrap שמישהו שאינו root יכול היה להחליף. הערך לא נלקח בחשבון ומודפסת אזהרה, ואם אין bubblewrap אמין ההפעלה נכשלת.",
-      "overlay שלא ניתן להקים: מקור חסר, יעד שחופף למיפוי אחר, או כשל באחסון. מגרסה 2.4 ההפעלה נעצרת במקום ליפול ל-bind רגיל של קריאה וכתיבה על הקבצים האמיתיים."
+      "עיגון תיקייה שמור, מפתח SSH או קישור forge שזהות ה-inode או זהות הריפוזיטורי שלהם השתנתה מאז שאישרתם אותם, או משתנה סביבה מאושר שאינו מוגדר בזמן ההפעלה."
     ],
     "counter": {
       "title": "איפה הוא רק מזהיר",
@@ -140,27 +140,22 @@
     ],
     "audit": {
       "title": "ביקורת בגלוי",
-      "text": "לפני גרסה 1.0 הפרויקט <a class=\"link\" href=\"https://github.com/akitaonrails/ai-jail/blob/master/docs/AUDIT_1.0_SECURITY.md\">ערך ביקורת על עצמו</a> ופרסם את הדוחות. ב-{date} פורסמו בריפוזיטורי שתי ביקורות קוד בלתי תלויות של גרסה 2.3.0, עם השוואה ותוכנית תיקון: <a class=\"link\" href=\"https://github.com/akitaonrails/ai-jail/blob/master/docs/SECURITY_AUDIT_2026-09-30.md\">ביקורת A</a>, שלפי הכותרת שלה נערכה על ידי מודל AI, ו-<a class=\"link\" href=\"https://github.com/akitaonrails/ai-jail/blob/master/docs/SECURITY_AUDIT_2026-09-30_B.md\">ביקורת B</a>. הן הניבו שני advisories ב-GitHub, <a class=\"link\" href=\"https://github.com/akitaonrails/ai-jail/security/advisories/GHSA-w976-gw52-hvx2\">GHSA-w976-gw52-hvx2</a> ו-<a class=\"link\" href=\"https://github.com/akitaonrails/ai-jail/security/advisories/GHSA-frgp-q3qc-g78p\">GHSA-frgp-q3qc-g78p</a>, ושניהם נסגרו בגרסה 2.4.0 עם בדיקות רגרסיה. אף חברה חיצונית לא ערכה ביקורת על ai-jail. מה זה אומר בשבילכם: ai-jail רק מוריד דברים מההרצה, ולא מוסיף שום דבר שלא הדלקתם. באג בו משאיר פרצה בחומה, ולסוכן שמאחורי הפרצה הזאת יש לכל היותר מה שהיה לו בלי ai-jail."
+      "text": "לפני גרסה 1.0 הפרויקט <a class=\"link\" href=\"https://github.com/akitaonrails/ai-jail/blob/master/docs/AUDIT_1.0_SECURITY.md\">ערך ביקורת על עצמו</a> ופרסם את הדוחות. ב-{date} פורסמו בריפוזיטורי שתי ביקורות קוד בלתי תלויות של גרסה 2.3.0, עם השוואה ותוכנית תיקון: <a class=\"link\" href=\"https://github.com/akitaonrails/ai-jail/blob/master/docs/SECURITY_AUDIT_2026-09-30.md\">ביקורת A</a>, שלפי הכותרת שלה נערכה על ידי מודל AI, ו-<a class=\"link\" href=\"https://github.com/akitaonrails/ai-jail/blob/master/docs/SECURITY_AUDIT_2026-09-30_B.md\">ביקורת B</a>. הן הניבו שני advisories ב-GitHub, <a class=\"link\" href=\"https://github.com/akitaonrails/ai-jail/security/advisories/GHSA-w976-gw52-hvx2\">GHSA-w976-gw52-hvx2</a> ו-<a class=\"link\" href=\"https://github.com/akitaonrails/ai-jail/security/advisories/GHSA-frgp-q3qc-g78p\">GHSA-frgp-q3qc-g78p</a>, ושניהם נסגרו בגרסה 2.4.0 עם בדיקות רגרסיה. שני advisories נוספים, <a class=\"link\" href=\"https://github.com/akitaonrails/ai-jail/security/advisories/GHSA-v2fr-83mr-f9cg\">GHSA-v2fr-83mr-f9cg</a> ו-<a class=\"link\" href=\"https://github.com/akitaonrails/ai-jail/security/advisories/GHSA-2gq6-9rhj-xrg4\">GHSA-2gq6-9rhj-xrg4</a>, נסגרו בגרסאות 2.11.0 ו-2.13.0. אף חברה חיצונית לא ערכה ביקורת על ai-jail."
     },
     "fixes": {
       "title": "תיקוני אבטחה אחרונים",
       "items": [
-        "2.9.0: <code>--x11</code> לבדו מעביר X11 פנימה. קודם, בלי <code>--display</code>, הוא לא עשה כלום, בשקט.",
-        "2.9.0: השמירה האוטומטית כבר לא כותבת לקובץ הפרויקט הפעלות יזומות שהטעינה הלא אמינה דוחה אחר כך, ולכן קובץ שנשמר לא מציג אזהרה בהרצה הבאה.",
-        "2.9.0: macOS: Codex עולה שוב תחת Seatbelt עם shim פרטי של <code>ps</code> במקום ה-<code>ps</code> ה-setuid של המארח.",
-        "2.8.0: macOS: פרופיל ה-seatbelt שומר על ההתחברות של Claude Code ב-Keychain ומתיר את ה-socket של הבקרה של Codex, כך ששניהם עולים כשהם מחוברים.",
-        "2.8.0: בקשות למיקום הסמן מ-launcher נענות על ידי הטרמינל הווירטואלי, כך ש-launchers כבר לא נתקעים.",
-        "2.6.2: <code>--lockdown</code> תמיד מבודד את ה-network namespace, גם עם <code>--network</code>. קודם, הצמד הסותר הזה השאיר את ה-namespace משותף.",
-        "2.6.2: הערכים של <code>--env</code> ו-<code>--env-from-file</code> כבר לא יושבים בשורת הפקודה של ה-launcher, שבה כל תהליך שרץ בשמכם יכול היה לקרוא אותם. הם עוברים דרך קובץ בזיכרון.",
-        "2.4.0: מטא-דאטה של worktree בריפוזיטורי כבר לא יכול לעגן תיקייה שרירותית במארח לקריאה וכתיבה.",
-        "2.4.0: רשומה כפולה בסביבה כבר לא מכניסה את הערך האמיתי של מפתח <code>--secret</code> לתוך ה-sandbox.",
-        "2.4.0: פקודת דפדפן בקובץ <code>.ai-jail</code> לא אמין של פרויקט כבר לא מבטלת lockdown.",
-        "2.4.0: <code>TIOCSTI</code> מושווה כפי שהקרנל קורא אותו, ב-32 ביט, כך שגרסה עם ביט גבוה כבר לא עוברת את seccomp.",
-        "2.4.0: Landlock מגדר sockets אבסטרקטיים של Unix וסיגנלים בקרנלים 6.12 ומעלה.",
-        "2.4.0: macOS: הגישה לטרמינל מוגבלת לטרמינלים של ההרצה הזאת, ולא לכל <code>/dev/ttys*</code>.",
-        "2.4.0: macOS: נתיבים עם <code>--mask</code> נדחים גם לכתיבה, ולא רק לקריאה.",
-        "2.4.0: מסנן הפלט כבר לא קורס על ESC כפול, שיכול היה להגניב דרכו כתיבה ללוח ההעתקה.",
-        "2.4.0: פתחי הבדיקה של הפרוקסי לא נכללים יותר ב-builds של release."
+        "3.2.0: ה-TUI האינטראקטיבי שומר ישירות ממסך סקירת הגישה, מונע כל פער בין הסקירה למדיניות שנשמרת, משאיר חלונות אישור שבהם ברירת המחדל היא ביטול על הרשאות <code>OPEN</code> ומאמת קישורי forge מיד לפני ההפעלה.",
+        "3.1.0: ממשק onboarding קבוע ב-Ratatui וממשק <code>configure</code> עם תוויות <code>ALLOWED</code>,‏ <code>CLOSED</code> ו-<code>OPEN</code> קריאות גם במונוכרום, בורר שמות של משתני סביבה שלעולם לא מציג או שומר ערכים, דפדפן תיקיות עם אימות inode וגילוי מפורש של sockets עבור Docker/Podman.",
+        "3.0.1: חוזה אינטגרציה שנכשל סגור לעטיפות (<code>--harness</code>, <code>--request-file</code>, <code>capabilities --json</code>, <code>status --json</code>) כך שעטיפות כמו <code>ai-memory</code> יכולות לבקש גישה בלי להעניק אותה בעצמן.",
+        "3.0.0: המדיניות האמינה הועברה מחוץ לעץ הקוד אל <code>~/.config/ai-jail</code>; קובצי <code>.ai-jail</code> בתוך הריפוזיטורי תורמים כעת רק הגבלות מונוטוניות בזמן ההעברה. נוספו טוקנים של <code>ai-jail forge</code> שתוחמו לריפוזיטורי ו-SSH עם מפתחות נבחרים והגבלות יעד.",
+        "2.15.0: נוספו הפעלות יזומות מצומצמות ב-macOS (<code>--macos-trustd</code>, <code>--allow-pty</code>, <code>--allow-loopback-listen</code>) ונשמרו כללי Seatbelt עבור נתיבים ממופים שאינם קיימים בזמן ההפעלה.",
+        "2.14.0: נוספו חלונות אישור ב-opt-in לדסקטופ ב-Linux (<code>--prompt-hosts</code>) עם קיבוע תשובות DNS וסינון תוויות בהתראות.",
+        "2.13.0: נוסף <code>--publish-port</code> ב-Linux, הוסרו רצפי בקרה מסוג C1 המקודדים ב-UTF-8 במסנן פלט הטרמינל, ונוספה אזהרה כשקובץ פרויקט לא אמין בוחר harness מוכר (<a class=\"link\" href=\"https://github.com/akitaonrails/ai-jail/security/advisories/GHSA-v2fr-83mr-f9cg\">GHSA-v2fr-83mr-f9cg</a>).",
+        "2.11.0: הוקשח סינון רצפי הבקרה של הטרמינל, נקבע סדר עיגון מהאב לבן, נוספה נעילה של יומן הביקורת ותועדה התנהגות קישור ה-inode ב-Linux עבור נתיבים ממוסכים (<a class=\"link\" href=\"https://github.com/akitaonrails/ai-jail/security/advisories/GHSA-2gq6-9rhj-xrg4\">GHSA-2gq6-9rhj-xrg4</a>).",
+        "2.9.0: <code>--x11</code> לבדו מעביר X11 פנימה, שמירה אוטומטית לעולם לא כותבת הפעלות יזומות לא אמינות לקובץ פרויקט, ו-Codex ב-macOS משתמש ב-shim פרטי של <code>ps</code>.",
+        "2.6.2: <code>--lockdown</code> תמיד מבודד את ה-network namespace גם עם <code>--network</code>, והערכים של <code>--env</code> עוברים דרך קובץ בזיכרון במקום בשורת הפקודה של ה-launcher.",
+        "2.4.0: נסגרו <a class=\"link\" href=\"https://github.com/akitaonrails/ai-jail/security/advisories/GHSA-w976-gw52-hvx2\">GHSA-w976-gw52-hvx2</a> ו-<a class=\"link\" href=\"https://github.com/akitaonrails/ai-jail/security/advisories/GHSA-frgp-q3qc-g78p\">GHSA-frgp-q3qc-g78p</a> בעיגוני worktree, קדימות של סודות פנטום, השוואת <code>TIOCSTI</code> ב-32 ביט וגידור sockets אבסטרקטיים ב-Landlock V6."
       ]
     },
     "release": {
@@ -170,7 +165,7 @@
         "כל GitHub Action מקובע ל-SHA של commit, וה-actions מוגבלים לרשימת היתרים.",
         "ה-builds משתמשים ב-toolchain מקובע של Rust ובתלויות עם <code>--locked</code>.",
         "הקבצים הבינאריים של macOS חתומים ועברו notarization של Apple.",
-        "לכל ארכיון מצורף checksum מסוג SHA-256, ושלב הפרסום בודק אותם שוב."
+        "לכל ארכיון וחבילת <code>.deb</code> מצורף checksum מסוג SHA-256, ושלב הפרסום בודק אותם שוב."
       ]
     },
     "missing": {
@@ -207,7 +202,7 @@
       },
       {
         "q": "הוא עבר ביקורת?",
-        "a": "בגלוי. הפרויקט ערך ביקורת על עצמו לפני גרסה 1.0, ובספטמבר 2026 פורסמו בריפוזיטורי שתי ביקורות קוד בלתי תלויות של גרסה 2.3.0; גרסה 2.4.0 סגרה את שני ה-advisories שהן הניבו. אף חברה חיצונית לא ערכה ביקורת על הכלי. הקוד פתוח ברישיון GPL 3.0, ודיווחים פרטיים על פגיעויות יתקבלו בברכה."
+        "a": "בגלוי, על ידי הפרויקט עצמו לפני גרסה 1.0 ובשתי ביקורות קוד בלתי תלויות של גרסה 2.3.0 שפורסמו בריפוזיטורי בספטמבר 2026; גרסאות 2.4.0, 2.11.0 ו-2.13.0 סגרו את ה-advisories שפורסמו עם בדיקות רגרסיה. אף חברה חיצונית לא ערכה ביקורת על הכלי. הקוד פתוח ברישיון GPL 3.0, ודיווחים פרטיים על פגיעויות יתקבלו בברכה."
       }
     ]
   },

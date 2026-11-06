@@ -42,7 +42,7 @@
       },
       {
         "title": "פותחים את מה שהמשימה צריכה",
-        "text": "Claude Code, Codex, Gemini, Grok ו-Devin עולים מחוברים ומגיעים ל-host של ה-API שלהם. דגל, אפשרות שמקלידים אחרי <code>ai-jail</code>, פותח יותר: <code>--allow-host</code> מוסיף hosts, <code>--network</code> פותח את הכול."
+        "text": "בהרצה האינטראקטיבית הראשונה, ai-jail פותח מסך הגדרה ויזואלי בטרמינל עם ה-preset <code>For developers</code> מסומן מראש, כך ש-Claude Code,‏ Codex,‏ Gemini,‏ Grok ו-Devin עולים מחוברים ומגיעים ל-host של ה-API שלהם. אפשר לפתוח מחדש את <code>ai-jail configure</code> בכל רגע, או להעביר ישירות דגלים כמו <code>--allow-host</code> ו-<code>--network</code>."
       }
     ]
   },
@@ -54,8 +54,8 @@
     "link": "להשוואה המלאה"
   },
   "defaults": {
-    "title": "מה מקבלים בלי שום הגדרה",
-    "lede": "כל מה שמגיע למחשב שלכם כבוי עד שמדליקים אותו, חוץ מההתחברות של הסוכן עצמו, ה-host של ה-API שלו, ה-toolchains שלכם (ב-Linux) וה-registries של החבילות שלהם, ולכל אחד מהם יש מתג <code>--no-</code>. כתיבות מחוץ לפרויקט נשמרות בזיכרון ונעלמות בסוף הסשן.",
+    "title": "מה מקבלים עם ה-preset למפתחים",
+    "lede": "בהרצה האינטראקטיבית הראשונה, ה-preset <code>For developers</code> משאיר כבוי את כל מה שמגיע למחשב שלכם, חוץ מההתחברות של הסוכן עצמו, ה-host של ה-API שלו, ה-toolchains שלכם (ב-Linux) וה-registries של החבילות שלהם, בתוספת אישור אופציונלי לטוקן GitHub מהמארח. פרופילים שמורים יושבים מחוץ לריפוזיטורי תחת <code>~/.config/ai-jail</code>, וכתיבות מחוץ לפרויקט נשמרות בזיכרון ונעלמות בסוף הסשן.",
     "inside": [
       {
         "text": "הפרויקט שלכם, לקריאה וכתיבה, בנתיב האמיתי שלו"
@@ -86,16 +86,19 @@
     ],
     "optin": [
       {
-        "text": "<code>--allow-host</code> ל-hosts נוספים, <code>--forward-port</code> לשירות מקומי אחד, <code>--network</code> לכל הרשת"
+        "text": "<code>ai-jail configure</code> לבחירה ויזואלית של תיקיות, שמות של משתני סביבה או מפתחות SSH נבחרים"
       },
       {
-        "text": "<code>--ssh</code>, <code>--gpu</code>, <code>--display</code>, <code>--docker</code> ועוד"
+        "text": "<code>--allow-host</code>, <code>--allow-private-host</code>, <code>--forward-port</code>, <code>--publish-port</code>, <code>--prompt-hosts</code> או <code>--network</code>"
+      },
+      {
+        "text": "<code>ai-jail forge setup</code> לטוקנים שתוחמו לריפוזיטורי, ועוד <code>--gpu</code>, <code>--display</code>, <code>--docker</code> ועוד"
       }
     ],
     "link": "כל המתגים"
   },
   "how": {
-    "text": "ai-jail הוא תוכנה קטנה אחת, בלי daemon ובלי root. ב-Linux הוא בונה את החומות מיכולות של הקרנל: bubblewrap ל-namespaces ולעיגונים, ועוד Landlock, seccomp ומגבלות משאבים כשהקרנל מספק אותם. ב-macOS הוא מתרגם את מה שהפלטפורמה תומכת בו לפרופיל <code>sandbox-exec</code> דק יותר. הסוכן משתמש בקומפיילרים וב-runtimes שכבר על המחשב שלכם, וכברירת מחדל קובץ <code>.ai-jail</code> בתוך ריפוזיטורי יכול רק להדק את הכלא, לעולם לא לפתוח אותו.",
+    "text": "ai-jail הוא תוכנה קטנה אחת, בלי daemon ובלי root. ב-Linux הוא בונה את החומות מיכולות של הקרנל: bubblewrap ל-namespaces ולעיגונים, ועוד Landlock, seccomp ומגבלות משאבים כשהקרנל מספק אותם. ב-macOS הוא מתרגם את מה שהפלטפורמה תומכת בו לפרופיל <code>sandbox-exec</code> דק יותר. מדיניות אמינה נשמרת מחוץ לעץ הקוד ב-<code>~/.config/ai-jail</code>, וקובץ <code>.ai-jail</code> מסוג legacy בתוך ריפוזיטורי יכול רק להדק את הכלא ולעולם לא לפתוח אותו.",
     "link": "איך השכבות עובדות"
   },
   "limits": {
@@ -105,7 +108,7 @@
   },
   "pair": {
     "title": "עובד יחד עם ai-memory",
-    "text": "ai-memory נותן לסוכנים שלכם זיכרון לטווח ארוך, ו-ai-jail משאיר אותם בתא. ai-jail מזהה את ה-launcher של <code>ai-memory run</code> ומחיל את המדיניות של הסוכן שמאחוריו.",
+    "text": "ai-memory נותן לסוכנים שלכם זיכרון לטווח ארוך, ו-ai-jail משאיר אותם בתא. דרך חוזה העטיפה המובנה (<code>--harness</code> ו-<code>--request-file</code>),‏ ai-memory מצהיר על הסוכן ועל הגישה שהוא צריך, ו-ai-jail מאפשר לכם לבחון ולאשר את הבקשות האלה באותו ממשק הגדרה.",
     "link": "לאתר aimemory.sh"
   },
   "faq": {
@@ -117,7 +120,7 @@
       },
       {
         "q": "באילו סוכנים זה תומך?",
-        "a": "כל פקודה. הוא יודע איפה Claude Code, Codex, Gemini CLI, OpenCode, Antigravity, Kimi, Kiro, Prime Agent, Devin, Crush, Grok, jcode, pi, aider, SoulForge ו-omp שומרים את ההתחברות שלהם, ומעגן אותה כברירת מחדל. <a class=\"link\" href=\"/install/#agents\">הטבלה בעמוד ההתקנה</a> מפרטת מה כל אחד מקבל, ו-<code>ai-jail bash</code> פותח לכם shell בתוך הכלא כדי להסתכל מסביב."
+        "a": "כל פקודה. הוא יודע איפה Claude Code, Codex, Gemini CLI, OpenCode, Antigravity, Kimi, Kiro, Prime Agent, Devin, Crush, Grok, jcode, pi, aider, SoulForge ו-omp שומרים את ההתחברות שלהם, ומציע אותה ב-preset למפתחים בהרצה הראשונה. <a class=\"link\" href=\"/install/#agents\">הטבלה בעמוד ההתקנה</a> מפרטת מה כל אחד מקבל, ו-<code>ai-jail bash</code> פותח לכם shell בתוך הכלא כדי להסתכל מסביב."
       },
       {
         "q": "זה עובד ב-Windows?",

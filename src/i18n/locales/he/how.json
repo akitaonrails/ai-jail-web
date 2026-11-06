@@ -18,7 +18,7 @@
     "steps": [
       {
         "title": "הוא קורא את הכללים שלכם",
-        "text": "הקובץ <code>~/.ai-jail</code> שלכם נחשב אמין. קובץ <code>.ai-jail</code> שנמצא בתוך הפרויקט נחשב לא אמין: הוא יכול להדק את ה-sandbox, ולעולם לא לפתוח אותו. דגלים בשורת הפקודה גוברים על שניהם."
+        "text": "הכלי ai-jail קורא את המאגר האמין שלכם תחת <code>~/.config/ai-jail</code> (הקובץ <code>config.toml</code> ופרופילים לפי פרויקט תחת <code>projects/</code>), שיושב מחוץ לעץ הקוד ומוסתר מה-sandbox. בהרצה האינטראקטיבית הראשונה של סוכן מוכר, הוא פותח קודם את ממשק ההגדרה בטרמינל. קובץ <code>.ai-jail</code> מסוג legacy בתוך ריפוזיטורי יכול רק להדק את ה-sandbox ולעולם לא לפתוח אותו. דגלים בשורת הפקודה גוברים על כולם."
       },
       {
         "title": "הוא בונה את ה-sandbox",
@@ -49,7 +49,7 @@
         "name": "מערכת קבצים",
         "tag": "עיגונים",
         "is": "בתוך ה-namespace קיים רק מה ש-ai-jail מעגן. הפרויקט זמין לקריאה וכתיבה בנתיב האמיתי שלו, ותיקיות מערכת כמו <code>/usr</code> זמינות לקריאה בלבד. תיקיית הבית ו-<code>/tmp</code> חדשות ומוחזקות בזיכרון. <a class=\"link\" href=\"/configure/#toolchains\">ה-toolchains שיש לכם</a> (mise, cargo, ה-caches של npm) ממופים לתוך תיקיית הבית החדשה הזו, לקריאה בלבד או כ-cache ששייך לכלא.",
-        "stops": "התיקיות <code>~/.ssh</code>, <code>~/.aws</code>, <code>~/.gnupg</code>, <code>~/.docker</code> והפרופילים של הדפדפן נמצאים ברשימה מובנית של נתיבים שלעולם לא מעוגנים. תיקיית המצב של ה-harness עצמו, למשל <code>~/.claude</code> של Claude, היא היוצא מן הכלל: ai-jail מעגן אותה כברירת מחדל לקריאה וכתיבה כדי שהסוכן יעלה מחובר, ו-<code>--no-agent-state</code> משאיר אותה בחוץ. כל מה שנכתב מחוץ לפרויקט נעלם בסוף הסשן."
+        "stops": "התיקיות <code>~/.ssh</code>, <code>~/.aws</code>, <code>~/.gnupg</code>, <code>~/.docker</code>, הפרופילים של הדפדפן ו-<code>~/.config/ai-jail</code> נמצאים ברשימה מובנית של נתיבים שלעולם לא מעוגנים. עם ה-preset למפתחים (או <code>--agent-state</code>), תיקיית המצב של ה-harness עצמו כמו <code>~/.claude</code> מעוגנת לקריאה וכתיבה כדי שהסוכן יעלה מחובר, ו-<code>--no-agent-state</code> משאיר אותה בחוץ. כל מה שנכתב מחוץ לפרויקט נעלם בסוף הסשן."
       },
       {
         "name": "Landlock",
@@ -73,29 +73,29 @@
         "name": "רשימת היתרים לסביבה",
         "tag": "מה שנכנס",
         "is": "ה-shell שלכם מלא במשתנים, וחלק מהם הם מפתחות API. לפני ההפעלה ai-jail מנקה את הסביבה ומעביר רק רשימה קצרה: <code>PATH</code>, <code>HOME</code>, <code>TERM</code>, הגדרות locale, פרוקסי ותעודות.",
-        "stops": "טוקנים ופרטי גישה לענן שיוצאו ב-shell שלכם לא מגיעים לסוכן, חוץ ממפתח ה-API של ה-harness שהופעל, למשל <code>ANTHROPIC_API_KEY</code> עבור Claude, שמועתק כברירת מחדל יחד עם ההתחברות שלו; <code>--no-agent-state</code> עוצר את זה. כשמשימה צריכה משתנה אחר, מעבירים אותו לפי שם בעזרת <code>--env</code>."
+        "stops": "טוקנים ופרטי גישה לענן שיוצאו ב-shell שלכם לא מגיעים לסוכן, חוץ ממפתח ה-API של ה-harness שהופעל כשמצב הסוכן דלוק, או שמות של משתנים שאתם מאשרים במפורש ב-<code>ai-jail configure</code> או מעבירים עם <code>--env</code>."
       },
       {
         "name": "פרוקסי לטרמינל",
         "tag": "מה שיוצא",
         "is": "הסוכן רץ מאחורי פסאודו-טרמינל משלו, וכל מה שהוא מדפיס עובר דרך parser של טרמינל לפני שהוא מגיע למסך שלכם. אותו פרוקסי מצייר את שורת הסטטוס של ai-jail בשורה התחתונה.",
-        "stops": "הפרוקסי מסנן escape sequences שנוגעים בלוח ההעתקה שלכם או מתשאלים את הטרמינל. בתוך tmux או zellij הוא מכבה את עצמו, כי טרמינלים מקוננים רבים על שינוי גודל."
+        "stops": "הפרוקסי מסנן escape sequences שנוגעים בלוח ההעתקה שלכם או מתשאלים את הטרמינל, כולל רצפי בקרה מסוג C1 המקודדים ב-UTF-8. בתוך tmux או zellij הוא מכבה את עצמו, כי טרמינלים מקוננים רבים על שינוי גודל."
       }
     ]
   },
   "egress": {
     "title": "שלוש דרכים אל הרשת",
-    "lede": "כל הפעלה בוחרת אחד משלושה מצבי רשת. ברירת המחדל היא המצב ההדוק ביותר: בלי יציאה, חוץ ממה שהפרוקסי המסנן מעביר, כלומר <a class=\"link\" href=\"/install/#first\">ה-host של ה-API של סוכן מוכר</a> בשתי הפלטפורמות, וב-Linux כשה-toolchains דלוקים (ברירת המחדל) גם רשימה קצרה של registries של חבילות. שני האחרים הם דגלים שמעבירים בכוונה.",
+    "lede": "כל הפעלה בוחרת אחד משלושה מצבי רשת. ברירת המחדל היא המצב ההדוק ביותר: בלי יציאה, חוץ ממה שהפרוקסי המסנן מעביר, כלומר <a class=\"link\" href=\"/install/#first\">ה-host של ה-API של סוכן מוכר</a> בשתי הפלטפורמות, וב-Linux כשה-toolchains דלוקים גם רשימה קצרה של registries של חבילות. שני האחרים הם מתגים שמפעילים ב-<code>ai-jail configure</code> או בשורת הפקודה.",
     "alt": "שלושה חלקים, משמאל לימין. כבויה: שבב הסוכן בתוך חומה סגורה, ובחוץ ענן מעומעם וחסום. מסוננת: שער קטן בחומה מוביל לתיבת פרוקסי, שמתחברת לענן בצבע ציאן עם הכיתוב api.anthropic.com, בזמן שענן שני נשאר מעומעם וחסום. פתוחה: צד הרשת של החומה חסר, והשבב מתחבר ישירות לענן.",
     "caption": "כבויה היא ברירת המחדל, עם שער אחד ל-host של ה-API של הסוכן עצמו, וב-Linux גם ל-registries. מסוננת פותחת שער רק ל-hosts בשם. פתוחה מסירה את החומה בצד הרשת.",
     "modes": [
       {
         "title": "כבויה",
-        "text": "ברירת המחדל. ה-sandbox מקבל network namespace פרטי בלי שום יציאה, חוץ מדרך הפרוקסי המסנן. ל<a class=\"link\" href=\"/install/#first\">סוכן מוכר</a> הפרוקסי מעביר את ה-host של ה-API שלו, ב-Linux וב-macOS, ולכן <code>ai-jail claude</code> חשוף עובד. ב-Linux, כשה-toolchains דלוקים (ברירת המחדל), הוא מעביר גם <a class=\"link\" href=\"/configure/#toolchains\">רשימה קבועה של registries של חבילות</a>, ולכן <code>npm install</code> ו-<code>cargo build</code> עובדים; ב-macOS ה-registries נשארים סגורים. <code>--no-network</code> מנתק לגמרי."
+        "text": "ברירת המחדל. ה-sandbox מקבל network namespace פרטי בלי שום יציאה, חוץ מדרך הפרוקסי המסנן. ל<a class=\"link\" href=\"/install/#first\">סוכן מוכר</a> הפרוקסי מעביר את ה-host של ה-API שלו, ב-Linux וב-macOS, ולכן <code>ai-jail claude</code> חשוף עובד. ב-Linux, כשה-toolchains דלוקים, הוא מעביר גם <a class=\"link\" href=\"/configure/#toolchains\">רשימה קבועה של registries של חבילות</a>, ולכן <code>npm install</code> ו-<code>cargo build</code> עובדים; ב-macOS ה-registries נשארים סגורים. <code>--no-network</code> מנתק לגמרי."
       },
       {
         "title": "מסוננת",
-        "text": "<code>--allow-host HOST</code>, אפשר לחזור עליו. ה-namespace נשאר סגור. גשר קטן בפנים מעביר את התעבורה לפרוקסי CONNECT בחוץ, שמחייג רק ל-hosts שברשימה ולתת-הדומיינים שלהם. הפרוקסי פותר כל שם פעם אחת, בחוץ, ומחייג לכתובת שבדק. הכלי ai-jail מגדיר <code>http_proxy</code> בפנים, ותוכנית שמתעלמת ממנו לא מגיעה לשום מקום."
+        "text": "<code>--allow-host HOST</code> (או <code>--allow-private-host HOST</code> לשירותים באירוח עצמי על כתובות IP פרטיות), אפשר לחזור עליו. ה-namespace נשאר סגור; גשר קטן בפנים מעביר את התעבורה לפרוקסי CONNECT בחוץ, שמחייג רק ל-hosts שברשימה ולתת-הדומיינים שלהם. ב-Linux, הדגל <code>--prompt-hosts</code> יכול גם לשאול דרך התראת דסקטופ כשה-sandbox מתחבר ל-host שלא ברשימה. הפרוקסי פותר כל שם פעם אחת, בחוץ, ומחייג לכתובת שבדק."
       },
       {
         "title": "פתוחה",
@@ -152,13 +152,13 @@
       },
       {
         "what": "רשת",
-        "linux": "סגורה כברירת מחדל: בלי יציאה, חוץ מה-host של ה-API של סוכן מוכר ומה-registries של החבילות שמותרים כשה-toolchains דלוקים. <code>--allow-host</code> או <code>--network</code> פותחים יותר, <code>--forward-port</code> מעביר פורט אחד מה-loopback של המארח, <code>--no-network</code> סוגר הכול. תחת <code>--lockdown</code> הרשת הפתוחה חסומה תמיד, גם עם <code>--network</code>.",
-        "macos": "אותה ברירת מחדל ואותם דגלים, כולל ה-host של ה-API של הסוכן המוכר, אבל בלי <code>--forward-port</code>, בלי ה-registries ובלי מיפויי ה-cache של ה-toolchains, שקיימים רק ב-Linux. גם כאן lockdown חוסם את הרשת הפתוחה."
+        "linux": "סגורה כברירת מחדל: בלי יציאה, חוץ מה-host של ה-API של סוכן מוכר ומה-registries של החבילות שמותרים כשה-toolchains דלוקים. <code>--allow-host</code>, <code>--allow-private-host</code>, <code>--prompt-hosts</code> או <code>--network</code> פותחים יותר, <code>--forward-port</code> מעביר פורט loopback אחד של המארח, <code>--publish-port</code> חושף פורט loopback אחד של ה-sandbox על המארח, ו-<code>--no-network</code> סוגר הכול. מצב lockdown חוסם תמיד את הרשת הפתוחה.",
+        "macos": "אותה ברירת מחדל ואותם דגלים, כולל ה-host של ה-API של הסוכן המוכר ו-<code>--forward-port</code> (בתוספת <code>--allow-loopback-listen</code> ו-<code>--allow-loopback-connect</code>). ה-registries של החבילות, מיפויי ה-cache של ה-toolchains,‏ <code>--publish-port</code> ו-<code>--prompt-hosts</code> קיימים רק ב-Linux. גם כאן lockdown חוסם את הרשת הפתוחה."
       },
       {
         "what": "תוכנות אחרות",
         "linux": "בלתי נראות: רשימת תהליכים נפרדת, בלי IPC של המארח",
-        "macos": "הגישה אל Mach, IOKit ו-IPC של המארח נדחית, אלא אם העברתם <code>--macos-host-ipc</code>"
+        "macos": "הגישה אל Mach, IOKit ו-IPC של המארח נדחית כברירת מחדל. הפעלות יזומות ממוקדות (<code>--macos-chromium</code>, <code>--macos-trustd</code>, <code>--allow-pty</code>) פותחות שירותים בודדים בלי הדגל הרחב <code>--macos-host-ipc</code>."
       }
     ],
     "windows": {

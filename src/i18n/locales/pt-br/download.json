@@ -1,18 +1,18 @@
 {
   "meta": {
-    "title": "Baixe o ai-jail para Linux e macOS",
-    "description": "Baixe a release mais recente do ai-jail: binários para Linux x86_64 e macOS Apple Silicon com checksum SHA-256, gerenciadores de pacotes e notas da release."
+    "title": "Baixe o ai-jail para Linux, Debian/Ubuntu e macOS",
+    "description": "Baixe a release mais recente do ai-jail: arquivos pré-compilados para Linux x86_64, pacote .deb para Debian/Ubuntu e macOS Apple Silicon com checksums SHA-256, gerenciadores de pacotes e notas da release."
   },
   "hero": {
     "title": "Baixe o ai-jail {tag}",
-    "lede": "Lançado em {date}. Um arquivo compactado para Linux e um para macOS, cada um com o checksum SHA-256 ao lado. Software livre sob a licença {license}.",
+    "lede": "Lançado em {date}. Arquivos pré-compilados para Linux e macOS, além de um pacote .deb para Debian e Ubuntu, cada um com o checksum SHA-256 ao lado. Software livre sob a licença {license}.",
     "jump": "Pegar o binário",
     "changelog": "O que mudou",
     "audience": "Para quem está no teclado."
   },
   "builds": {
     "title": "Binários",
-    "lede": "A instalação é um passo só: descompacte o arquivo e coloque o <code>ai-jail</code> em algum lugar do seu <code>PATH</code>.",
+    "lede": "Descompacte o arquivo e coloque o <code>ai-jail</code> no seu <code>PATH</code>, ou instale o pacote <code>.deb</code> no Debian e no Ubuntu com o <code>apt</code>.",
     "yours": "Seu sistema",
     "size": "{size} MB",
     "download": "Baixar",
@@ -23,22 +23,26 @@
         "text": "Precisa do bubblewrap, o programa pequeno que o ai-jail usa para montar o sandbox. A maioria das distribuições empacota como <code>bubblewrap</code>."
       },
       {
+        "title": "Debian e Ubuntu (.deb)",
+        "text": "Para Debian 12+ e Ubuntu 22.04+ em x86_64. Instale com <code>sudo apt install ./ai-jail_*_amd64.deb</code> para que o <code>bubblewrap</code> venha automaticamente."
+      },
+      {
         "title": "macOS Apple Silicon",
         "text": "Para Macs com chip da série M. O binário é assinado e notarizado pela Apple, então o macOS roda sem aviso."
       }
     ],
     "verify": {
       "title": "Confira o checksum",
-      "text": "Coloque o arquivo compactado e o <code>.sha256</code> dele na mesma pasta e rode a linha do seu sistema. Ela imprime <code>OK</code> quando o arquivo bate.",
+      "text": "Coloque o pacote e o arquivo <code>.sha256</code> dele na mesma pasta e rode a linha do seu sistema. Ela imprime <code>OK</code> quando o arquivo bate.",
       "comments": [
-        "# Linux",
+        "# Linux e Debian/Ubuntu",
         "# macOS"
       ],
       "more": "As tags de release também são assinadas. <a class=\"link\" href=\"/security/#checked\">Segurança</a> lista como uma release é feita e o que ainda falta."
     },
     "windows": {
       "title": "Windows",
-      "text": "Não existe build nativo para Windows. Use o WSL2 e o arquivo de Linux dentro dele."
+      "text": "Não existe build nativo para Windows. Use o WSL2 e o arquivo compactado de Linux ou o pacote <code>.deb</code> dentro dele."
     }
   },
   "channels": {
@@ -75,15 +79,15 @@
     "items": [
       {
         "title": "Instalar",
-        "text": "A primeira execução: um dry run, uma olhada lá dentro e depois o agente com um caminho até a API dele."
+        "text": "A primeira execução: um dry run, uma olhada lá dentro, depois a TUI interativa e o agente com um caminho até a API dele."
       },
       {
         "title": "Configurar",
-        "text": "Todas as flags e chaves de configuração, e como abrir só o que a tarefa precisa."
+        "text": "Todas as flags, chaves de configuração e seletores da TUI, e como abrir só o que a tarefa precisa."
       },
       {
         "title": "Segurança",
-        "text": "O modelo de ameaças, como uma release é assinada e o que ainda falta."
+        "text": "O modelo de ameaças, como uma release é assinada, e o que ainda falta."
       }
     ]
   }

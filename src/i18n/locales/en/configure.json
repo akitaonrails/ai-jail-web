@@ -1,46 +1,46 @@
 {
   "meta": {
-    "title": "Configure ai-jail: flags, config files, masking and lockdown",
-    "description": "Every ai-jail capability is off until you turn it on, except your toolchains and the agent's own login. See each flag and config key, how to hide secrets inside a project, what lockdown does, and recipes you can copy."
+    "title": "Configure ai-jail: interactive TUI, flags, config files, masking and lockdown",
+    "description": "Configure ai-jail visually with ai-jail configure or through ~/.config/ai-jail and CLI flags. See every switch, repository-scoped forge tokens, secret masking, and lockdown."
   },
   "hero": {
     "title": "Closed by default. You hold the switches.",
-    "lede": "With no options, the agent gets your project, your build tools on Linux, its own login and its own API host, and no network beyond that and a short list of package registries. You turn things down one switch at a time, and lockdown closes most of them at once.",
+    "lede": "Review access visually on your first run or anytime with ai-jail configure, or set policies in ~/.config/ai-jail and on the command line. Every capability can be turned down one switch at a time, and lockdown closes most of them at once.",
     "switches": "See the switches",
     "install": "Install",
     "audience": "For the person at the keyboard."
   },
   "authority": {
     "title": "Three places a setting can come from",
-    "lede": "Settings come from a file inside the project, a file in your home directory and the flags you type. They are listed from least to most authority.",
-    "alt": "Three sources feed the jail. The project .ai-jail file can only tighten it. The global ~/.ai-jail file is trusted. Command-line flags win over both. Inside the jail sits the agent behind a row of switches, most of them off.",
+    "lede": "Trusted policy lives outside the checkout under <code>~/.config/ai-jail</code>. Settings combine from legacy repository restrictions, your trusted config store, and the flags you type, listed from least to most authority.",
+    "alt": "Three sources feed the jail. A repository .ai-jail file can only tighten it. The ~/.config/ai-jail store is trusted. Command-line flags win over both. Inside the jail sits the agent behind a row of switches, most of them off.",
     "caption": "A repository you cloned cannot open its own jail.",
     "points": [
       {
-        "title": "Project <code>.ai-jail</code>",
-        "text": "ai-jail treats it as untrusted: it can tighten the jail and never open it. It can shrink an <code>allow_hosts</code> or <code>forward_ports</code> list and never add to one. ai-jail never follows it through a symlink, and the agent sees an empty file in its place."
+        "title": "Repository <code>.ai-jail</code> (legacy restrictions)",
+        "text": "ai-jail treats repository files as untrusted. On the next writable launch, legacy <code>.ai-jail</code> files are migrated into <code>~/.config/ai-jail/projects/</code>: monotonic restrictions such as masks, denied paths, and shrunk host lists are kept, while capability grants and commands are dropped unless you approve them."
       },
       {
-        "title": "Global <code>~/.ai-jail</code>",
-        "text": "It is yours, so ai-jail trusts it. It holds a base table for every run, plus <code>[commands.&lt;name&gt;]</code> tables chosen by the first word of the command."
+        "title": "Trusted store <code>~/.config/ai-jail</code>",
+        "text": "Lives outside the repository, owner-only (0700/0600) and hidden from the jail so a sandboxed process cannot edit its own grants for the next run. <code>config.toml</code> holds global defaults and <code>[commands.&lt;name&gt;]</code> tables; <code>projects/&lt;id&gt;.toml</code> holds per-project choices saved by the TUI."
       },
       {
         "title": "Command-line flags",
-        "text": "Flags have the highest authority. Most switches come in pairs, such as <code>--network</code> and <code>--no-network</code>, so a flag can also close what a file opened."
+        "text": "Flags have the highest authority. Most switches come in pairs, such as <code>--network</code> and <code>--no-network</code>, so a flag can also close what a saved profile opened. In the TUI, press <code>y</code> to copy the exact CLI flags for your choices."
       }
     ],
-    "merge": "In a command table, single values replace the base and lists such as maps and masks are added to it.",
-    "codeTitle": "~/.ai-jail",
+    "merge": "In a command table or project profile, single values replace the base and lists such as maps and masks are added to it.",
+    "codeTitle": "~/.config/ai-jail/config.toml",
     "codeBase": "# base: applies to every command",
     "codeClaude": "# only when the command starts with \"claude\"",
     "trust": {
       "title": "When a team ships its own policy",
-      "text": "List a parent directory under <code>trust_project_config</code> in the global file, and project files beneath it may open capabilities too. Everything under that directory is trusted, including repositories you clone there later, so keep the list narrow."
+      "text": "List a parent directory under <code>trust_project_config</code> in <code>~/.config/ai-jail/config.toml</code> if you explicitly want repository files beneath it to be treated as trusted. Everything under that directory is trusted, including repositories you clone there later, so keep the list narrow."
     }
   },
   "switches": {
     "title": "The switches",
-    "lede": "Every row is off until you ask, except the two cyan rows, which are on by default. Each capability flag has a <code>--no-</code> twin that closes it again. A red badge marks a switch that weakens the jail. <a class=\"link\" href=\"/security/\">Security has the full list and the reasons</a>.",
+    "lede": "Every row is off in unconfigured non-interactive runs, while the two cyan rows are preselected by the interactive <code>For developers</code> preset. Each capability flag has a <code>--no-</code> twin that closes it again. A red badge marks a switch that weakens the jail. <a class=\"link\" href=\"/security/\">Security has the full list and the reasons</a>.",
     "cols": {
       "flag": "Flag",
       "key": "Config key",
@@ -50,7 +50,7 @@
     "risk": {
       "optin": "Opens one thing",
       "weakens": "Weakens the jail",
-      "default": "On by default"
+      "default": "Developer preset"
     },
     "none": "none",
     "groups": [
@@ -61,16 +61,31 @@
             "text": "The whole network. Anything the agent can read, it can send out. If the agent needs only a few hosts, <code>--allow-host</code> is tighter. Without either flag, the sandbox reaches only <a class=\"link\" href=\"/install/#first\">a known agent's own API host</a> and, on Linux, the <a class=\"link\" href=\"#toolchains\">package registries</a> that toolchains open through the proxy; <code>--no-network</code> closes both."
           },
           {
-            "text": "The sandbox reaches only the listed host and its subdomains, over TCP through ai-jail's built-in proxy. You can repeat the flag. Since 2.8.1 the list adds to the default, so a known agent keeps its own API host. It cannot be combined with <code>--network</code> or <code>--browser</code>, and a project file may only shrink the list."
+            "text": "The sandbox reaches only the listed public host and its subdomains, over TCP through ai-jail's built-in proxy. Repeatable. The list adds to the default, so a known agent keeps its own API host. Refused with <code>--network</code> or <code>--browser</code>, and an untrusted project file may only shrink the list."
           },
           {
-            "text": "One port of the host's loopback, relayed onto the sandbox's own loopback. A local MCP server, an editor socket or a dev database on the host's <code>127.0.0.1</code> answers at the same port inside, and every other host port stays shut. Repeat the flag for more ports. Linux only, and refused with <code>--network</code> and for ports below 1024. It works with <code>--allow-host</code> and under <code>--lockdown</code>. The service behind the port is trusted in full, with no allowlist and no audit record. A project file can only shrink the list. <a class=\"link\" href=\"#forward\">Where <code>forward_ports</code> goes in the config file</a>."
+            "text": "Like <code>--allow-host</code>, and also permits the named host to resolve to private, internal, or tailnet addresses (RFC 1918, RFC 4193 unique-local, and RFC 6598 carrier-grade NAT) for self-hosted GitLab, Gitea, or internal registries. Loopback, link-local, and cloud metadata addresses stay blocked."
           },
           {
-            "text": "Your <code>~/.ssh</code>, read only, and your SSH agent socket, so <code>git push</code> works."
+            "text": "Asks via a desktop notification (<code>notify-send</code>) with Allow and Deny when a sandboxed command connects to an unlisted host under filtered egress. Holds the decision in memory for that session only and pins DNS answers between approval and connection. Missing or timed-out prompts deny the connection. Linux only; off under lockdown."
           },
           {
-            "text": "The Docker socket. This is effectively root on your machine, because the daemon can start containers that mount the host."
+            "text": "One port of the host's loopback, relayed onto the sandbox's own loopback on Linux and allowed through Seatbelt on macOS. A local MCP server, editor socket, or dev database on the host's <code>127.0.0.1</code> answers at the same port inside, while every other host port stays shut. Repeatable, refused with <code>--network</code> and for ports below 1024, and works under <code>--lockdown</code>. <a class=\"link\" href=\"#forward\">See the recipe below</a>."
+          },
+          {
+            "text": "The reverse of <code>--forward-port</code> on Linux: exposes a web UI or dev server listening on <code>127.0.0.1:PORT</code> inside the sandbox on the host's <code>127.0.0.1:PORT</code> (never <code>0.0.0.0</code>) without <code>--network</code>. Repeatable, refused for ports below 1024 or with <code>--network</code>, and works under <code>--lockdown</code>."
+          },
+          {
+            "text": "Lets a sandboxed process on macOS bind and listen on <code>127.0.0.1</code> while outbound traffic stays filtered by the proxy. Off by default and disabled under <code>--lockdown</code>."
+          },
+          {
+            "text": "Grants outbound connections to all host loopback ports on macOS for tools that allocate dynamic localhost ports. Labeled <code>OPEN</code> because every local daemon becomes reachable; prefer <code>--forward-port PORT</code> when the port is known. Disabled under <code>--lockdown</code>."
+          },
+          {
+            "text": "Shares your full <code>~/.ssh</code> read only and your ambient SSH agent socket (labeled <code>OPEN</code>). For narrower access, use <code>Selected SSH keys</code> (<code>k</code>) in <code>ai-jail configure</code>, which starts a fresh bounded-lifetime agent with only chosen keys and verified <code>ssh-add -h/-H</code> destination constraints."
+          },
+          {
+            "text": "Mounts the discovered Docker or Podman Unix socket (and passes it as both <code>DOCKER_HOST</code> and <code>CONTAINER_HOST</code>). Labeled <code>OPEN</code> and never enabled by any preset because container control is effectively root on your machine."
           },
           {
             "text": "The Tailscale socket."
@@ -84,25 +99,25 @@
         "title": "Agent and environment",
         "rows": [
           {
-            "text": "The agent's own login. The invoked harness's state, such as <code>~/.claude</code>, <code>~/.codex</code> or Devin's <code>~/.local/share/devin</code> and <code>~/.config/devin</code>, is mounted read and write, and its API key is copied from your shell when set: <code>ANTHROPIC_API_KEY</code>, <code>OPENAI_API_KEY</code>, <code>GEMINI_API_KEY</code> or <code>GOOGLE_API_KEY</code>, <code>XAI_API_KEY</code>, <code>MOONSHOT_API_KEY</code>. The agent starts logged in, and anything in the jail can use that login. <code>--no-agent-state</code> gives a logged-out run. Off under lockdown, and a project file can only turn it off."
+            "text": "The agent's own login. Mounts the invoked harness's state directory read-write (such as <code>~/.claude</code>, <code>~/.codex</code>, or Devin's folders) and forwards its API key variable when set in your shell. Preselected in the interactive <code>For developers</code> preset; off by default in unconfigured non-interactive runs and under <code>--lockdown</code>. Pass <code>--no-agent-state</code> for a logged-out run."
           },
           {
             "text": "Uses the given directory as Claude's state and sets <code>CLAUDE_CONFIG_DIR</code>."
           },
           {
-            "text": "Passes one variable from your shell, or sets one with <code>NAME=VALUE</code>. Repeatable and never saved to disk. On Linux the values travel to the sandbox through an in-memory file and never appear on the launcher's command line, but a literal <code>NAME=VALUE</code> is still visible on ai-jail's own command line, so for a secret prefer <code>--env NAME</code> or <code>--env-from-file</code>."
+            "text": "Passes one variable from your shell, or sets one with <code>NAME=VALUE</code>. Repeatable and never saved to disk. In <code>ai-jail configure</code>, the searchable environment picker records approved variable names only and reads their current values at each launch."
           },
           {
-            "text": "Reads strict <code>KEY=VALUE</code> lines from a file and passes them like <code>--env</code>, which wins on conflicts. The file must be yours, a regular file, mode 0600 or stricter, and outside the project, or the launch fails. ai-jail never saves the values to disk, and the config key works from the global file only."
+            "text": "Reads strict <code>KEY=VALUE</code> lines from a file and passes them like <code>--env</code>, which wins on conflicts. The file must be yours, a regular file, mode 0600 or stricter, and outside the project, or the launch fails. ai-jail never saves the values to disk."
           },
           {
-            "text": "Keeps the real value of <code>KEY</code> out of the sandbox. The agent sees a placeholder, and the proxy puts the real value only into requests to that one host. Needs <code>--allow-host</code>, and the key must already come in through <code>--env</code> or <code>--env-from-file</code>. Global file only, never saved. It covers clients that can talk plain HTTP to the proxy for that host; HTTPS tunnels are untouched."
+            "text": "Keeps the real value of <code>KEY</code> out of the sandbox. The agent sees a placeholder, and the proxy puts the real value only into plain-HTTP requests to that one public or approved private host (carrying them upstream over TLS). Needs <code>--allow-host</code> or <code>--allow-private-host</code>, and the key must come in through <code>--env</code> or <code>--env-from-file</code>."
           },
           {
             "text": "Passes your whole shell environment, every secret in it included. Avoid it."
           },
           {
-            "text": "The same as <code>--env</code>, from the global file only. A project file that sets it is ignored."
+            "text": "Approved environment variable names stored in <code>~/.config/ai-jail</code>. Only variable names are stored on disk; values are read at launch, and a missing approved variable fails closed."
           }
         ]
       },
@@ -110,10 +125,13 @@
         "title": "Toolchains and tool credentials",
         "rows": [
           {
-            "text": "Your compilers and package managers read only, their dependency caches in a store the jail owns, and the package registries reachable through the filtered proxy. Linux only, and on by default there; on macOS nothing is mapped and no registry is reachable. Lockdown turns it off, and a project file can only turn it off. <a class=\"link\" href=\"#toolchains\">Details below</a>."
+            "text": "Your compilers and package managers read only, their dependency caches in a store the jail owns, and the package registries reachable through the filtered proxy. Linux only, and preselected in the <code>For developers</code> preset; on macOS nothing is mapped and no registry is reachable. Lockdown turns it off. <a class=\"link\" href=\"#toolchains\">Details below</a>."
           },
           {
-            "text": "Your gh config directory, read only, plus your active github.com token forwarded as <code>GH_TOKEN</code> for that launch, so <code>gh</code> is logged in even when the token lives in the system keyring. ai-jail runs <code>gh auth token</code> on the host and passes the result through an in-memory file, never on a command line or on disk; <code>--dry-run</code> never fetches it, and a <code>GH_TOKEN</code> you pass with <code>--env</code> skips the lookup. Only github.com and only the active account. Anything in the jail can still act as you on GitHub."
+            "text": "Configures repository-scoped HTTPS Git credentials stored outside the checkout in <code>~/.config/ai-jail/forges/</code> and bound to the forge's numeric repository ID. Supports <code>github-app</code> (mints a short-lived installation token per launch, labeled <code>SCOPED</code>) and <code>gitlab</code>, <code>codeberg</code>, or <code>gitea</code> project tokens."
+          },
+          {
+            "text": "Mounts your <code>gh</code> config directory read only and forwards your active <code>github.com</code> token as <code>GH_TOKEN</code> through an in-memory file. Labeled <code>OPEN</code> because that token carries your full repository and organization authority across GitHub; prefer <code>ai-jail forge setup github-app</code> when you want single-repository access."
           },
           {
             "text": "Your <code>~/.aws</code>, read only. Anything in the jail can act as you on AWS while the credential is valid."
@@ -130,7 +148,7 @@
         ]
       },
       {
-        "title": "Desktop and hardware",
+        "title": "Desktop, hardware, and macOS compatibility",
         "rows": [
           {
             "text": "GPU devices, and with them the driver's attack surface. Linux only."
@@ -154,7 +172,16 @@
             "text": "Your <code>~/Pictures</code>, read only."
           },
           {
-            "text": "A separate browser profile. <code>hard</code> (the default) keeps nothing between runs, <code>soft</code> keeps a profile under <code>~/.local/share/ai-jail/browsers</code>."
+            "text": "A separate browser profile. <code>hard</code> (the default) keeps nothing between runs in a validated per-launch scratch directory; <code>soft</code> keeps a profile under <code>~/.local/share/ai-jail/browsers</code>."
+          },
+          {
+            "text": "Allows headless Chromium and Playwright to start on macOS by adding only the scoped <code>*.MachPortRendezvousServer.&lt;pid&gt;</code> Mach register and lookup rules. Every other host desktop service stays denied. Off under <code>--lockdown</code>."
+          },
+          {
+            "text": "Grants only the <code>com.apple.trustd.agent</code> Mach lookup on macOS so Go and Security.framework TLS clients such as <code>gh</code> can verify certificates without the broad <code>--macos-host-ipc</code> switch. Off under <code>--lockdown</code>."
+          },
+          {
+            "text": "Lets a sandboxed process on macOS open runtime PTY slave nodes (<code>/dev/ttys*</code>) for tools that spawn their own pseudo-terminals such as <code>expect</code>, terminal multiplexers, and <code>xcodebuild</code> driving an iOS Simulator. Off under <code>--lockdown</code>."
           }
         ]
       },
@@ -162,7 +189,7 @@
         "title": "Files",
         "rows": [
           {
-            "text": "Mounts one more path read only. Write <code>SOURCE:DEST</code> to mount it somewhere else. Repeatable."
+            "text": "Mounts one more path read only. Write <code>SOURCE:DEST</code> to mount it somewhere else. Repeatable. In <code>ai-jail configure</code>, the directory browser pins the target's filesystem inode identity so moved or replaced targets fail closed."
           },
           {
             "text": "Mounts one more path read and write. Repeatable."
@@ -207,22 +234,37 @@
         ]
       },
       {
-        "title": "Utility",
+        "title": "Interactive setup, forge auth, and wrapper tools",
         "rows": [
           {
-            "text": "Prints the sandbox command and runs nothing. It never writes a config file."
+            "text": "Opens the persistent Ratatui setup screen for <code>HARNESS</code> so you can review presets, directories, environment names, selected SSH keys, and additional capabilities, then saves to <code>~/.config/ai-jail/projects/</code> without launching."
           },
           {
-            "text": "Writes or updates the project <code>.ai-jail</code> and exits."
+            "text": "Configures, inspects, or removes repository-scoped HTTPS Git credentials (<code>github-app</code>, <code>gitlab</code>, <code>codeberg</code>, <code>gitea</code>) stored outside the checkout."
           },
           {
-            "text": "Ignores the project <code>.ai-jail</code> for this run."
+            "text": "Explicitly selects onboarding, saved-profile behavior, model API hosts, API key names, and login-state mounts for wrappers such as <code>ai-memory</code>. Repeatable."
+          },
+          {
+            "text": "Reads schema-v1 access requests from a guarded, user-owned JSON file outside the checkout so a wrapper can propose hosts, env names, or mounts for user approval in the TUI."
+          },
+          {
+            "text": "Prints the machine-readable wrapper integration contract (schema version, supported request kinds, and status blocker codes) so wrappers never scrape <code>--help</code>."
+          },
+          {
+            "text": "Shows the effective policy, saved grants, and migration state in plain text or read-only preflight JSON (<code>status --json</code>)."
+          },
+          {
+            "text": "Prints the sandbox command and runs nothing. It never writes a config file or audit record."
+          },
+          {
+            "text": "Writes or updates the project profile and exits."
+          },
+          {
+            "text": "Ignores saved project policy for this run."
           },
           {
             "text": "Generates permission configs for the AI tools themselves."
-          },
-          {
-            "text": "Shows the current <code>.ai-jail</code> configuration."
           },
           {
             "text": "Shows every mount as the jail is built."
@@ -231,7 +273,7 @@
       }
     ],
     "layersLink": "<a class=\"link\" href=\"/how-it-works/\">How it works</a> explains what each layer does.",
-    "more": "Run <code>ai-jail --help</code> for the rest: the status bar, worktrees, mise and terminal options. The toolchains key is inverted like the older ones: <code>no_toolchains = true</code> turns them off."
+    "more": "Run <code>ai-jail --help</code> or open <code>Additional capabilities</code> inside <code>ai-jail configure</code> for the rest: the status bar, worktrees, mise and terminal passthrough options. The toolchains key is inverted like the older ones: <code>no_toolchains = true</code> turns them off."
   },
   "secrets": {
     "title": "Hide secrets inside the project",
@@ -249,29 +291,29 @@
       },
       {
         "title": "<code>--mask-except</code> and <code>--deny-path-except</code>",
-        "text": "Carve one path back out of a rule. They weaken protection, so a project file cannot set them."
+        "text": "Carve one path back out of a rule. They weaken protection, so an untrusted project file cannot set them."
       }
     ],
     "flagsTitle": "As flags",
     "flagsNote": "# quote globs so ai-jail gets the pattern, not your shell's expansion",
-    "tomlTitle": ".ai-jail",
-    "tomlNote": "# a project file may tighten, so this works in the repository too",
+    "tomlTitle": "~/.config/ai-jail/config.toml",
+    "tomlNote": "# also works in a project profile; a repository .ai-jail may tighten too",
     "caveat": {
-      "title": "Only paths that exist at launch are covered",
-      "text": "A path that is missing, or a glob that matches nothing, is skipped with a warning. A file created later, during the session, is not covered. If you need the rule enforced, create the file first. An empty <code>.env</code> is enough."
+      "title": "Only paths that exist at launch are covered, and Linux binds the inode",
+      "text": "A path that is missing, or a glob that matches nothing, is skipped with a warning, and a file created later during the session is not covered. Create an empty <code>.env</code> before launch if you need the rule enforced. On Linux, a file mask or deny rule binds over the existing inode inside the writable checkout: if a jailed process unlinks or renames over that path, the original host secret stays hidden, while the new path in the checkout is a fresh unmasked file. Keep real secrets outside the checkout and inject them with <code>--env-from-file</code> or <code>--secret</code>."
     },
     "keys": {
       "title": "Keep API keys out of every config file",
-      "text": "Masking covers files in the project. For the agent's own key, pass it from your shell with <code>--env NAME</code>, or from a file only you can read with <code>--env-from-file</code>. Neither is ever written to a <code>.ai-jail</code> file, and a project file cannot set them. With filtered egress on, <code>--secret KEY=host</code> also keeps the real value out of the sandbox; the recipe below shows it.",
+      "text": "Masking covers files in the project. For the agent's own key, approve its variable name in <code>ai-jail configure</code>, pass it from your shell with <code>--env NAME</code>, or load it from a file only you can read with <code>--env-from-file</code>. Secret values are never written to any config file. With filtered egress on, <code>--secret KEY=host</code> also keeps the real value out of the sandbox; the recipe below shows it.",
       "shellTitle": "terminal",
       "shellNote": "# the file must be yours, mode 0600 and outside the project",
-      "tomlTitle": "~/.ai-jail",
-      "tomlNote": "# global file only; a project file that sets this is ignored"
+      "tomlTitle": "~/.config/ai-jail/config.toml",
+      "tomlNote": "# trusted config only; an untrusted repository file that sets this is ignored"
     }
   },
   "toolchains": {
     "title": "Your toolchains come along",
-    "lede": "A build needs compilers, package managers and their caches. On Linux, ai-jail brings them in by default: the tools read only, the caches in a store the jail owns, and the package registries reachable through the filtered proxy.",
+    "lede": "A build needs compilers, package managers and their caches. On Linux, the developer preset brings them in: the tools read only, the caches in a store the jail owns, and the package registries reachable through the filtered proxy.",
     "alt": "Inside the jail wall, the agent reaches a box labeled Toolchains and a box labeled Jail cache. Below the wall, the host cache is hatched, with the line to it cut. On the right, a line from the agent leaves through a gate to a proxy box, and from there to Registries and to the Model API.",
     "caption": "The host's own caches stay outside, so a jailed build cannot poison what the host builds from. The proxy lets the registries and the agent's own API host through and nothing else.",
     "points": [
@@ -290,13 +332,13 @@
     ],
     "codeTitle": "terminal",
     "code": {
-      "default": "# the default on Linux",
+      "default": "# the developer preset on Linux",
       "offline": "# caches on, no network at all",
       "none": "# nothing mapped, nothing reachable"
     },
     "optout": {
       "title": "Turning it off",
-      "text": "<code>--no-toolchains</code>, or <code>no_toolchains = true</code>, turns off the caches and the registry default together. <code>--no-network</code> keeps the caches and closes the registries. Lockdown turns toolchains off, and a project file can only turn them off."
+      "text": "Switch to the <code>Fully closed</code> preset in <code>ai-jail configure</code>, or pass <code>--no-toolchains</code> (<code>no_toolchains = true</code>), to turn off the caches and the registry default together. <code>--no-network</code> keeps the caches and closes the registries. Lockdown turns toolchains off, and a repository file can only turn them off."
     },
     "caveat": {
       "title": "Two limits",
@@ -305,10 +347,10 @@
   },
   "turnDown": {
     "title": "Turning it down",
-    "lede": "The default is tuned for getting work done. Each step below closes one more thing, and <code>--lockdown</code> closes most of them at once. <a class=\"link\" href=\"/security/\">Security explains what each one protects against</a>.",
+    "lede": "The developer preset is tuned for getting work done. Each step below closes one more thing, and <code>--lockdown</code> closes most of them at once. <a class=\"link\" href=\"/security/\">Security explains what each one protects against</a>.",
     "items": [
       {
-        "text": "The default: the agent's login and its own API host, your toolchains on Linux, the package registries, and the project read and write."
+        "text": "The developer preset: the agent's login and its own API host, your toolchains on Linux, the package registries, and the project read and write."
       },
       {
         "text": "<code>--no-network</code>: fully offline. With an <code>--allow-host</code> list as well, the sandbox reaches only the hosts you name, without the automatic defaults."
@@ -328,7 +370,7 @@
     ],
     "other": {
       "title": "One flag goes the other way",
-      "text": "<code>--no-private-home</code> adds exposure: the agent gets your real home directory in place of the fresh one. For a single path, use <code>--map</code> or <code>--rw-map</code> instead."
+      "text": "<code>--no-private-home</code> adds exposure: the agent gets your real home directory in place of the fresh one. For a single path, use the directory browser in <code>ai-jail configure</code> or pass <code>--map</code> or <code>--rw-map</code> instead."
     }
   },
   "lockdown": {
@@ -369,16 +411,16 @@
     "codeTitle": "terminal",
     "network": {
       "title": "Lockdown and the network",
-      "text": "Lockdown always isolates the network namespace, even when you pass <code>--network</code>. <code>--allow-host</code> still works under lockdown: the agent reaches the listed hosts through the proxy and nothing else."
+      "text": "Lockdown always isolates the network namespace, even when you pass <code>--network</code>. <code>--allow-host</code>, <code>--forward-port</code>, and <code>--publish-port</code> still work under lockdown: the agent reaches only those explicit endpoints and nothing else."
     }
   },
   "recipes": {
     "title": "Recipes",
-    "lede": "Copy one. To see what it builds, run it with <code>--dry-run</code> first.",
+    "lede": "Copy one, or configure the same choices visually with <code>ai-jail configure</code> and press <code>y</code> to copy the CLI command. To see what a command builds, run it with <code>--dry-run</code> first.",
     "items": [
       {
         "title": "A cloud agent, day to day",
-        "text": "A known agent starts logged in and reaches its own API host through the filtered proxy, plus the package registries on Linux. When a task needs more, put <code>allow_hosts</code> in the global file with the extra hosts, or open the whole network with <code>network = true</code>."
+        "text": "A known agent starts logged in and reaches its own API host through the filtered proxy, plus the package registries on Linux. When a task needs more, add hosts in <code>ai-jail configure</code> or put <code>allow_hosts</code> in <code>~/.config/ai-jail/config.toml</code>."
       },
       {
         "title": "An agent ai-jail does not know",
@@ -386,15 +428,15 @@
       },
       {
         "title": "A logged-out run",
-        "text": "When the agent should have no credentials at all, <code>--no-agent-state</code> keeps its state directory and its API key out. It starts logged out, and whatever it logs into inside the fresh home is gone when the run ends."
+        "text": "When the agent should have no credentials at all, choose the <code>Fully closed</code> preset in <code>ai-jail configure</code> or pass <code>--no-agent-state</code> to keep its state directory and API key out. Whatever it logs into inside the fresh home is gone when the run ends."
       },
       {
         "title": "Allowed hosts in the global file",
-        "text": "The list applies to every run of that command, on top of the agent's own API host. On Linux, <code>github.com</code> and the package registries are already reachable, so you list them only on macOS. An allowed host is trusted as a whole: the agent can ask it for anything your credentials there allow."
+        "text": "The list applies to every run of that command, on top of the agent's own API host. On Linux, <code>github.com</code> and the package registries are already reachable, so you list them only on macOS. For a self-hosted service on a private IP, use <code>allow_private_hosts</code>."
       },
       {
         "title": "A local MCP server or database",
-        "text": "Without <code>--network</code> the sandbox has its own loopback, so a server on your host's <code>127.0.0.1</code> is out of reach. <code>--forward-port</code> relays that one port and nothing else, on Linux. In the global file, put <code>forward_ports</code> under the command's table and never in the base table: the flag is refused with <code>--network</code>, which <code>--browser</code> normally implies, and on macOS, so a base entry would fail those launches."
+        "text": "Without <code>--network</code> the sandbox cannot reach your host's loopback. <code>--forward-port</code> opens that one port and nothing else on both Linux and macOS. To expose a dev server started inside the jail back onto your host's <code>127.0.0.1</code> on Linux, use <code>--publish-port</code>. In <code>config.toml</code>, put <code>forward_ports</code> under the command's table and never in the base table, because the flag is refused with <code>--network</code>."
       },
       {
         "title": "A key the agent never sees",
@@ -402,19 +444,19 @@
       },
       {
         "title": "Git push over SSH",
-        "text": "<code>--ssh</code> mounts <code>~/.ssh</code> read only and forwards your SSH agent socket. It does not open the network, so the recipe pairs it with <code>--network</code>. For a push over HTTPS with your gh token, see the GitHub CLI recipe."
+        "text": "In <code>ai-jail configure</code>, press <code>k</code> to load only selected SSH keys into a fresh bounded-lifetime agent with verified destination constraints. Or pass <code>--network --ssh</code> on the CLI to mount <code>~/.ssh</code> read only and forward your ambient SSH agent socket."
       },
       {
         "title": "Build and test inside the jail",
-        "text": "Nothing to add on Linux. <code>cargo build</code>, <code>npm install</code> or <code>go get</code> fetch from the registries through the proxy and cache into the jail's own store, and mise installs come along read only. For a run that touches nothing and reaches nothing, turn both off."
+        "text": "Nothing to add on Linux with the developer preset. <code>cargo build</code>, <code>npm install</code> or <code>go get</code> fetch from the registries through the proxy and cache into the jail's own store, and mise installs come along read only. For a run that touches nothing and reaches nothing, turn both off."
       },
       {
-        "title": "GitHub CLI inside the jail",
-        "text": "<code>--github</code> mounts your gh config directory read only and forwards your active github.com token as <code>GH_TOKEN</code>, so <code>gh</code> and <code>git push</code> over HTTPS are logged in, keyring or not. On Linux, <code>github.com</code> and its subdomains are already in the default list, so you add no host; on macOS add <code>--allow-host github.com</code>. Anything in the jail can then act on GitHub as you."
+        "title": "GitHub access inside the jail",
+        "text": "For single-repository access, run <code>ai-jail forge setup github-app</code> so each launch mints a short-lived installation token outside the jail. If you prefer your full host login across all repositories, pass <code>--github</code> to forward your active <code>gh</code> token as <code>GH_TOKEN</code> (on macOS add <code>--allow-host github.com</code> and <code>--macos-trustd</code> if needed)."
       },
       {
         "title": "A browser for the agent",
-        "text": "<code>--browser</code> alone gives a browser that cannot load a page or open a window. On Linux it also needs <code>--network</code> and <code>--display</code>, and an X11 browser needs <code>--x11</code> in place of <code>--display</code>."
+        "text": "<code>--browser</code> alone gives a browser that cannot load a page or open a window. On Linux pair it with <code>--network</code> and <code>--display</code> (or <code>--x11</code>). For headless Chromium or Playwright on macOS, pass <code>--macos-chromium</code>."
       },
       {
         "title": "Separate Claude profiles",
@@ -426,22 +468,22 @@
       }
     ],
     "comments": {
-      "nothing": "# nothing to add: login and api.anthropic.com come by default",
-      "more": "# when a task needs more, once in ~/.ai-jail (added to the API host and, on Linux, the registries)",
+      "nothing": "# first run opens the TUI; login and api.anthropic.com come with the developer preset",
+      "more": "# when a task needs more, once in ~/.config/ai-jail/config.toml",
       "wayland": "# Wayland",
       "x11": "# X11",
       "open": "# or open the whole network: network = true",
       "hosts": "# a known agent needs no flag: ai-jail allows its API host by itself",
-      "forward": "# or once in ~/.ai-jail, under the command's table",
+      "forward": "# or once in ~/.config/ai-jail/config.toml, under the command's table",
       "phantom": "# the key lives in the 0600 file; the sandbox only ever sees AIJAIL-PHANTOM-...",
-      "build": "# default on Linux: caches on, registries reachable through the proxy",
+      "build": "# developer preset on Linux: caches on, registries reachable through the proxy",
       "offline": "# nothing mapped, nothing reachable",
       "github": "# macOS: github.com is not in the default list there"
     }
   },
   "compat": {
-    "title": "Old configs keep working",
-    "text": "Backward compatibility is a project rule: the project never removes a flag or a config key. Unknown keys are ignored and missing ones take their defaults, so a file written for an old version still loads.",
+    "title": "Old configs keep working and migrate cleanly",
+    "text": "Backward compatibility is a project rule: CLI flags and config keys keep parsing across releases. Legacy <code>~/.ai-jail</code> and repository <code>.ai-jail</code> files are migrated automatically into <code>~/.config/ai-jail</code> on the next writable launch, preserving repository restrictions while requiring fresh approval for broad grants.",
     "legacy": "Older switches keep their inverted names, where <code>true</code> turns the thing off: <code>no_gpu</code>, <code>no_docker</code>, <code>no_display</code>, <code>no_mise</code>, <code>no_toolchains</code>, <code>no_landlock</code>, <code>no_seccomp</code>, <code>no_rlimits</code>. That is why <code>--gpu</code> is saved as <code>no_gpu = false</code>. Newer switches use plain names such as <code>network = true</code>. <code>--allow-tcp-port</code> is still parsed and still refuses to launch, because it cannot fence UDP. Its error points at <code>--allow-host</code>."
   },
   "next": {

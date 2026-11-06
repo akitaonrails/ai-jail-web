@@ -27,6 +27,7 @@ const mb = (bytes: number) => number(bytes / 1048576, { minimumFractionDigits: 1
 const builds = withText(
   [
     { file: 'ai-jail-linux-x86_64.tar.gz', platform: 'linux', hue: 'clay' },
+    { file: `ai-jail_${tag}_amd64.deb`, platform: 'deb', hue: 'mustard' },
     { file: 'ai-jail-macos-aarch64.tar.gz', platform: 'mac', hue: 'teal' },
   ] as const,
   raw<Words[]>('builds.items'),
@@ -34,8 +35,11 @@ const builds = withText(
 
 const verifyComments = raw<string[]>('builds.verify.comments');
 const verify = [
-  verifyComments[0], 'sha256sum -c ai-jail-linux-x86_64.tar.gz.sha256',
-  verifyComments[1], 'shasum -a 256 -c ai-jail-macos-aarch64.tar.gz.sha256',
+  verifyComments[0],
+  'sha256sum -c ai-jail-linux-x86_64.tar.gz.sha256',
+  `sha256sum -c ai-jail_${tag}_amd64.deb.sha256`,
+  verifyComments[1],
+  'shasum -a 256 -c ai-jail-macos-aarch64.tar.gz.sha256',
 ].join('\n');
 
 const channels = withText(
@@ -77,7 +81,7 @@ const next = withText(
   </PageHero>
 
   <Section id="builds" title={t('builds.title')} lede={t('builds.lede')} hue="teal">
-    <div class="grid gap-6 md:grid-cols-2" data-builds>
+    <div class="grid gap-6 md:grid-cols-3" data-builds>
       {builds.map((b) => (
         <div data-hue={b.hue} data-platform={b.platform} class="cell build grid gap-4 content-start min-w-0">
           <div class="flex items-center justify-between gap-3">

@@ -42,7 +42,7 @@
       },
       {
         "title": "Open what the task needs",
-        "text": "Claude Code, Codex, Gemini, Grok and Devin start logged in and reach their own API host. A flag, an option you type after <code>ai-jail</code>, opens more: <code>--allow-host</code> adds hosts, <code>--network</code> opens all of it."
+        "text": "On the first interactive run, ai-jail opens a visual terminal setup with the <code>For developers</code> preset preselected so Claude Code, Codex, Gemini, Grok and Devin start logged in and reach their API host. Reopen <code>ai-jail configure</code> anytime, or pass flags such as <code>--allow-host</code> and <code>--network</code> directly."
       }
     ]
   },
@@ -54,8 +54,8 @@
     "link": "See the full comparison"
   },
   "defaults": {
-    "title": "What you get with no configuration",
-    "lede": "Everything that reaches your machine is off until you turn it on, except the agent's own login, its own API host, your toolchains (on Linux) and their package registries, each with a <code>--no-</code> switch. Writes outside the project land in memory and vanish when the session ends.",
+    "title": "What you get with the developer preset",
+    "lede": "On the first interactive run, the <code>For developers</code> preset keeps everything that reaches your machine off, except the agent's own login, its API host, your toolchains (on Linux) and their package registries, plus an optional host GitHub token confirmation. Saved profiles live outside the repository under <code>~/.config/ai-jail</code>, and writes outside the project land in memory and vanish when the session ends.",
     "inside": [
       {
         "text": "Your project, read and write, at its real path"
@@ -86,16 +86,19 @@
     ],
     "optin": [
       {
-        "text": "<code>--allow-host</code> for more hosts, <code>--forward-port</code> for one local service, <code>--network</code> for all of it"
+        "text": "<code>ai-jail configure</code> to pick directories, environment names, or selected SSH keys visually"
       },
       {
-        "text": "<code>--ssh</code>, <code>--gpu</code>, <code>--display</code>, <code>--docker</code> and more"
+        "text": "<code>--allow-host</code>, <code>--allow-private-host</code>, <code>--forward-port</code>, <code>--publish-port</code>, <code>--prompt-hosts</code> or <code>--network</code>"
+      },
+      {
+        "text": "<code>ai-jail forge setup</code> for repo-scoped tokens, plus <code>--gpu</code>, <code>--display</code>, <code>--docker</code> and more"
       }
     ],
     "link": "All the switches"
   },
   "how": {
-    "text": "ai-jail is one small program with no daemon and no root. On Linux it builds the walls from kernel features: bubblewrap for the namespaces and mounts, plus Landlock, seccomp and resource limits where the kernel has them. On macOS it translates what the platform supports into a thinner <code>sandbox-exec</code> profile. The agent uses the compilers and runtimes already on your machine, and by default a <code>.ai-jail</code> file inside a repository can tighten the jail and never open it.",
+    "text": "ai-jail is one small program with no daemon and no root. On Linux it builds the walls from kernel features: bubblewrap for the namespaces and mounts, plus Landlock, seccomp and resource limits where the kernel has them. On macOS it translates what the platform supports into a thinner <code>sandbox-exec</code> profile. Trusted policy is stored outside the checkout in <code>~/.config/ai-jail</code>, and a legacy <code>.ai-jail</code> file inside a repository can only tighten the jail and never open it.",
     "link": "How the layers work"
   },
   "limits": {
@@ -105,7 +108,7 @@
   },
   "pair": {
     "title": "Works with ai-memory",
-    "text": "ai-memory gives your agents a long-term memory, and ai-jail keeps them in their cell. ai-jail recognizes the <code>ai-memory run</code> launcher and applies the policy of the agent behind it.",
+    "text": "ai-memory gives your agents a long-term memory, and ai-jail keeps them in their cell. Through the built-in wrapper contract (<code>--harness</code> and <code>--request-file</code>), ai-memory declares the agent and the access it needs, and ai-jail lets you review and approve those requests in the same setup UI.",
     "link": "Visit aimemory.sh"
   },
   "faq": {
@@ -117,7 +120,7 @@
       },
       {
         "q": "Which agents does it support?",
-        "a": "Any command. It knows where Claude Code, Codex, Gemini CLI, OpenCode, Antigravity, Kimi, Kiro, Prime Agent, Devin, Crush, Grok, jcode, pi, aider, SoulForge and omp keep their login, and mounts it by default. <a class=\"link\" href=\"/install/#agents\">The table on Install</a> lists what each one gets, and <code>ai-jail bash</code> gives you a shell inside the jail to look around."
+        "a": "Any command. It knows where Claude Code, Codex, Gemini CLI, OpenCode, Antigravity, Kimi, Kiro, Prime Agent, Devin, Crush, Grok, jcode, pi, aider, SoulForge and omp keep their login, and offers it in the first-run developer preset. <a class=\"link\" href=\"/install/#agents\">The table on Install</a> lists what each one gets, and <code>ai-jail bash</code> gives you a shell inside the jail to look around."
       },
       {
         "q": "Does it work on Windows?",

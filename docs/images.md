@@ -37,3 +37,13 @@ Rules for a new drawing:
 5. Look at it in the browser in English, Portuguese and Japanese, light and dark, at desktop and 360px, before committing.
 
 Adding a label means adding the key to `images.json` in all six languages in the same change, like any other text.
+
+## Terminal UI screenshots
+
+The interactive Ratatui setup showcase (`src/components/TuiShowcase.astro`) displays three WebP screenshots converted from `~/Projects/ai-jail/docs/images/`:
+
+- `public/images/tui-overview.webp` (`onboarding-overview.png`)
+- `public/images/tui-env.webp` (`onboarding-environment-selector.png`)
+- `public/images/tui-dirs.webp` (`onboarding-directory-picker.png`)
+
+Localized tab titles, alt text, captions, and callout points live under `tui` in `src/i18n/locales/<locale>/common.json`.

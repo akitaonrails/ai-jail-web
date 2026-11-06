@@ -82,27 +82,27 @@
     "lede": "평소 입력하던 명령 앞에 단어 하나를 붙입니다. 에이전트는 내 컴퓨터에 이미 있는 툴체인으로 네이티브 속도로 실행되고, 빌드할 이미지도 없습니다.",
     "codeTitle": "터미널",
     "code": {
-      "plain": "# 같은 명령을 감옥 안에서 실행",
-      "optin": "# 호스트 하나를 더하려면 플래그가 필요"
+      "plain": "# 첫 실행 시 시각적 설정 TUI가 열림",
+      "optin": "# 또는 플래그를 직접 전달"
     },
     "honestTitle": "솔직한 비용",
-    "honest": "플래그 없는 명령이 <a class=\"link\" href=\"/install/#first\">알려진 에이전트</a>에서 그대로 동작합니다. 자기 API 호스트와, Linux에서는 패키지 레지스트리에 닿고, 그 밖에는 아무 데도 닿지 않습니다. 그 이상은 플래그, 즉 <code>ai-jail</code> 뒤에 붙이는 옵션이 필요합니다. 호스트 하나를 더하려면 <code>--allow-host</code>(에이전트 자신의 API 호스트는 계속 허용됩니다), 인터넷 전체를 열려면 <code>--network</code>입니다. 설정 파일에 저장해 두면 한 번만 입력하면 됩니다. <a class=\"link\" href=\"/configure/\">모든 스위치 보기</a>."
+    "honest": "터미널에서 대화형으로 처음 실행하면 <a class=\"link\" href=\"/install/#first\">알려진 에이전트</a>는 <code>For developers</code> 프리셋이 선택된 설정 가이드 화면을 엽니다. 자기 API 호스트와 Linux의 패키지 레지스트리에만 닿고, 그 밖에는 아무 데도 닿지 않습니다. 작업에 추가 디렉터리, 환경 변수, 호스트가 필요할 때는 <code>ai-jail configure</code>에서 눈으로 보며 전환하거나(<code>y</code>를 누르면 CLI 명령 복사), <code>--allow-host</code>와 <code>--network</code> 같은 플래그를 직접 넘기면 됩니다. <a class=\"link\" href=\"/configure/\">모든 스위치 보기</a>."
   },
   "dayone": {
     "title": "첫날부터 달라지는 것",
-    "lede": "대부분의 작업에는 아무것도 필요 없습니다. 첫 주에 사람들이 열게 되는 것과, 각각의 스위치입니다.",
+    "lede": "대부분의 작업에는 첫 실행 개발자 프리셋 말고 더 필요한 것이 없습니다. 첫 주에 사람들이 열게 되는 것과 각각의 스위치입니다.",
     "items": [
       "Linux에서는 설치가 그대로 됩니다. npm, cargo, pip 등이 자기 레지스트리에 닿고, GitHub에서 HTTPS로 <code>git clone</code>도 됩니다.",
       "macOS에서는 필요한 레지스트리를 더하거나 네트워크를 엽니다.",
-      "내 컴퓨터에 떠 있는 로컬 데이터베이스나 MCP 서버는 Linux에서는 포트 하나를 전달하고, macOS에서는 네트워크를 열어야 합니다.",
-      "GitHub에 푸시하려면 내 토큰이나 SSH 키를 켜야 합니다. macOS에서는 토큰을 쓸 때 <code>github.com</code>도 허용해야 합니다.",
+      "내 컴퓨터에 떠 있는 로컬 데이터베이스나 MCP 서버는 Linux와 macOS에서 <code>--forward-port</code>로 포트 하나를 전달하거나, Linux에서 <code>--publish-port</code>로 감옥 안에서 도는 서버를 밖으로 노출해야 합니다.",
+      "GitHub에 푸시할 때는 <code>ai-jail forge setup</code>에서 만든 저장소 범위 토큰, <code>--github</code>로 넘기는 호스트 토큰, 또는 <code>ai-jail configure</code>에서 고른 SSH 키를 씁니다.",
       "Docker에는 스위치가 필요하고, 화면과 클립보드도 마찬가지입니다.",
       "Windows라면 WSL2 안에서 Linux 버전을 씁니다."
     ],
     "codeTitle": "터미널",
     "comments": [
       "# macOS: 레지스트리 하나, 또는 네트워크 전체",
-      "# 5432 포트의 로컬 데이터베이스나 MCP 서버 (Linux)",
+      "# 5432 포트의 로컬 데이터베이스나 MCP 서버 (Linux와 macOS)",
       "# GitHub 토큰으로 푸시, 또는 SSH 키로",
       "# Docker, 또는 화면"
     ]
@@ -130,11 +130,11 @@
       },
       {
         "q": "에이전트는 자기가 감옥 안에 있다는 걸 아나요?",
-        "a": "알아낼 수 있고, 숨기는 데 의존하는 부분도 없습니다. Linux에서는 안쪽 호스트 이름이 <code>ai-sandbox</code>이고 셸 프롬프트에 <code>(jail)</code>이 표시됩니다. 프로젝트의 <code>.ai-jail</code> 정책 파일은 마스킹되어 에이전트에는 빈 파일로 보이고, 에이전트가 안에서 감옥을 풀 방법은 없습니다."
+        "a": "알아낼 수 있고, 숨기는 데 의존하는 부분도 없습니다. Linux에서는 안쪽 호스트 이름이 <code>ai-sandbox</code>이고 셸 프롬프트에 <code>(jail)</code>이 표시됩니다. 저장된 정책은 체크아웃 바깥의 <code>~/.config/ai-jail</code>에 있어 샌드박스에서 보이지 않으며, 저장소 안의 레거시 <code>.ai-jail</code> 파일도 마스킹되어 에이전트가 안에서 감옥을 풀 방법은 없습니다."
       },
       {
         "q": "기존 작업 방식이 깨지지 않을까요?",
-        "a": "프로젝트는 같은 경로에 있고 컴파일러와 런타임도 전과 똑같이 동작합니다. Linux에서는 툴체인과 의존성 캐시도 감옥 안에서 동작하고 패키지 레지스트리에도 닿을 수 있어서, 빌드에는 플래그를 더 줄 필요가 없습니다. 프로젝트 바깥의 다른 것은 처음에 플래그가 필요합니다. 네트워크, SSH, Docker, 디스플레이가 그렇습니다. <code>ai-jail --dry-run claude</code>는 아무것도 시작하지 않고 실행될 샌드박스 명령만 출력합니다."
+        "a": "프로젝트는 같은 경로에 있고 컴파일러와 런타임도 전과 똑같이 동작합니다. Linux에서는 툴체인과 의존성 캐시도 감옥 안에서 동작하고 패키지 레지스트리에도 닿을 수 있어서, 빌드에는 플래그를 더 줄 필요가 없습니다. 프로젝트 바깥의 다른 것은 <code>ai-jail configure</code>에서 눈으로 보며 켜거나 명령줄 플래그로 열 수 있습니다. <code>ai-jail --dry-run claude</code>는 아무것도 시작하지 않고 실행될 샌드박스 명령만 출력합니다."
       },
       {
         "q": "이걸 쓰면 에이전트가 안전해지나요?",

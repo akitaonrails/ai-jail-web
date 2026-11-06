@@ -64,6 +64,70 @@
     "blocked": "Out of reach",
     "optin": "Off until you ask"
   },
+  "tui": {
+    "title": "Guided terminal setup, zero flag memorization",
+    "lede": "Run a known agent in a terminal and ai-jail opens one persistent setup screen on the first run. You review presets, pick environment names or directories visually, and save directly from the overview. Reopen it anytime with ai-jail configure.",
+    "ctaInstall": "See the first-run walkthrough",
+    "ctaConfigure": "Browse every switch",
+    "keysLabel": "Keyboard shortcuts",
+    "compare": {
+      "visual": {
+        "badge": "Interactive TUI",
+        "title": "Review and toggle access visually",
+        "text": "The first interactive run of <code>ai-jail claude</code> opens the setup screen with the <code>For developers</code> preset preselected. Every item is labeled <code>ALLOWED</code>, <code>CLOSED</code>, or <code>OPEN</code>, with plain-language notes on what it grants and what stays blocked. Run <code>ai-jail configure claude</code> anytime to adjust it.",
+        "cmd": "ai-jail claude  # or: ai-jail configure claude"
+      },
+      "cli": {
+        "badge": "Live CLI preview",
+        "title": "Skip memorizing flags, or copy them with one key",
+        "text": "You do not have to look up long flag combinations by hand. As you toggle choices in the TUI, the <code>CLI from defaults</code> bar at the bottom builds the shortest shell-safe command relative to built-in defaults. Press <code>y</code> on the main screen to copy it for scripts or CI.",
+        "cmd": "ai-jail --map /data --env AWS_REGION -- claude"
+      }
+    },
+    "keys": [
+      { "key": "←/→", "label": "presets" },
+      { "key": "Space", "label": "toggle" },
+      { "key": "e", "label": "env vars" },
+      { "key": "d", "label": "directories" },
+      { "key": "y", "label": "copy CLI" },
+      { "key": "s", "label": "save" }
+    ],
+    "screens": [
+      {
+        "tab": "1. Access overview",
+        "title": "One screen for presets, access choices, and saving",
+        "alt": "The ai-jail interactive terminal setup screen for Claude Code showing presets at the top, access choices with ALLOWED, OPEN, and CLOSED badges on the left, plain-language security details on the right, and the live CLI from defaults bar at the bottom.",
+        "caption": "Preview <code>Fully closed</code>, <code>For developers</code>, or <code>Mostly open</code> with the arrow keys before applying. <code>Save configuration</code> persists your choices straight from this overview to <code>~/.config/ai-jail/projects/</code>, outside the repository.",
+        "points": [
+          "<strong>Honest authority labels:</strong> Constrained grants say <code>ALLOWED</code>, preserved boundaries say <code>✓ CLOSED</code>, and broad host authority says <code>! OPEN</code> with a Cancel-first confirmation.",
+          "<strong>Always enforced panel:</strong> Shows the baseline protections that stay active on every run, including the read-write project mount, masked secrets, and hidden home directory.",
+          "<strong>Live CLI bar:</strong> Shows the exact flag equivalent as you navigate and copies it to your clipboard when you press <code>y</code>."
+        ]
+      },
+      {
+        "tab": "2. Environment picker",
+        "title": "Searchable environment names, secret values never shown or saved",
+        "alt": "The ai-jail environment variable selector screen showing a live search filter, variable names from the host shell on the left, approved variable names on the right, and a security preview explaining that only names are stored.",
+        "caption": "Press <code>e</code> or select <code>Environment variables</code> to open the searchable picker. You can filter your shell variables by name or type a new name to pass through on future launches.",
+        "points": [
+          "<strong>Names only on disk:</strong> Saved profiles record approved variable names and read the current value at each launch. Secret values are never displayed in the UI or written to config files.",
+          "<strong>Explicit approval:</strong> Each non-baseline variable is marked <code>OPEN</code> and asks for confirmation before saving.",
+          "<strong>Fails closed if missing:</strong> If an approved variable is unset on a later launch, ai-jail stops and tells you instead of launching half-configured."
+        ]
+      },
+      {
+        "tab": "3. Directory browser",
+        "title": "Browse extra folders and toggle read-only or read-write with one key",
+        "alt": "The ai-jail directory access browser showing a live path filter, navigable host directories on the left, selected directories with READ-ONLY and READ-WRITE badges on the right, and a security preview.",
+        "caption": "Press <code>d</code> or select <code>Directory access</code> to expose shared libraries, datasets, or sibling repos outside the project without writing mount flags by hand.",
+        "points": [
+          "<strong>One-key mode switch:</strong> Press <code>Space</code> to add a directory and <code>m</code> to switch it between <code>READ-ONLY</code> and <code>READ-WRITE</code>.",
+          "<strong>Inode-pinned mounts:</strong> Saved grants record the canonical path and filesystem identity. If a target is moved or replaced later, launch refuses access.",
+          "<strong>Protected roots stay blocked:</strong> Credential directories such as <code>~/.ssh</code>, <code>~/.aws</code>, and the policy store itself cannot be added through the generic browser."
+        ]
+      }
+    ]
+  },
   "next": {
     "title": "Keep reading"
   },

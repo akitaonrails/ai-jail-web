@@ -9,6 +9,7 @@ import Callout from '@/components/Callout.astro';
 import CodeBlock from '@/components/CodeBlock.astro';
 import NextPages from '@/components/NextPages.astro';
 import CtaBand from '@/components/CtaBand.astro';
+import TuiShowcase from '@/components/TuiShowcase.astro';
 import { localePaths, useI18n, withText } from '@/i18n';
 export const getStaticPaths = localePaths;
 
@@ -34,8 +35,13 @@ const rows: { flag: string; key?: string; risk?: Risk }[][] = [
   [
     { flag: '--network', key: 'network = true', risk: 'weakens' },
     { flag: '--allow-host <HOST>', key: 'allow_hosts = [...]', risk: 'optin' },
+    { flag: '--allow-private-host <HOST>', key: 'allow_private_hosts = [...]', risk: 'optin' },
+    { flag: '--prompt-hosts', key: 'prompt_hosts = true', risk: 'optin' },
     { flag: '--forward-port <PORT>', key: 'forward_ports = [...]', risk: 'weakens' },
-    { flag: '--ssh', key: 'ssh = true', risk: 'optin' },
+    { flag: '--publish-port <PORT>', key: 'publish_ports = [...]', risk: 'optin' },
+    { flag: '--allow-loopback-listen', key: 'allow_loopback_listen = true', risk: 'optin' },
+    { flag: '--allow-loopback-connect', key: 'allow_loopback_connect = true', risk: 'weakens' },
+    { flag: '--ssh', key: 'ssh = true', risk: 'weakens' },
     { flag: '--docker', key: 'no_docker = false', risk: 'weakens' },
     { flag: '--tailscale', key: 'tailscale = true', risk: 'optin' },
     { flag: '--systemd-user', key: 'systemd_user = true', risk: 'weakens' },
@@ -51,7 +57,8 @@ const rows: { flag: string; key?: string; risk?: Risk }[][] = [
   ],
   [
     { flag: '--toolchains', key: 'no_toolchains = false', risk: 'default' },
-    { flag: '--github', key: 'github = true', risk: 'optin' },
+    { flag: 'forge setup <PROVIDER>', key: 'forges/*.toml', risk: 'optin' },
+    { flag: '--github', key: 'github = true', risk: 'weakens' },
     { flag: '--aws', key: 'aws = true', risk: 'optin' },
     { flag: '--kube', key: 'kube = true', risk: 'optin' },
     { flag: '--gcloud', key: 'gcloud = true', risk: 'optin' },
@@ -66,6 +73,9 @@ const rows: { flag: string; key?: string; risk?: Risk }[][] = [
     { flag: '--host-shm', key: 'host_shm = true', risk: 'optin' },
     { flag: '--pictures', key: 'pictures = true', risk: 'optin' },
     { flag: '--browser[=hard|soft]', key: 'browser_profile = "hard"', risk: 'optin' },
+    { flag: '--macos-chromium', key: 'macos_chromium = true', risk: 'optin' },
+    { flag: '--macos-trustd', key: 'macos_trustd = true', risk: 'optin' },
+    { flag: '--allow-pty', key: 'allow_pty = true', risk: 'optin' },
   ],
   [
     { flag: '--map <PATH|SOURCE:DEST>', key: 'ro_maps = [...]', risk: 'optin' },
@@ -85,11 +95,16 @@ const rows: { flag: string; key?: string; risk?: Risk }[][] = [
     { flag: '--audit-verify' },
   ],
   [
+    { flag: 'configure <HARNESS>' },
+    { flag: 'forge setup|status|remove' },
+    { flag: '--harness <NAME>' },
+    { flag: '--request-file <PATH>' },
+    { flag: 'capabilities --json' },
+    { flag: 'status [--json]' },
     { flag: '--dry-run' },
     { flag: '--init' },
     { flag: '--clean' },
     { flag: '--bootstrap' },
-    { flag: 'status' },
     { flag: '-v, --verbose' },
   ],
 ];
@@ -138,11 +153,11 @@ const toolCode = [
 
 // `id` anchors a recipe other sections link to.
 const recipeCode: { code: string; codeTitle?: string; id?: string }[] = [
-  { code: [t('recipes.comments.nothing'), 'ai-jail claude', '', t('recipes.comments.more'), '[commands.claude]', 'allow_hosts = ["api.example.com"]', t('recipes.comments.open')].join('\n'), codeTitle: '~/.ai-jail' },
+  { code: [t('recipes.comments.nothing'), 'ai-jail claude', '', t('recipes.comments.more'), '[commands.claude]', 'allow_hosts = ["api.example.com"]', t('recipes.comments.open')].join('\n'), codeTitle: '~/.config/ai-jail/config.toml' },
   { code: ['ai-jail --allow-host api.example.com myagent', t('recipes.comments.hosts')].join('\n') },
   { code: 'ai-jail --no-agent-state claude' },
-  { code: '[commands.claude]\nallow_hosts = ["api.example.com"]', codeTitle: '~/.ai-jail' },
-  { code: ['ai-jail --forward-port 49374 claude', '', t('recipes.comments.forward'), '[commands.claude]', 'forward_ports = [49374]'].join('\n'), codeTitle: '~/.ai-jail', id: 'forward' },
+  { code: '[commands.claude]\nallow_hosts = ["api.example.com"]', codeTitle: '~/.config/ai-jail/config.toml' },
+  { code: ['ai-jail --forward-port 49374 claude', '', t('recipes.comments.forward'), '[commands.claude]', 'forward_ports = [49374]'].join('\n'), codeTitle: '~/.config/ai-jail/config.toml', id: 'forward' },
   { code: [t('recipes.comments.phantom'), 'ai-jail --allow-host api.anthropic.com \\', '  --env-from-file ~/.secrets/claude.env \\', '  --secret ANTHROPIC_API_KEY=api.anthropic.com \\', '  --env ANTHROPIC_BASE_URL=http://api.anthropic.com claude'].join('\n') },
   { code: 'ai-jail --network --ssh claude' },
   { code: [t('recipes.comments.build'), 'ai-jail claude', '', t('recipes.comments.offline'), 'ai-jail --no-toolchains --no-network claude'].join('\n') },
@@ -169,6 +184,10 @@ const next = withText(
     <a href="#switches" class="btn btn-primary">{t('hero.switches')}</a>
     <a href={href('/install/')} class="btn btn-ghost">{t('hero.install')}</a>
   </PageHero>
+
+  <Section id="tui" title={t('tui.title')} lede={t('tui.lede')} hue="teal" tint>
+    <TuiShowcase id="configure-tui" />
+  </Section>
 
   <Section title={t('authority.title')} lede={t('authority.lede')} hue="mustard">
     <Diagram name="configure-authority" alt={t('authority.alt')} caption={t('authority.caption')} />

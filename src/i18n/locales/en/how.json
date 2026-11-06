@@ -18,7 +18,7 @@
     "steps": [
       {
         "title": "It reads your rules",
-        "text": "ai-jail trusts your own <code>~/.ai-jail</code> file. It treats a <code>.ai-jail</code> file inside the project as untrusted: that file can tighten the sandbox but never open it. Flags on the command line win over both."
+        "text": "ai-jail reads your trusted store under <code>~/.config/ai-jail</code> (<code>config.toml</code> and per-project profiles in <code>projects/</code>), which lives outside the checkout and is hidden from the sandbox. On the first interactive run of a known agent, it opens the terminal setup UI first. A legacy <code>.ai-jail</code> file inside a repository can only tighten the sandbox and never open it. Flags on the command line win over all of them."
       },
       {
         "title": "It builds the sandbox",
@@ -49,7 +49,7 @@
         "name": "Filesystem",
         "tag": "mounts",
         "is": "Inside the namespace, only what ai-jail mounts exists. The project is read-write at its real path, system directories such as <code>/usr</code> are read-only, and the home directory and <code>/tmp</code> are fresh and held in memory. <a class=\"link\" href=\"/configure/#toolchains\">The toolchains you have</a> (mise, cargo, npm caches) are mapped into that fresh home, read-only or as a jail-owned cache.",
-        "stops": "<code>~/.ssh</code>, <code>~/.aws</code>, <code>~/.gnupg</code>, <code>~/.docker</code> and browser profiles are on a built-in list that is never mounted. The harness's own state directory, for example Claude's <code>~/.claude</code>, is the exception: ai-jail mounts it read-write by default so the agent starts logged in, and <code>--no-agent-state</code> leaves it out. Anything written outside the project vanishes when the session ends."
+        "stops": "<code>~/.ssh</code>, <code>~/.aws</code>, <code>~/.gnupg</code>, <code>~/.docker</code>, browser profiles, and <code>~/.config/ai-jail</code> are on a built-in list that is never mounted. With the developer preset (or <code>--agent-state</code>), the harness's own state directory such as <code>~/.claude</code> is mounted read-write so the agent starts logged in, and <code>--no-agent-state</code> leaves it out. Anything written outside the project vanishes when the session ends."
       },
       {
         "name": "Landlock",
@@ -73,29 +73,29 @@
         "name": "Environment allowlist",
         "tag": "what goes in",
         "is": "Your shell is full of variables, and some of them are API keys. ai-jail clears the environment and passes only a short list: <code>PATH</code>, <code>HOME</code>, <code>TERM</code>, locale, proxy and certificate settings.",
-        "stops": "Tokens and cloud credentials exported in your shell never reach the agent, except the invoked harness's own API key, for example <code>ANTHROPIC_API_KEY</code> for Claude, which is copied by default along with its login; <code>--no-agent-state</code> stops it. You pass another one through by name with <code>--env</code> when a task needs it."
+        "stops": "Tokens and cloud credentials exported in your shell never reach the agent, except the invoked harness's own API key when agent state is enabled, or variable names you explicitly approve in <code>ai-jail configure</code> or pass with <code>--env</code>."
       },
       {
         "name": "Terminal proxy",
         "tag": "what comes out",
         "is": "The agent runs behind its own pseudo-terminal, and what it prints passes through a terminal parser before it reaches your screen. The same proxy draws the ai-jail status bar on the bottom row.",
-        "stops": "The proxy filters out escape sequences that touch your clipboard or query your terminal. Inside tmux or zellij it turns itself off, because nested terminals fight over resizing."
+        "stops": "The proxy filters out escape sequences that touch your clipboard or query your terminal, including UTF-8-encoded C1 control sequences. Inside tmux or zellij it turns itself off, because nested terminals fight over resizing."
       }
     ]
   },
   "egress": {
     "title": "Three ways to the network",
-    "lede": "Every launch picks one of three network modes. The default is the strictest: no route out except what the filtered proxy lets through, which is <a class=\"link\" href=\"/install/#first\">a known agent's own API host</a> on both platforms and, on Linux with toolchains on (the default), a short list of package registries. The other two are flags you pass on purpose.",
+    "lede": "Every launch picks one of three network modes. The default is the strictest: no route out except what the filtered proxy lets through, which is <a class=\"link\" href=\"/install/#first\">a known agent's own API host</a> on both platforms and, on Linux with toolchains on, a short list of package registries. The other two are switches you enable in <code>ai-jail configure</code> or on the command line.",
     "alt": "Three panels, left to right. Off: the agent chip inside a closed wall, a dim barred cloud outside. Filtered: a small gate in the wall leads to a proxy box, which connects to a cyan cloud labeled api.anthropic.com while a second cloud stays dim and barred. Open: the wall's network side is missing and the chip connects straight to the cloud.",
     "caption": "Off is the default, with one gate for the agent's own API host and, on Linux, the registries. Filtered opens a gate to named hosts only. Open removes the wall on the network side.",
     "modes": [
       {
         "title": "Off",
-        "text": "The default. The sandbox gets a private network namespace with no route out, except through the filtered proxy. For <a class=\"link\" href=\"/install/#first\">a known agent</a> the proxy lets its own API host through, on Linux and macOS, so a bare <code>ai-jail claude</code> works. On Linux, with toolchains on (the default), it also lets <a class=\"link\" href=\"/configure/#toolchains\">a fixed list of package registries</a> through, so <code>npm install</code> and <code>cargo build</code> work; on macOS the registries stay closed. <code>--no-network</code> makes it fully offline."
+        "text": "The default. The sandbox gets a private network namespace with no route out, except through the filtered proxy. For <a class=\"link\" href=\"/install/#first\">a known agent</a> the proxy lets its own API host through, on Linux and macOS, so a bare <code>ai-jail claude</code> works. On Linux, with toolchains on, it also lets <a class=\"link\" href=\"/configure/#toolchains\">a fixed list of package registries</a> through, so <code>npm install</code> and <code>cargo build</code> work; on macOS the registries stay closed. <code>--no-network</code> makes it fully offline."
       },
       {
         "title": "Filtered",
-        "text": "<code>--allow-host HOST</code>, repeatable. The namespace stays closed; a small bridge inside forwards traffic to a CONNECT proxy outside, which dials only the listed hosts and their subdomains. The proxy resolves each name once, outside, and dials the address it checked. ai-jail sets <code>http_proxy</code> inside, and a program that ignores it reaches nothing."
+        "text": "<code>--allow-host HOST</code> (or <code>--allow-private-host HOST</code> for self-hosted services on private IPs), repeatable. The namespace stays closed; a small bridge inside forwards traffic to a CONNECT proxy outside, which dials only the listed hosts and their subdomains. On Linux, <code>--prompt-hosts</code> can also ask via a desktop notification when the sandbox connects to an unlisted host. The proxy resolves each name once, outside, and dials the address it checked."
       },
       {
         "title": "Open",
@@ -152,13 +152,13 @@
       },
       {
         "what": "Network",
-        "linux": "Closed by default: no route out except a known agent's own API host and the package registries allowed when toolchains are on. <code>--allow-host</code> or <code>--network</code> opens more, <code>--forward-port</code> relays one port of the host's loopback, <code>--no-network</code> closes all. Under <code>--lockdown</code> the open network is always blocked, even with <code>--network</code>.",
-        "macos": "The same default and the same flags, including the known agent's API host, but without <code>--forward-port</code>, the registries or the toolchain cache maps, which are Linux only. Lockdown blocks the open network here too."
+        "linux": "Closed by default: no route out except a known agent's own API host and the package registries allowed when toolchains are on. <code>--allow-host</code>, <code>--allow-private-host</code>, <code>--prompt-hosts</code> or <code>--network</code> opens more, <code>--forward-port</code> relays one host loopback port, <code>--publish-port</code> exposes one sandbox loopback port on the host, and <code>--no-network</code> closes all. Lockdown always blocks the open network.",
+        "macos": "The same default and flags, including the known agent's API host and <code>--forward-port</code> (plus <code>--allow-loopback-listen</code> and <code>--allow-loopback-connect</code>). Package registries, toolchain cache maps, <code>--publish-port</code>, and <code>--prompt-hosts</code> are Linux only. Lockdown blocks the open network here too."
       },
       {
         "what": "Other programs",
         "linux": "Invisible: own process list, no host IPC",
-        "macos": "Mach, IOKit and host IPC are denied unless you pass <code>--macos-host-ipc</code>"
+        "macos": "Mach, IOKit and host IPC are denied by default. Targeted opt-ins (<code>--macos-chromium</code>, <code>--macos-trustd</code>, <code>--allow-pty</code>) open single services without the broad <code>--macos-host-ipc</code>."
       }
     ],
     "windows": {

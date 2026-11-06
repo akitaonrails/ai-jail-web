@@ -1,46 +1,46 @@
 {
   "meta": {
-    "title": "ai-jailの設定：フラグ、マスク、ロックダウン",
-    "description": "ai-jailの機能は、ツールチェーンとエージェント自身のログイン情報を除いてすべて無効の状態から始まります。各フラグと設定キー、プロジェクト内の秘密情報を隠す方法、ロックダウンの動作、コピーして使えるレシピをまとめました。"
+    "title": "ai-jailの設定：対話型TUI、フラグ、設定ファイル、マスク、ロックダウン",
+    "description": "ai-jail configureで視覚的に、または~/.config/ai-jailやCLIフラグでai-jailを設定します。すべてのスイッチ、リポジトリ限定のforgeトークン、秘密情報のマスク、ロックダウンを解説します。"
   },
   "hero": {
     "title": "デフォルトは閉。スイッチはあなたの手に。",
-    "lede": "オプションなしなら、エージェントが得るのはプロジェクト、Linuxならビルドツール、自身のログイン情報と自身のAPIホストで、ネットワークはそれと短いパッケージレジストリ一覧の先には届きません。スイッチを1つずつ下げていくことも、ロックダウンで大半を一度に閉じることもできます。",
+    "lede": "初回実行時やai-jail configureでいつでもアクセス権を視覚的に確認するか、~/.config/ai-jailとコマンドラインでポリシーを設定します。各機能はスイッチ1つずつ絞ることができ、ロックダウンなら大半を一度に閉じられます。",
     "switches": "スイッチを見る",
     "install": "インストール",
     "audience": "キーボードの前にいる人へ。"
   },
   "authority": {
     "title": "設定の出どころは3つ",
-    "lede": "設定は、プロジェクト内のファイル、ホームディレクトリのファイル、あなたが打つフラグから来ます。権限の弱いものから順に並べています。",
-    "alt": "3つの設定元がジェイルにつながっています。プロジェクトの.ai-jailファイルはジェイルを厳しくすることしかできません。グローバルの~/.ai-jailファイルは信頼されます。コマンドラインのフラグはどちらよりも優先されます。ジェイルの中では、エージェントがスイッチの列の奥にいて、スイッチのほとんどはオフです。",
+    "lede": "信頼されるポリシーはチェックアウト外の<code>~/.config/ai-jail</code>配下に置かれます。設定は、リポジトリ内の従来の制限、信頼される設定ストア、あなたが打つフラグから合成されます。権限の弱いものから順に並べています。",
+    "alt": "3つの設定元がジェイルにつながっています。リポジトリの.ai-jailファイルはジェイルを厳しくすることしかできません。~/.config/ai-jailのストアは信頼されます。コマンドラインのフラグはどちらよりも優先されます。ジェイルの中では、エージェントがスイッチの列の奥にいて、スイッチのほとんどはオフです。",
     "caption": "cloneしたリポジトリが、自分のジェイルを開けることはできません。",
     "points": [
       {
-        "title": "プロジェクトの<code>.ai-jail</code>",
-        "text": "ai-jailはこれを信頼できないものとして扱います。ジェイルを厳しくはできても、開けることはできません。<code>allow_hosts</code>や<code>forward_ports</code>のリストを縮めることはできても、足すことはできません。ai-jailがシンボリックリンク越しにこのファイルを読むことはなく、エージェントにはその場所に空のファイルが見えます。"
+        "title": "リポジトリの<code>.ai-jail</code>（従来の制限）",
+        "text": "ai-jailはリポジトリ内のファイルを信頼できないものとして扱います。書き込み可能な次回の起動時に、従来の<code>.ai-jail</code>ファイルは<code>~/.config/ai-jail/projects/</code>へ移行されます。マスク、拒否パス、縮小されたホスト一覧といった単調な制限は保持され、機能の許可やコマンドはあなたが承認しない限り破棄されます。"
       },
       {
-        "title": "グローバルの<code>~/.ai-jail</code>",
-        "text": "あなたのものなので、ai-jailは信頼します。すべての実行に適用される基本テーブルと、コマンドの最初の単語で選ばれる<code>[commands.&lt;name&gt;]</code>テーブルを持てます。"
+        "title": "信頼されるストア<code>~/.config/ai-jail</code>",
+        "text": "リポジトリの外に置かれ、所有者のみアクセス可能（0700/0600）でジェイルからは隠されているため、サンドボックス内のプロセスが次回の実行に向けて自分の権限を書き換えることはできません。<code>config.toml</code>にはグローバルのデフォルトと<code>[commands.&lt;name&gt;]</code>テーブルが入り、<code>projects/&lt;id&gt;.toml</code>にはTUIで保存したプロジェクト別の選択が入ります。"
       },
       {
         "title": "コマンドラインのフラグ",
-        "text": "フラグの権限が最も強くなります。ほとんどのスイッチは<code>--network</code>と<code>--no-network</code>のように対になっているので、ファイルが開けたものをフラグで閉じることもできます。"
+        "text": "フラグの権限が最も強くなります。ほとんどのスイッチは<code>--network</code>と<code>--no-network</code>のように対になっているので、保存されたプロファイルが開けたものをフラグで閉じることもできます。TUIで<code>y</code>を押せば、選択内容に対応する正確なCLIフラグをコピーできます。"
       }
     ],
-    "merge": "コマンドテーブルでは、単一の値は基本テーブルの値を置き換え、マップやマスクなどのリストは基本テーブルに追加されます。",
-    "codeTitle": "~/.ai-jail",
+    "merge": "コマンドテーブルやプロジェクトプロファイルでは、単一の値は基本設定の値を置き換え、マップやマスクなどのリストは基本設定に追加されます。",
+    "codeTitle": "~/.config/ai-jail/config.toml",
     "codeBase": "# 基本：すべてのコマンドに適用",
     "codeClaude": "# コマンドが\"claude\"で始まるときだけ",
     "trust": {
       "title": "チームが独自のポリシーを配布する場合",
-      "text": "グローバルファイルの<code>trust_project_config</code>に親ディレクトリを書くと、その下にあるプロジェクトファイルも機能を開けられるようになります。後からそこにcloneするリポジトリも含め、そのディレクトリ以下のすべてが信頼されるので、リストは絞ってください。"
+      "text": "その下にあるリポジトリファイルを明示的に信頼したい場合は、<code>~/.config/ai-jail/config.toml</code>の<code>trust_project_config</code>に親ディレクトリを列挙します。後からそこにcloneするリポジトリも含め、そのディレクトリ以下のすべてが信頼されるので、リストは絞ってください。"
     }
   },
   "switches": {
     "title": "スイッチ一覧",
-    "lede": "どの行も、指定するまでは無効です。例外はシアンの2行で、こちらはデフォルトで有効です。機能を開けるフラグにはそれぞれ、閉じ直すための<code>--no-</code>付きの対があります。赤いバッジは、ジェイルを弱めるスイッチの印です。<a class=\"link\" href=\"/security/\">全一覧と理由はセキュリティのページにあります</a>。",
+    "lede": "どの行も未設定の非対話実行では無効ですが、シアンの2行は対話型の<code>For developers</code>プリセットで最初から選ばれています。機能を開けるフラグにはそれぞれ、閉じ直すための<code>--no-</code>付きの対があります。赤いバッジは、ジェイルを弱めるスイッチの印です。<a class=\"link\" href=\"/security/\">全一覧と理由はセキュリティのページにあります</a>。",
     "cols": {
       "flag": "フラグ",
       "key": "設定キー",
@@ -50,7 +50,7 @@
     "risk": {
       "optin": "1つだけ開ける",
       "weakens": "ジェイルを弱める",
-      "default": "デフォルトで有効"
+      "default": "開発者向けプリセット"
     },
     "none": "なし",
     "groups": [
@@ -61,16 +61,31 @@
             "text": "ネットワーク全体。エージェントが読めるものは何でも外に送れます。必要なホストが少数なら、<code>--allow-host</code>のほうが厳密です。どちらのフラグもなければ、サンドボックスが届くのは<a class=\"link\" href=\"/install/#first\">既知のエージェント自身のAPIホスト</a>と、Linuxではツールチェーンがプロキシ経由で開ける<a class=\"link\" href=\"#toolchains\">パッケージレジストリ</a>だけです。<code>--no-network</code>はその両方を閉じます。"
           },
           {
-            "text": "サンドボックスは、指定したホストとそのサブドメインにだけ、ai-jail組み込みのプロキシ経由のTCPで届きます。フラグは繰り返せます。2.8.1からはリストがデフォルトに足されるので、既知のエージェントは自身のAPIホストを保ちます。<code>--network</code>や<code>--browser</code>とは併用できず、プロジェクトファイルはリストを縮めることしかできません。"
+            "text": "サンドボックスは、指定した公開ホストとそのサブドメインにだけ、ai-jail組み込みのプロキシ経由のTCPで届きます。繰り返し指定できます。リストはデフォルトに足されるので、既知のエージェントは自身のAPIホストを保ちます。<code>--network</code>や<code>--browser</code>とは併用できず、信頼されないプロジェクトファイルはリストを縮めることしかできません。"
           },
           {
-            "text": "ホストのループバックのポート1つを、サンドボックス自身のループバックに中継します。ホストの<code>127.0.0.1</code>にあるローカルのMCPサーバー、エディタのソケット、開発用データベースが中でも同じポートで応答し、ホストのほかのポートはすべて閉じたままです。ポートを増やすにはフラグを繰り返します。Linuxのみで、<code>--network</code>との併用と1024未満のポートは拒否されます。<code>--allow-host</code>と併用でき、<code>--lockdown</code>下でも動きます。ポートの先のサービスは丸ごと信頼され、許可リストも監査の記録もありません。プロジェクトファイルはリストを縮めることしかできません。<a class=\"link\" href=\"#forward\">設定ファイルで<code>forward_ports</code>を書く場所</a>。"
+            "text": "<code>--allow-host</code>と同様ですが、セルフホスト型のGitLab、Gitea、社内レジストリ向けに、指定したホストがプライベート、内部、またはtailnetのアドレス（RFC 1918、RFC 4193ユニークローカル、RFC 6598キャリアグレードNAT）に解決されることも許可します。ループバック、リンクローカル、クラウドメタデータのアドレスはブロックされたままです。"
           },
           {
-            "text": "読み取り専用の<code>~/.ssh</code>とSSHエージェントのソケット。<code>git push</code>が動くようになります。"
+            "text": "フィルタ付き外向き通信のもとでサンドボックス内のコマンドが未登録のホストに接続しようとしたとき、AllowとDeny付きのデスクトップ通知（<code>notify-send</code>）で確認を求めます。判断はそのセッションの間だけメモリ上に保持され、承認時と接続時の間でDNS応答をピン留めします。通知が出せない場合やタイムアウトした場合は接続を拒否します。Linuxのみで、ロックダウンでは無効です。"
           },
           {
-            "text": "Dockerソケット。デーモンはホストをマウントしたコンテナを起動できるので、事実上そのマシンのroot権限です。"
+            "text": "ホストのループバックのポート1つを、Linuxではサンドボックス自身のループバックに中継し、macOSではSeatbeltで許可します。ホストの<code>127.0.0.1</code>にあるローカルのMCPサーバー、エディタのソケット、開発用データベースが中でも同じポートで応答し、ホストのほかのポートはすべて閉じたままです。繰り返し指定でき、<code>--network</code>との併用と1024未満のポートは拒否され、<code>--lockdown</code>下でも動きます。<a class=\"link\" href=\"#forward\">下のレシピを参照</a>。"
+          },
+          {
+            "text": "Linuxにおける<code>--forward-port</code>の逆方向です。<code>--network</code>を使わずに、サンドボックス内の<code>127.0.0.1:PORT</code>で待ち受けるWeb UIや開発サーバーをホストの<code>127.0.0.1:PORT</code>（<code>0.0.0.0</code>には決してバインドしません）に公開します。繰り返し指定でき、1024未満のポートや<code>--network</code>との併用は拒否され、<code>--lockdown</code>下でも動きます。"
+          },
+          {
+            "text": "macOSで、外向き通信をプロキシでフィルタしたまま、サンドボックス内のプロセスが<code>127.0.0.1</code>にバインドして待ち受けられるようにします。デフォルトでは無効で、<code>--lockdown</code>下では無効化されます。"
+          },
+          {
+            "text": "動的なlocalhostポートを割り当てるツール向けに、macOSでホストのすべてのループバックポートへの外向き接続を許可します。すべてのローカルデーモンに届くようになるため<code>OPEN</code>と表示されます。ポートが分かっている場合は<code>--forward-port PORT</code>を優先してください。<code>--lockdown</code>下では無効化されます。"
+          },
+          {
+            "text": "<code>~/.ssh</code>全体を読み取り専用で共有し、環境にあるSSHエージェントのソケットも渡します（<code>OPEN</code>と表示）。より狭いアクセス権にするには、<code>ai-jail configure</code>の<code>Selected SSH keys</code>（<code>k</code>）を使ってください。選択した鍵と検証済みの<code>ssh-add -h/-H</code>接続先制限だけを持つ、寿命限定の新しいエージェントを起動します。"
+          },
+          {
+            "text": "検出したDockerまたはPodmanのUnixソケットをマウントします（<code>DOCKER_HOST</code>と<code>CONTAINER_HOST</code>の両方として渡します）。コンテナの制御は事実上そのマシンのroot権限にあたるため、<code>OPEN</code>と表示され、どのプリセットでも有効にはなりません。"
           },
           {
             "text": "Tailscaleのソケット。"
@@ -84,25 +99,25 @@
         "title": "エージェントと環境",
         "rows": [
           {
-            "text": "エージェント自身のログイン情報。<code>~/.claude</code>や<code>~/.codex</code>、Devinの<code>~/.local/share/devin</code>と<code>~/.config/devin</code>など、起動したハーネスの状態を読み書き可能でマウントし、シェルに設定されていればそのAPIキーもコピーします：<code>ANTHROPIC_API_KEY</code>、<code>OPENAI_API_KEY</code>、<code>GEMINI_API_KEY</code>または<code>GOOGLE_API_KEY</code>、<code>XAI_API_KEY</code>、<code>MOONSHOT_API_KEY</code>。エージェントはログイン済みで起動し、ジェイルの中のものは何でもそのログインを使えます。<code>--no-agent-state</code>を付けるとログアウト状態での実行になります。ロックダウンでは無効で、プロジェクトファイルは無効にすることしかできません。"
+            "text": "エージェント自身のログイン情報。起動したハーネスの状態ディレクトリ（<code>~/.claude</code>、<code>~/.codex</code>、Devinのフォルダなど）を読み書き可能でマウントし、シェルに設定されていればそのAPIキーの変数を転送します。対話型の<code>For developers</code>プリセットで選択済みで、未設定の非対話実行と<code>--lockdown</code>下ではデフォルトで無効です。ログアウト状態で実行するなら<code>--no-agent-state</code>を渡します。"
           },
           {
             "text": "指定したディレクトリをClaudeの状態保存先として使い、<code>CLAUDE_CONFIG_DIR</code>を設定します。"
           },
           {
-            "text": "シェルの変数を1つ渡すか、<code>NAME=VALUE</code>で1つ設定します。繰り返し指定でき、ディスクには保存されません。Linuxでは値はメモリ上のファイルを通してサンドボックスに渡り、ランチャーのコマンドラインには現れませんが、<code>NAME=VALUE</code>をそのまま書けばai-jail自身のコマンドラインには見えるので、シークレットには<code>--env NAME</code>か<code>--env-from-file</code>を使ってください。"
+            "text": "シェルの変数を1つ渡すか、<code>NAME=VALUE</code>で1つ設定します。繰り返し指定でき、ディスクには決して保存されません。<code>ai-jail configure</code>では、検索可能な環境変数ピッカーが承認済みの変数名だけを記録し、毎回の起動時に現在の値を読み取ります。"
           },
           {
-            "text": "ファイルから厳密な<code>KEY=VALUE</code>形式の行を読み、<code>--env</code>と同じように渡します。重なった場合はそちらが優先です。ファイルはあなたが所有する通常ファイルで、モードは0600かそれより厳しく、プロジェクトの外にある必要があります。満たさなければ起動は失敗します。ai-jailが値をディスクに保存することはなく、設定キーはグローバルファイルでのみ有効です。"
+            "text": "ファイルから厳密な<code>KEY=VALUE</code>形式の行を読み、<code>--env</code>と同じように渡します。重なった場合はそちらが優先です。ファイルはあなたが所有する通常ファイルで、モードは0600かそれより厳しく、プロジェクトの外にある必要があります。満たさなければ起動は失敗します。ai-jailが値をディスクに保存することはありません。"
           },
           {
-            "text": "<code>KEY</code>の本物の値をサンドボックスの外に置きます。エージェントにはプレースホルダーが見え、プロキシは本物の値をそのホスト宛てのリクエストだけに入れます。<code>--allow-host</code>が必要で、キーは<code>--env</code>か<code>--env-from-file</code>で先に渡しておく必要があります。グローバルファイルのみで、保存はされません。対象は、そのホストに向けてプロキシへ平文のHTTPを送れるクライアントで、HTTPSトンネルには触れません。"
+            "text": "<code>KEY</code>の本物の値をサンドボックスの外に置きます。エージェントにはプレースホルダーが見え、プロキシは本物の値をその1つの公開ホストまたは承認済みプライベートホスト宛ての平文HTTPリクエストにだけ入れます（上流へはTLSで運びます）。<code>--allow-host</code>または<code>--allow-private-host</code>が必要で、キーは<code>--env</code>か<code>--env-from-file</code>で渡す必要があります。"
           },
           {
             "text": "シェルの環境全体を、中にある秘密情報ごと渡します。使わないでください。"
           },
           {
-            "text": "<code>--env</code>と同じですが、グローバルファイルでのみ有効です。プロジェクトファイルで設定しても無視されます。"
+            "text": "<code>~/.config/ai-jail</code>に保存された承認済みの環境変数名。ディスクには変数名だけが保存され、値は起動時に読み取られます。承認済みの変数が未設定ならフェイルクローズで停止します。"
           }
         ]
       },
@@ -110,10 +125,13 @@
         "title": "ツールチェーンとツールの認証情報",
         "rows": [
           {
-            "text": "コンパイラとパッケージマネージャーは読み取り専用、その依存キャッシュはジェイル専用のストアに、パッケージレジストリにはフィルタ付きプロキシ経由で届きます。Linux限定で、そこではデフォルトで有効です。macOSでは何もマップされず、レジストリにも届きません。ロックダウンはこれを無効にし、プロジェクトファイルも無効にすることしかできません。<a class=\"link\" href=\"#toolchains\">詳細は下に</a>。"
+            "text": "コンパイラとパッケージマネージャーは読み取り専用、その依存キャッシュはジェイル専用のストアに、パッケージレジストリにはフィルタ付きプロキシ経由で届きます。Linux限定で、<code>For developers</code>プリセットで選択済みです。macOSでは何もマップされず、レジストリにも届きません。ロックダウンはこれを無効にします。<a class=\"link\" href=\"#toolchains\">詳細は下に</a>。"
           },
           {
-            "text": "ghの設定ディレクトリを読み取り専用で、さらに有効なgithub.comのトークンをその起動の間だけ<code>GH_TOKEN</code>として転送するので、トークンがシステムのキーリングにあっても<code>gh</code>はログイン済みです。ai-jailはホスト側で<code>gh auth token</code>を実行し、結果をメモリ上のファイルで渡します。コマンドラインにもディスクにも載りません。<code>--dry-run</code>は取得せず、<code>--env</code>で<code>GH_TOKEN</code>を渡せば取得を省きます。github.comのみ、有効なアカウントのみです。それでも、ジェイル内のものはGitHubであなたとして振る舞えます。"
+            "text": "チェックアウト外の<code>~/.config/ai-jail/forges/</code>に保存され、forgeの数値リポジトリIDに紐付けられた、リポジトリ限定のHTTPS Git認証情報を設定します。<code>github-app</code>（起動ごとに短命なインストレーショントークンを発行し、<code>SCOPED</code>と表示）および<code>gitlab</code>、<code>codeberg</code>、<code>gitea</code>のプロジェクトトークンに対応しています。"
+          },
+          {
+            "text": "<code>gh</code>の設定ディレクトリを読み取り専用でマウントし、有効な<code>github.com</code>のトークンをメモリ上のファイル経由で<code>GH_TOKEN</code>として転送します。このトークンはGitHub上のリポジトリと組織に対するあなたの全権限を持つため<code>OPEN</code>と表示されます。単一リポジトリへのアクセスにしたいときは<code>ai-jail forge setup github-app</code>を優先してください。"
           },
           {
             "text": "読み取り専用の<code>~/.aws</code>。認証情報が有効な間、ジェイルの中のものは何でも、あなたとしてAWSを操作できます。"
@@ -130,7 +148,7 @@
         ]
       },
       {
-        "title": "デスクトップとハードウェア",
+        "title": "デスクトップ、ハードウェア、macOS互換性",
         "rows": [
           {
             "text": "GPUデバイス。同時に、ドライバの攻撃対象領域も開きます。Linuxのみ。"
@@ -154,7 +172,16 @@
             "text": "読み取り専用の<code>~/Pictures</code>。"
           },
           {
-            "text": "独立したブラウザプロファイル。<code>hard</code>（デフォルト）は実行をまたいで何も残さず、<code>soft</code>は<code>~/.local/share/ai-jail/browsers</code>の下にプロファイルを残します。"
+            "text": "独立したブラウザプロファイル。<code>hard</code>（デフォルト）は検証済みの起動別スクラッチディレクトリを使って実行をまたいで何も残さず、<code>soft</code>は<code>~/.local/share/ai-jail/browsers</code>の下にプロファイルを残します。"
+          },
+          {
+            "text": "範囲を絞った<code>*.MachPortRendezvousServer.&lt;pid&gt;</code>のMach登録・検索ルールだけを追加することで、macOS上でヘッドレスのChromiumやPlaywrightを起動できるようにします。ほかのすべてのホストデスクトップサービスは拒否されたままです。<code>--lockdown</code>下では無効です。"
+          },
+          {
+            "text": "macOSで<code>com.apple.trustd.agent</code>のMach検索のみを許可し、広範な<code>--macos-host-ipc</code>スイッチを使わずに<code>gh</code>などのGoおよびSecurity.frameworkのTLSクライアントが証明書を検証できるようにします。<code>--lockdown</code>下では無効です。"
+          },
+          {
+            "text": "<code>expect</code>、ターミナルマルチプレクサ、iOSシミュレータを動かす<code>xcodebuild</code>など、自前で擬似ターミナルを生成するツール向けに、macOSでサンドボックス内のプロセスが実行時のPTYスレーブノード（<code>/dev/ttys*</code>）を開けるようにします。<code>--lockdown</code>下では無効です。"
           }
         ]
       },
@@ -162,7 +189,7 @@
         "title": "ファイル",
         "rows": [
           {
-            "text": "パスを1つ、読み取り専用で追加マウントします。別の場所にマウントするには<code>SOURCE:DEST</code>と書きます。繰り返し指定できます。"
+            "text": "パスを1つ、読み取り専用で追加マウントします。別の場所にマウントするには<code>SOURCE:DEST</code>と書きます。繰り返し指定できます。<code>ai-jail configure</code>では、ディレクトリブラウザが対象のファイルシステムinode識別情報をピン留めするため、移動や差し替えが起きた対象はフェイルクローズで拒否されます。"
           },
           {
             "text": "パスを1つ、読み書き可能で追加マウントします。繰り返し指定できます。"
@@ -207,22 +234,37 @@
         ]
       },
       {
-        "title": "ユーティリティ",
+        "title": "対話型設定、forge認証、ラッパー用ツール",
         "rows": [
           {
-            "text": "サンドボックスコマンドを表示するだけで、何も実行しません。設定ファイルを書くこともありません。"
+            "text": "<code>HARNESS</code>向けの永続化対応Ratatui設定画面を開き、プリセット、ディレクトリ、環境変数名、選択したSSH鍵、追加機能を確認して、起動せずに<code>~/.config/ai-jail/projects/</code>へ保存します。"
           },
           {
-            "text": "プロジェクトの<code>.ai-jail</code>を作成または更新して終了します。"
+            "text": "チェックアウト外に保存されるリポジトリ限定のHTTPS Git認証情報（<code>github-app</code>、<code>gitlab</code>、<code>codeberg</code>、<code>gitea</code>）を設定、確認、または削除します。"
           },
           {
-            "text": "今回の実行では、プロジェクトの<code>.ai-jail</code>を無視します。"
+            "text": "<code>ai-memory</code>などのラッパー向けに、オンボーディング、保存済みプロファイルの挙動、モデルのAPIホスト、APIキー名、ログイン状態のマウントを明示的に選択します。繰り返し指定できます。"
+          },
+          {
+            "text": "ラッパーがホスト、環境変数名、マウントをTUIでのユーザー承認向けに提案できるよう、チェックアウト外の保護されたユーザー所有JSONファイルからschema-v1のアクセス要求を読み取ります。"
+          },
+          {
+            "text": "ラッパーが<code>--help</code>をスクレイピングしなくて済むよう、機械可読なラッパー連携規約（スキーマバージョン、対応する要求種別、ステータスブロッカーコード）を出力します。"
+          },
+          {
+            "text": "有効なポリシー、保存された許可、移行状態をプレーンテキストまたは読み取り専用のプリフライトJSON（<code>status --json</code>）で表示します。"
+          },
+          {
+            "text": "サンドボックスコマンドを表示するだけで、何も実行しません。設定ファイルや監査レコードを書くこともありません。"
+          },
+          {
+            "text": "プロジェクトプロファイルを作成または更新して終了します。"
+          },
+          {
+            "text": "今回の実行では、保存されたプロジェクトポリシーを無視します。"
           },
           {
             "text": "AIツール自体の権限設定ファイルを生成します。"
-          },
-          {
-            "text": "現在の<code>.ai-jail</code>の設定を表示します。"
           },
           {
             "text": "ジェイルの構築中に、すべてのマウントを表示します。"
@@ -231,7 +273,7 @@
       }
     ],
     "layersLink": "各層の役割は<a class=\"link\" href=\"/how-it-works/\">仕組み</a>のページで説明しています。",
-    "more": "残りのオプションは<code>ai-jail --help</code>で確認できます。ステータスバー、worktree、mise、ターミナル関連です。ツールチェーンのキーも古いものと同じく反転していて、<code>no_toolchains = true</code>で無効になります。"
+    "more": "残りのオプションは<code>ai-jail --help</code>を実行するか、<code>ai-jail configure</code>内の<code>Additional capabilities</code>を開いて確認してください。ステータスバー、worktree、mise、ターミナルパススルーのオプションがあります。ツールチェーンのキーも古いものと同じく反転していて、<code>no_toolchains = true</code>で無効になります。"
   },
   "secrets": {
     "title": "プロジェクト内の秘密情報を隠す",
@@ -249,29 +291,29 @@
       },
       {
         "title": "<code>--mask-except</code>と<code>--deny-path-except</code>",
-        "text": "ルールからパスを1つ除外します。保護を弱めるので、プロジェクトファイルでは設定できません。"
+        "text": "ルールからパスを1つ除外します。保護を弱めるので、信頼されないプロジェクトファイルでは設定できません。"
       }
     ],
     "flagsTitle": "フラグで指定",
     "flagsNote": "# globは引用符で囲む。シェルに展開させず、パターンのままai-jailに渡すため",
-    "tomlTitle": ".ai-jail",
-    "tomlNote": "# プロジェクトファイルは厳しくする方向なら設定できるので、リポジトリ内でも使える",
+    "tomlTitle": "~/.config/ai-jail/config.toml",
+    "tomlNote": "# プロジェクトプロファイルでも有効。リポジトリの.ai-jailも厳しくする方向なら設定できる",
     "caveat": {
-      "title": "対象は起動時に存在するパスだけ",
-      "text": "存在しないパスや、何にも一致しないglobは、警告を出してスキップされます。セッション中に後から作られたファイルは対象になりません。ルールを確実に効かせたいなら、先にファイルを作っておいてください。空の<code>.env</code>で十分です。"
+      "title": "対象は起動時に存在するパスだけで、Linuxではinodeにバインドされる",
+      "text": "存在しないパスや、何にも一致しないglobは警告を出してスキップされ、セッション中に後から作られたファイルは対象になりません。ルールを確実に効かせたいなら、起動前に空の<code>.env</code>を作っておいてください。Linuxでは、ファイルのマスクや拒否ルールは書き込み可能なチェックアウト内の既存のinodeにバインドされます。ジェイル内のプロセスがそのパスをunlinkやrenameで置き換えた場合、元のホストの秘密情報は隠されたままですが、チェックアウト内の新しいパスはマスクされていない新しいファイルになります。本物の秘密情報はチェックアウトの外に置き、<code>--env-from-file</code>または<code>--secret</code>で注入してください。"
     },
     "keys": {
       "title": "APIキーはどの設定ファイルにも書かない",
-      "text": "マスクの対象はプロジェクト内のファイルです。エージェント自身のキーは、<code>--env NAME</code>でシェルから渡すか、<code>--env-from-file</code>で自分しか読めないファイルから渡してください。どちらも<code>.ai-jail</code>ファイルに書かれることはなく、プロジェクトファイルからは設定できません。フィルタ付き外向き通信が有効なら、<code>--secret KEY=host</code>で本物の値をサンドボックスの外に置くこともできます。下のレシピで示します。",
+      "text": "マスクの対象はプロジェクト内のファイルです。エージェント自身のキーについては、<code>ai-jail configure</code>でその変数名を承認するか、<code>--env NAME</code>でシェルから渡すか、<code>--env-from-file</code>で自分しか読めないファイルから読み込んでください。秘密の値が設定ファイルに書き込まれることは決してありません。フィルタ付き外向き通信が有効なら、<code>--secret KEY=host</code>で本物の値をサンドボックスの外に置くこともできます。下のレシピで示します。",
       "shellTitle": "ターミナル",
       "shellNote": "# ファイルは自分の所有で、モード0600、プロジェクトの外に置く",
-      "tomlTitle": "~/.ai-jail",
-      "tomlNote": "# グローバルファイルのみ。プロジェクトファイルで設定しても無視される"
+      "tomlTitle": "~/.config/ai-jail/config.toml",
+      "tomlNote": "# 信頼される設定のみ。信頼されないリポジトリファイルで設定しても無視される"
     }
   },
   "toolchains": {
     "title": "ツールチェーンも一緒に入る",
-    "lede": "ビルドにはコンパイラ、パッケージマネージャー、そのキャッシュが要ります。Linuxでは、ai-jailがデフォルトでそれらを持ち込みます。ツールは読み取り専用、キャッシュはジェイル専用のストア、パッケージレジストリにはフィルタ付きプロキシ経由で届きます。",
+    "lede": "ビルドにはコンパイラ、パッケージマネージャー、そのキャッシュが要ります。Linuxでは、開発者向けプリセットがそれらを持ち込みます。ツールは読み取り専用、キャッシュはジェイル専用のストア、パッケージレジストリにはフィルタ付きプロキシ経由で届きます。",
     "alt": "ジェイルの壁の中で、エージェントは「ツールチェーン」と書かれた箱と、「ジェイルのキャッシュ」と書かれた箱に手が届く。壁の下では、ホストのキャッシュに斜線がかかり、そこへの線は切れている。右側では、エージェントからの線がゲートを抜けてプロキシの箱へ伸び、そこから「レジストリ」と「モデルAPI」へつながる。",
     "caption": "ホスト自身のキャッシュは外に残るので、ジェイル内のビルドがホストのビルド元を汚染することはありません。プロキシが通すのはレジストリとエージェント自身のAPIホストだけです。",
     "points": [
@@ -290,13 +332,13 @@
     ],
     "codeTitle": "ターミナル",
     "code": {
-      "default": "# Linuxのデフォルト",
+      "default": "# Linuxの開発者向けプリセット",
       "offline": "# キャッシュは有効、ネットワークは一切なし",
       "none": "# 何もマップせず、どこにも届かない"
     },
     "optout": {
       "title": "無効にするには",
-      "text": "<code>--no-toolchains</code>か<code>no_toolchains = true</code>で、キャッシュとレジストリのデフォルトを一緒に無効にします。<code>--no-network</code>はキャッシュを残してレジストリを閉じます。ロックダウンではツールチェーンは無効になり、プロジェクトファイルは無効にすることしかできません。"
+      "text": "<code>ai-jail configure</code>で<code>Fully closed</code>プリセットに切り替えるか、<code>--no-toolchains</code>（<code>no_toolchains = true</code>）を渡すと、キャッシュとレジストリのデフォルトを一緒に無効にします。<code>--no-network</code>はキャッシュを残してレジストリを閉じます。ロックダウンではツールチェーンは無効になり、リポジトリファイルは無効にすることしかできません。"
     },
     "caveat": {
       "title": "2つの制限",
@@ -305,10 +347,10 @@
   },
   "turnDown": {
     "title": "さらに絞る",
-    "lede": "デフォルトは作業がはかどるように調整されています。以下のステップは1つずつ何かを閉じていき、<code>--lockdown</code>はその大半を一度に閉じます。<a class=\"link\" href=\"/security/\">それぞれが何を防ぐかはセキュリティのページにあります</a>。",
+    "lede": "開発者向けプリセットは作業がはかどるように調整されています。以下のステップは1つずつ何かを閉じていき、<code>--lockdown</code>はその大半を一度に閉じます。<a class=\"link\" href=\"/security/\">それぞれが何を防ぐかはセキュリティのページにあります</a>。",
     "items": [
       {
-        "text": "デフォルト：エージェントのログイン情報と自身のAPIホスト、Linuxならツールチェーン、パッケージレジストリ、そして読み書き可能なプロジェクト。"
+        "text": "開発者向けプリセット：エージェントのログイン情報と自身のAPIホスト、Linuxならツールチェーン、パッケージレジストリ、そして読み書き可能なプロジェクト。"
       },
       {
         "text": "<code>--no-network</code>：完全にオフライン。<code>--allow-host</code>のリストを併用すると、サンドボックスは指定したホストだけに到達し、自動のデフォルトは付きません。"
@@ -328,7 +370,7 @@
     ],
     "other": {
       "title": "逆方向に働くフラグが1つ",
-      "text": "<code>--no-private-home</code>は露出を増やします。新しいホームの代わりに、あなたの本当のホームディレクトリがエージェントに渡ります。パスを1つ渡したいだけなら、代わりに<code>--map</code>か<code>--rw-map</code>を使ってください。"
+      "text": "<code>--no-private-home</code>は露出を増やします。新しいホームの代わりに、あなたの本当のホームディレクトリがエージェントに渡ります。パスを1つ渡したいだけなら、<code>ai-jail configure</code>のディレクトリブラウザを使うか、代わりに<code>--map</code>か<code>--rw-map</code>を渡してください。"
     }
   },
   "lockdown": {
@@ -369,16 +411,16 @@
     "codeTitle": "ターミナル",
     "network": {
       "title": "ロックダウンとネットワーク",
-      "text": "ロックダウンは、<code>--network</code>を渡しても、常にネットワーク名前空間を隔離します。<code>--allow-host</code>はロックダウンでも使えます。エージェントはプロキシ経由で指定したホストにだけ届き、それ以外には届きません。"
+      "text": "ロックダウンは、<code>--network</code>を渡しても、常にネットワーク名前空間を隔離します。<code>--allow-host</code>、<code>--forward-port</code>、<code>--publish-port</code>はロックダウンでも使えます。エージェントはそれらの明示的なエンドポイントにだけ届き、それ以外には届きません。"
     }
   },
   "recipes": {
     "title": "レシピ",
-    "lede": "コピーして使ってください。何が組み立てられるかを確かめるには、先に<code>--dry-run</code>を付けて実行します。",
+    "lede": "コピーして使うか、<code>ai-jail configure</code>で同じ選択を視覚的に設定して<code>y</code>を押し、CLIコマンドをコピーしてください。コマンドが何を組み立てるかを確かめるには、先に<code>--dry-run</code>を付けて実行します。",
     "items": [
       {
         "title": "クラウド型エージェントを日常的に使う",
-        "text": "既知のエージェントはログイン済みで始まり、フィルタ付きプロキシ経由で自身のAPIホストに届きます。Linuxではパッケージレジストリにも届きます。タスクにもっと必要なら、グローバルファイルの<code>allow_hosts</code>に追加のホストを書くか、<code>network = true</code>でネットワーク全体を開けます。"
+        "text": "既知のエージェントはログイン済みで始まり、フィルタ付きプロキシ経由で自身のAPIホストと、Linuxではパッケージレジストリに届きます。タスクにもっと必要なら、<code>ai-jail configure</code>でホストを追加するか、<code>~/.config/ai-jail/config.toml</code>に<code>allow_hosts</code>を書きます。"
       },
       {
         "title": "ai-jailが知らないエージェント",
@@ -386,15 +428,15 @@
       },
       {
         "title": "ログアウト状態での実行",
-        "text": "エージェントに認証情報を一切持たせたくないときは、<code>--no-agent-state</code>で状態ディレクトリもAPIキーも外に置きます。エージェントはログアウト状態で起動し、新しいホームの中でログインしたものも、実行が終わると消えます。"
+        "text": "エージェントに認証情報を一切持たせたくないときは、<code>ai-jail configure</code>で<code>Fully closed</code>プリセットを選ぶか、<code>--no-agent-state</code>を渡して状態ディレクトリもAPIキーも外に置きます。新しいホームの中でログインしたものも、実行が終わると消えます。"
       },
       {
         "title": "グローバルファイルに許可ホストを書く",
-        "text": "このリストはそのコマンドの毎回の実行に、エージェント自身のAPIホストに加えて適用されます。Linuxでは<code>github.com</code>とパッケージレジストリに最初から届くので、書くのはmacOSのときだけです。許可したホストは丸ごと信頼されます。そこであなたの認証情報が許すことなら、エージェントは何でも頼めます。"
+        "text": "このリストはそのコマンドの毎回の実行に、エージェント自身のAPIホストに加えて適用されます。Linuxでは<code>github.com</code>とパッケージレジストリに最初から届くので、書くのはmacOSのときだけです。プライベートIP上のセルフホスト型サービスには<code>allow_private_hosts</code>を使います。"
       },
       {
         "title": "ローカルのMCPサーバーやデータベース",
-        "text": "<code>--network</code>なしではサンドボックスに専用のループバックがあるので、ホストの<code>127.0.0.1</code>で動くサーバーには届きません。<code>--forward-port</code>はそのポート1つだけを中継します。Linuxのみです。グローバルファイルでは<code>forward_ports</code>をコマンドのテーブルの下に書き、ベーステーブルには書かないでください。このフラグは<code>--network</code>（<code>--browser</code>は通常これを含みます）との併用時とmacOSでは拒否されるので、ベースに書くとそれらの起動が失敗します。"
+        "text": "<code>--network</code>なしではサンドボックスはホストのループバックに届きません。<code>--forward-port</code>はLinuxとmacOSの両方でそのポート1つだけを開けます。Linuxでジェイル内で起動した開発サーバーをホストの<code>127.0.0.1</code>に公開するには、<code>--publish-port</code>を使います。<code>config.toml</code>では、<code>forward_ports</code>はコマンドのテーブルの下に書き、ベーステーブルには決して書かないでください。このフラグは<code>--network</code>との併用が拒否されるためです。"
       },
       {
         "title": "エージェントが決して見ないキー",
@@ -402,19 +444,19 @@
       },
       {
         "title": "SSH経由でgit pushする",
-        "text": "<code>--ssh</code>は<code>~/.ssh</code>を読み取り専用でマウントし、SSHエージェントのソケットを転送します。ネットワークは開けないので、レシピでは<code>--network</code>と組み合わせています。ghのトークンでHTTPS経由でpushするなら、GitHub CLIのレシピを見てください。"
+        "text": "<code>ai-jail configure</code>で<code>k</code>を押すと、検証済みの接続先制限が付いた寿命限定の新しいエージェントに、選択したSSH鍵だけを読み込めます。あるいはCLIで<code>--network --ssh</code>を渡すと、<code>~/.ssh</code>を読み取り専用でマウントし、環境にあるSSHエージェントのソケットを転送します。"
       },
       {
         "title": "ジェイルの中でビルドとテスト",
-        "text": "Linuxでは何も足す必要がありません。<code>cargo build</code>、<code>npm install</code>、<code>go get</code>はプロキシ経由でレジストリから取得してジェイル専用のストアにキャッシュし、miseでインストールしたものも読み取り専用で付いてきます。何にも触れず、どこにも届かない実行にしたいなら、両方を無効にします。"
+        "text": "Linuxでは開発者向けプリセットなら何も足す必要がありません。<code>cargo build</code>、<code>npm install</code>、<code>go get</code>はプロキシ経由でレジストリから取得してジェイル専用のストアにキャッシュし、miseでインストールしたものも読み取り専用で付いてきます。何にも触れず、どこにも届かない実行にしたいなら、両方を無効にします。"
       },
       {
-        "title": "ジェイルの中でGitHub CLI",
-        "text": "<code>--github</code>はghの設定ディレクトリを読み取り専用でマウントし、有効なgithub.comのトークンを<code>GH_TOKEN</code>として転送するので、キーリングの有無にかかわらず<code>gh</code>とHTTPS経由の<code>git push</code>はログイン済みです。Linuxでは<code>github.com</code>とそのサブドメインがデフォルトのリストに入っているので、ホストは足しません。macOSでは<code>--allow-host github.com</code>を足します。その後は、ジェイル内のものはGitHubであなたとして振る舞えます。"
+        "title": "ジェイルの中でGitHubにアクセスする",
+        "text": "単一リポジトリへのアクセスには、<code>ai-jail forge setup github-app</code>を実行すると、毎回の起動時にジェイルの外で短命なインストレーショントークンを発行します。すべてのリポジトリにまたがるホストのログインをそのまま使いたい場合は、<code>--github</code>を渡して有効な<code>gh</code>トークンを<code>GH_TOKEN</code>として転送します（macOSでは<code>--allow-host github.com</code>と、必要に応じて<code>--macos-trustd</code>を足します）。"
       },
       {
         "title": "エージェント用のブラウザ",
-        "text": "<code>--browser</code>だけでは、ページの読み込みもウィンドウの表示もできないブラウザになります。Linuxでは<code>--network</code>と<code>--display</code>も必要です。X11のブラウザなら、<code>--display</code>の代わりに<code>--x11</code>を使います。"
+        "text": "<code>--browser</code>だけでは、ページの読み込みもウィンドウの表示もできないブラウザになります。Linuxでは<code>--network</code>と<code>--display</code>（または<code>--x11</code>）と組み合わせます。macOSでのヘッドレスChromiumやPlaywrightには、<code>--macos-chromium</code>を渡します。"
       },
       {
         "title": "Claudeのプロファイルを分ける",
@@ -426,22 +468,22 @@
       }
     ],
     "comments": {
-      "nothing": "# 足すものなし：ログイン情報とapi.anthropic.comはデフォルトで付く",
-      "more": "# タスクにもっと必要なときは、~/.ai-jailに一度だけ（APIホストと、Linuxではレジストリに足される）",
+      "nothing": "# 初回実行ではTUIが開く。ログイン情報とapi.anthropic.comは開発者向けプリセットに付く",
+      "more": "# タスクにもっと必要なときは、~/.config/ai-jail/config.tomlに一度だけ",
       "wayland": "# Wayland",
       "x11": "# X11",
       "open": "# または、ネットワーク全体を開ける：network = true",
       "hosts": "# 既知のエージェントにフラグは不要：ai-jailが自らAPIホストを許可する",
-      "forward": "# または~/.ai-jailに一度だけ、コマンドのテーブルの下に書く",
+      "forward": "# または~/.config/ai-jail/config.tomlに一度だけ、コマンドのテーブルの下に書く",
       "phantom": "# キーは0600のファイルにある。サンドボックスに見えるのはAIJAIL-PHANTOM-...だけ",
-      "build": "# Linuxのデフォルト：キャッシュ有効、レジストリにはプロキシ経由で届く",
+      "build": "# Linuxの開発者向けプリセット：キャッシュ有効、レジストリにはプロキシ経由で届く",
       "offline": "# 何もマップせず、どこにも届かない",
       "github": "# macOS：github.comはそこではデフォルトのリストに入っていない"
     }
   },
   "compat": {
-    "title": "古い設定はそのまま動く",
-    "text": "後方互換性はプロジェクトのルールで、フラグや設定キーが削除されることはありません。未知のキーは無視され、足りないキーにはデフォルト値が入るので、古いバージョン向けに書いたファイルもそのまま読み込めます。",
+    "title": "古い設定もそのまま動き、きれいに移行される",
+    "text": "後方互換性はプロジェクトのルールで、CLIフラグと設定キーはリリースをまたいでそのまま解析され続けます。従来の<code>~/.ai-jail</code>とリポジトリの<code>.ai-jail</code>ファイルは、書き込み可能な次回の起動時に<code>~/.config/ai-jail</code>へ自動で移行され、リポジトリ側の制限を保ちつつ、広い権限にはあらためて承認を求めます。",
     "legacy": "古いスイッチは、<code>true</code>で機能が無効になる反転した名前のままです。<code>no_gpu</code>、<code>no_docker</code>、<code>no_display</code>、<code>no_mise</code>、<code>no_toolchains</code>、<code>no_landlock</code>、<code>no_seccomp</code>、<code>no_rlimits</code>が該当します。<code>--gpu</code>が<code>no_gpu = false</code>として保存されるのはそのためです。新しいスイッチは<code>network = true</code>のような素直な名前を使います。<code>--allow-tcp-port</code>は今も解析されますが、UDPに柵をかけられないため、起動は引き続き拒否されます。そのエラーは<code>--allow-host</code>を案内します。"
   },
   "next": {

@@ -64,6 +64,70 @@
     "blocked": "Fuera de alcance",
     "optin": "Apagado hasta que lo pidas"
   },
+  "tui": {
+    "title": "Configuración guiada en la terminal, sin memorizar flags",
+    "lede": "Ejecuta un agente conocido en una terminal y ai-jail abre una pantalla de configuración persistente en la primera ejecución. Revisas presets, eliges nombres de variables de entorno o directorios de forma visual y guardas directamente desde el resumen. Vuelve a abrirla cuando quieras con ai-jail configure.",
+    "ctaInstall": "Ver el recorrido inicial",
+    "ctaConfigure": "Ver todos los interruptores",
+    "keysLabel": "Atajos de teclado",
+    "compare": {
+      "visual": {
+        "badge": "TUI interactiva",
+        "title": "Revisa y cambia el acceso de forma visual",
+        "text": "La primera ejecución interactiva de <code>ai-jail claude</code> abre la pantalla de configuración con el preset <code>For developers</code> preseleccionado. Cada opción lleva la etiqueta <code>ALLOWED</code>, <code>CLOSED</code> u <code>OPEN</code>, con notas en lenguaje claro sobre lo que concede y lo que sigue bloqueado. Ejecuta <code>ai-jail configure claude</code> cuando quieras para ajustarla.",
+        "cmd": "ai-jail claude  # o: ai-jail configure claude"
+      },
+      "cli": {
+        "badge": "Vista previa del CLI en vivo",
+        "title": "Olvídate de memorizar flags o cópialos con una tecla",
+        "text": "No tienes que buscar largas combinaciones de flags a mano. A medida que cambias opciones en la TUI, la barra inferior <code>CLI from defaults</code> construye el comando más corto seguro para la shell respecto a los valores por defecto integrados. Pulsa <code>y</code> en la pantalla principal para copiarlo en scripts o CI.",
+        "cmd": "ai-jail --map /data --env AWS_REGION -- claude"
+      }
+    },
+    "keys": [
+      { "key": "←/→", "label": "presets" },
+      { "key": "Space", "label": "alternar" },
+      { "key": "e", "label": "vars de entorno" },
+      { "key": "d", "label": "directorios" },
+      { "key": "y", "label": "copiar CLI" },
+      { "key": "s", "label": "guardar" }
+    ],
+    "screens": [
+      {
+        "tab": "1. Resumen de acceso",
+        "title": "Una pantalla para presets, opciones de acceso y guardado",
+        "alt": "La pantalla interactiva de configuración en terminal de ai-jail para Claude Code mostrando los presets arriba, opciones de acceso con etiquetas ALLOWED, OPEN y CLOSED a la izquierda, detalles de seguridad en lenguaje claro a la derecha y la barra en vivo CLI from defaults abajo.",
+        "caption": "Previsualiza <code>Fully closed</code>, <code>For developers</code> o <code>Mostly open</code> con las teclas de flecha antes de aplicar. <code>Save configuration</code> guarda tus opciones desde este resumen directamente en <code>~/.config/ai-jail/projects/</code>, fuera del repositorio.",
+        "points": [
+          "<strong>Etiquetas de autoridad claras:</strong> Los permisos acotados dicen <code>ALLOWED</code>, las fronteras intactas dicen <code>✓ CLOSED</code> y la autoridad amplia sobre el host dice <code>! OPEN</code> con una confirmación que prioriza Cancel.",
+          "<strong>Panel siempre activo:</strong> Muestra las protecciones base activas en cada ejecución, incluido el montaje de lectura y escritura del proyecto, los secretos enmascarados y el directorio home oculto.",
+          "<strong>Barra de CLI en vivo:</strong> Muestra el flag equivalente exacto mientras navegas y lo copia al portapapeles al pulsar <code>y</code>."
+        ]
+      },
+      {
+        "tab": "2. Selector de entorno",
+        "title": "Búsqueda de nombres de variables, sin mostrar ni guardar valores secretos",
+        "alt": "La pantalla del selector de variables de entorno de ai-jail mostrando un filtro de búsqueda en vivo, nombres de variables de la shell del host a la izquierda, nombres de variables aprobados a la derecha y una vista previa de seguridad que explica que solo se guardan los nombres.",
+        "caption": "Pulsa <code>e</code> o selecciona <code>Environment variables</code> para abrir el selector con búsqueda. Puedes filtrar las variables de tu shell por nombre o escribir un nombre nuevo para pasarlo en próximos arranques.",
+        "points": [
+          "<strong>Solo nombres en disco:</strong> Los perfiles guardados registran los nombres de variables aprobados y leen el valor actual en cada arranque. Los valores secretos nunca se muestran en la interfaz ni se escriben en archivos de configuración.",
+          "<strong>Aprobación explícita:</strong> Cada variable fuera de la base se marca como <code>OPEN</code> y pide confirmación antes de guardar.",
+          "<strong>Falla en cerrado si falta:</strong> Si una variable aprobada no está definida en un arranque posterior, ai-jail se detiene y te avisa en lugar de arrancar a medias."
+        ]
+      },
+      {
+        "tab": "3. Explorador de directorios",
+        "title": "Explora carpetas adicionales y alterna solo lectura o lectura y escritura con una tecla",
+        "alt": "El explorador de acceso a directorios de ai-jail mostrando un filtro de rutas en vivo, directorios navegables del host a la izquierda, directorios seleccionados con etiquetas READ-ONLY y READ-WRITE a la derecha y una vista previa de seguridad.",
+        "caption": "Pulsa <code>d</code> o selecciona <code>Directory access</code> para exponer bibliotecas compartidas, datasets o repositorios hermanos fuera del proyecto sin escribir flags de montaje a mano.",
+        "points": [
+          "<strong>Cambio de modo con una tecla:</strong> Pulsa <code>Space</code> para añadir un directorio y <code>m</code> para alternarlo entre <code>READ-ONLY</code> y <code>READ-WRITE</code>.",
+          "<strong>Montajes fijados por inodo:</strong> Los permisos guardados registran la ruta canónica y la identidad del sistema de archivos. Si el destino se mueve o se reemplaza más adelante, el arranque rechaza el acceso.",
+          "<strong>Las raíces protegidas siguen bloqueadas:</strong> Los directorios de credenciales como <code>~/.ssh</code>, <code>~/.aws</code> y el propio almacén de políticas no se pueden añadir desde el explorador genérico."
+        ]
+      }
+    ]
+  },
   "next": {
     "title": "Sigue leyendo"
   },

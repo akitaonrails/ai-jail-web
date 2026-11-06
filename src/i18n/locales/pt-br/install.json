@@ -1,11 +1,11 @@
 {
   "meta": {
     "title": "Instalar o ai-jail e rodar seu primeiro agente na jaula",
-    "description": "Instale o ai-jail com Homebrew, AUR, cargo ou Nix, veja o sandbox com um dry run e inicie um agente já logado, com acesso à rede bem filtrado."
+    "description": "Instale o ai-jail com Homebrew, AUR, apt, cargo ou Nix, revise os acessos na interface interativa do terminal e inicie o seu agente de código dentro de um sandbox do sistema operacional."
   },
   "hero": {
     "title": "Instale, olhe lá dentro, rode o seu agente",
-    "lede": "O ai-jail é um programa só, sem daemon e sem root. Você instala, coloca o nome dele na frente do comando que já digita, e o agente inicia dentro de um sandbox.",
+    "lede": "O ai-jail é um programa só, sem daemon e sem root. Você instala, coloca o nome dele na frente do comando que já digita e revisa o sandbox visualmente na primeira execução.",
     "jump": "Escolher como instalar",
     "releases": "Releases no GitHub",
     "audience": "Para quem está no teclado."
@@ -26,7 +26,7 @@
       "O primeiro pacote é um binário pré-compilado para Linux x86_64. O segundo compila a partir do código-fonte.",
       "Precisa de uma toolchain de Rust. <code>--locked</code> compila com as versões das dependências com que a release foi testada.",
       "A primeira linha roda um agente sem instalar nada. A segunda instala para o seu usuário. O flake aponta o ai-jail para a cópia de bubblewrap que ele mesmo traz.",
-      "Os arquivos compactados são assinados, com os checksums ao lado. Descompacte um deles e coloque o <code>ai-jail</code> em algum lugar do seu <code>PATH</code>. Como verificar a assinatura está na <a class=\"link\" href=\"/security/\">página de Segurança</a>.",
+      "Inclui tarballs pré-compilados para Linux x86_64 e macOS Apple Silicon, além de um pacote <code>.deb</code> para Debian 12+ e Ubuntu 22.04+, cada um com o arquivo de checksum <code>.sha256</code>. Como verificar a assinatura está na <a class=\"link\" href=\"/security/\">página de Segurança</a>.",
       "Precisa do Rust {rust}."
     ],
     "platforms": {
@@ -49,9 +49,9 @@
   },
   "first": {
     "title": "Sua primeira execução",
-    "lede": "Três comandos: um plano, uma olhada lá dentro, um agente funcionando. O login já está lá, e o ai-jail abre para você o caminho até o host da API do agente.",
+    "lede": "Três comandos: um plano, uma olhada lá dentro e uma primeira inicialização guiada. Na primeira execução interativa, o ai-jail abre a interface no terminal para você revisar os acessos e salvar sem decorar flags.",
     "alt": "Três painéis da esquerda para a direita. Dry run: a cela é só um contorno tracejado e o agente espera do lado de fora. Dar uma olhada: a cela é sólida e contém um terminal e a pasta do projeto. Rodar o agente: o agente, o projeto e o cartão de login do agente estão lá dentro, com uma abertura no muro, um portão para o host da API do agente que o próprio ai-jail abriu. A sua pasta home fica gradeada do lado de fora nos três.",
-    "caption": "Seu diretório home fica de fora em todas as etapas, e o login do agente está dentro desde o início. Na última, o ai-jail abre o host da API do próprio agente; no Linux, as toolchains também alcançam os registros de pacotes. Todo o resto continua fechado.",
+    "caption": "Seu diretório home fica de fora em todas as etapas. Na primeira execução interativa, o preset para desenvolvedores monta o login do agente e abre o host da API dele, além dos registries de pacotes no Linux. Todo o resto continua fechado.",
     "steps": [
       {
         "title": "Veja o plano sem rodar nada",
@@ -62,30 +62,30 @@
         "text": "Abra um shell comum na jaula. Seu projeto está lá, no caminho real, e você pode editá-lo. Seu diretório home é um novo, e os tokens do seu shell sumiram. Digite <code>exit</code> para sair."
       },
       {
-        "title": "Rode o agente",
-        "text": "O ai-jail monta a pasta de estado do próprio agente por padrão, então ele já está logado. Quando conhece o agente, ele também deixa passar o host da API do próprio agente pelo proxy filtrado: <code>api.anthropic.com</code> para o Claude Code, <code>api.openai.com</code> e <code>chatgpt.com</code> para o Codex, <code>generativelanguage.googleapis.com</code> para o Gemini, <code>api.x.ai</code> para o Grok, <code>server.codeium.com</code> para o Devin, no Linux e no macOS. Os hosts de telemetria continuam fechados. No Linux, as toolchains alcançam por padrão registries de pacotes como crates.io, npm e PyPI, para os builds funcionarem. <code>--network</code> abre a rede inteira."
+        "title": "Rode o agente e confirme na TUI",
+        "text": "No terminal, a primeira execução de um agente conhecido abre a tela interativa de configuração com o preset <code>For developers</code> pré-selecionado. Ele monta a pasta de estado do agente e deixa passar o host da API dele pelo proxy filtrado: <code>api.anthropic.com</code> para o Claude Code, <code>api.openai.com</code> e <code>chatgpt.com</code> para o Codex, <code>generativelanguage.googleapis.com</code> para o Gemini, <code>api.x.ai</code> para o Grok, <code>server.codeium.com</code> para o Devin, no Linux e no macOS. Os hosts de telemetria continuam fechados. Aperte <code>s</code> em <code>Save configuration</code> para salvar e iniciar, ou rode <code>ai-jail configure claude</code> depois para ajustar."
       },
       {
         "title": "Quando você precisa de mais",
-        "text": "Coloque uma lista de hosts em <code>~/.ai-jail</code>, o seu arquivo de configuração, embaixo do nome do agente. A lista soma ao host da API do próprio agente, que continua liberado, e no Linux <code>github.com</code> e os registries de pacotes já estão dentro. Ou use <code>--network</code> para a rede inteira. Para uma execução sem login, passe <code>--no-agent-state</code>. O arquivo <code>.ai-jail</code> dentro do projeto só consegue apertar a jaula: pode encurtar a lista de hosts ou a lista <code>forward_ports</code> e desligar o login, nunca o contrário, então um repositório que você clona não consegue abrir a jaula para si mesmo."
+        "text": "Use <code>ai-jail configure claude</code> para adicionar diretórios, nomes de variáveis de ambiente ou chaves SSH selecionadas visualmente, ou coloque uma lista de hosts em <code>~/.config/ai-jail/config.toml</code> embaixo do nome do agente. Você também pode apertar <code>y</code> na TUI para copiar o comando de CLI equivalente. Um arquivo <code>.ai-jail</code> legado dentro de um repositório só pode apertar a jaula, nunca abri-la."
       }
     ],
     "codeTitles": [
       "dry run",
       "um shell na jaula",
-      "a execução de verdade",
-      "~/.ai-jail"
+      "primeira execução e TUI de configuração",
+      "~/.config/ai-jail/config.toml"
     ],
     "gitignore": {
-      "title": "O arquivo .ai-jail no seu projeto",
-      "text": "Uma execução comum pode salvar as configurações do projeto em <code>.ai-jail</code>. O ai-jail nunca grava nele os valores que você passa com <code>--env</code>. O agente vê esse arquivo como vazio. O README sugere adicionar <code>.ai-jail</code> ao <code>.gitignore</code> para o <code>git status</code> continuar limpo dentro da jaula. <a class=\"link\" href=\"/configure/\">Configurar</a> explica os dois arquivos de configuração."
+      "title": "Onde ficam os perfis de projeto",
+      "text": "As políticas salvas ficam fora do checkout em <code>~/.config/ai-jail/projects/</code> (com os padrões globais em <code>~/.config/ai-jail/config.toml</code>), acessíveis só pelo dono e ocultas da jaula. Os arquivos legados <code>~/.ai-jail</code> e <code>.ai-jail</code> de repositório são migrados automaticamente na próxima inicialização com escrita; arquivos de repositório só entram como restrições. <a class=\"link\" href=\"/configure/\">Configurar</a> explica o store de políticas."
     },
     "exposure": {
-      "title": "O que os padrões entregam",
-      "text": "O login do agente é montado com leitura e escrita, a variável da chave de API dele (<code>ANTHROPIC_API_KEY</code> no Claude Code) é copiada do seu shell quando estiver definida, e o host da API dele fica alcançável, então tudo o que roda na jaula pode usar esse login enquanto a execução durar. <code>--no-agent-state</code> desliga o login e a chave; <code>--no-network</code> fecha também o host da API. Um host que você libera é confiável em tudo o que ele oferece: liberar <code>github.com</code> libera push para qualquer repositório. <code>--network</code> é a rede inteira, então tudo o que o agente consegue ler, ele consegue enviar. Suas chaves SSH, credenciais de nuvem e outros projetos continuam fora, sem ter como ser lidos. <a class=\"link\" href=\"/security/\">Segurança</a> tem a lista completa de limites."
+      "title": "O que o preset para desenvolvedores entrega",
+      "text": "Com o preset <code>For developers</code>, o login do agente é montado com leitura e escrita, a variável da chave de API dele (<code>ANTHROPIC_API_KEY</code> no Claude Code) é copiada do seu shell quando estiver definida e o host da API dele fica alcançável. Ativar o token do GitHub do host é marcado como <code>OPEN</code> e pede confirmação porque carrega toda a sua autoridade em repositórios e organizações; para um acesso mais restrito, use <code>ai-jail forge setup</code>. <code>--no-agent-state</code> desliga o login e a chave; <code>--no-network</code> fecha também o host da API. <a class=\"link\" href=\"/security/\">Segurança</a> tem a lista completa de limites."
     },
     "comments": [
-      "# ou, com a rede inteira aberta:",
+      "# ou reabra a configuração interativa quando quiser:",
       "# somado ao host da API e aos registries que o ai-jail já libera",
       "# ou, só para uma execução:"
     ]
@@ -106,11 +106,11 @@
   },
   "blocked": {
     "title": "Quando a jaula bloqueia alguma coisa",
-    "lede": "Tudo o que o agente inicia roda lá dentro com ele, então o que é bloqueado falha, e nada pergunta a você. É assim que isso aparece, e como enxergar.",
+    "lede": "Tudo o que o agente inicia roda lá dentro com ele, então o que é bloqueado falha, e nada pergunta a você, a menos que você ative <code>--prompt-hosts</code> no Linux. É assim que isso aparece, e como enxergar.",
     "items": [
       "Um arquivo fora do projeto não está lá. No Linux o caminho não existe, no macOS ele existe e a leitura é recusada.",
-      "Um host fora da lista não é alcançado: a conexão falha. <code>--allow-host HOST</code> acrescenta o host para a próxima execução.",
-      "Uma variável do seu shell chega vazia lá dentro, a menos que você a passe com <code>--env NAME</code> ou <code>--env-from-file</code>.",
+      "Um host fora da lista não é alcançado: a conexão falha. Adicione-o em <code>ai-jail configure</code>, passe <code>--allow-host HOST</code> ou use <code>--prompt-hosts</code> no Linux para aprovar hosts fora da lista por notificação de desktop.",
+      "Uma variável do seu shell chega vazia lá dentro, a menos que você aprove o nome dela no seletor de ambiente da TUI ou a passe com <code>--env NAME</code> ou <code>--env-from-file</code>.",
       "Para ver o que foi recusado, adicione <code>--audit-log</code>: ele registra cada inicialização e cada conexão que o proxy liberou ou negou. <code>ai-jail --audit-show</code> imprime o log.",
       "Para olhar com os próprios olhos, <code>ai-jail bash</code> abre um shell dentro da mesma jaula."
     ],
@@ -118,19 +118,19 @@
     "cells": [
       {
         "title": "Instalações",
-        "text": "Funcionam no Linux como estão: os registries e <code>github.com</code> estão na lista padrão. No macOS, libere um, <code>--allow-host registry.npmjs.org</code>, ou abra tudo com <code>--network</code>."
+        "text": "Funcionam no Linux com o preset para desenvolvedores: os registries e <code>github.com</code> estão na lista padrão. No macOS, libere um, <code>--allow-host registry.npmjs.org</code>, ou abra tudo com <code>--network</code>."
       },
       {
         "title": "Serviços locais",
-        "text": "Um banco de dados, um servidor MCP local ou o socket de um editor no loopback da sua máquina: <code>--forward-port 5432</code> repassa essa única porta no Linux. No macOS, <code>--network</code>."
+        "text": "Um banco de dados, um servidor MCP local ou o socket de um editor no loopback da sua máquina: <code>--forward-port 5432</code> repassa essa única porta no Linux e no macOS. Para expor um servidor web iniciado dentro da jaula no <code>127.0.0.1</code> do seu host no Linux, use <code>--publish-port 4096</code>."
       },
       {
         "title": "Git push",
-        "text": "Clone e pull do GitHub funcionam no Linux. Um push precisa de uma credencial: <code>--github</code> para o seu token do gh por HTTPS (no macOS, acrescente <code>--allow-host github.com</code>), ou <code>--network --ssh</code> para a sua chave SSH."
+        "text": "Use <code>ai-jail forge setup</code> para um token restrito ao repositório, <code>--github</code> para o seu token do gh do host por HTTPS, ou escolha chaves SSH e destinos específicos em <code>ai-jail configure</code>."
       },
       {
         "title": "Servidores MCP",
-        "text": "Eles iniciam dentro da jaula, junto com o agente. Um que lê um token do seu shell não recebe nada até você passar o token, com <code>--env GITHUB_TOKEN</code> ou <code>--env-from-file</code>. Um servidor remoto por HTTP precisa do host dele em <code>--allow-host</code>."
+        "text": "Eles iniciam dentro da jaula, junto com o agente. Um que lê um token do seu shell não recebe nada até você aprovar o nome da variável em <code>ai-jail configure</code> ou passar <code>--env GITHUB_TOKEN</code>. Um servidor remoto por HTTP precisa do host dele em <code>--allow-host</code>."
       }
     ]
   },
@@ -149,7 +149,7 @@
       },
       {
         "title": "O opencode trava em <code>Starting background server</code>",
-        "text": "O opencode 2.x conversa com um servidor compartilhado em segundo plano. A jaula é um wrapper de uma execução só, com um home novo, então esse servidor não sobrevive entre execuções. Inicie o opencode de forma autônoma com <code>--standalone</code>, e fixe isso na sua configuração para não digitar toda vez. O ai-jail avisa na inicialização quando o opencode sobe sem a flag:"
+        "text": "O opencode 2.x conversa com um servidor compartilhado em segundo plano. Inicie o opencode de forma autônoma com <code>--standalone</code> e fixe isso em <code>~/.config/ai-jail/config.toml</code>, ou, se você usa <code>opencode serve --service</code> com <code>opencode pair</code>, inicie os dois pelo ai-jail e exponha a porta da interface web no Linux com <code>--publish-port 4096</code>:"
       },
       {
         "title": "<code>Failed to create stream fd</code> na inicialização",
@@ -160,31 +160,31 @@
   "agents": {
     "title": "Por agente",
     "expand": "Mostrar a tabela por agente",
-    "lede": "O ai-jail sabe onde cada agente guarda o login e monta por padrão: só as pastas do agente que você inicia, e só se elas existirem. <code>--no-agent-state</code> desliga isso. Quando estiver definida no seu shell, a variável da chave de API desse agente vai junto: <code>ANTHROPIC_API_KEY</code>, <code>OPENAI_API_KEY</code>, <code>GEMINI_API_KEY</code> ou <code>GOOGLE_API_KEY</code>, <code>XAI_API_KEY</code>, <code>MOONSHOT_API_KEY</code>.",
+    "lede": "O ai-jail sabe onde cada agente guarda o login e ativa isso no preset para desenvolvedores da primeira execução (ou quando você passa <code>--agent-state</code>): só as pastas do agente que você inicia, e só se elas existirem. <code>--no-agent-state</code> desliga isso. Quando estiver definida no seu shell, a variável da chave de API desse agente vai junto: <code>ANTHROPIC_API_KEY</code>, <code>OPENAI_API_KEY</code>, <code>GEMINI_API_KEY</code> ou <code>GOOGLE_API_KEY</code>, <code>XAI_API_KEY</code>, <code>MOONSHOT_API_KEY</code>.",
     "head": [
       "Você roda",
-      "Montado por padrão",
+      "Montado com o estado do agente",
       "Bom saber"
     ],
     "notes": {
       "claude": "Para um segundo perfil do Claude, aponte <code>--claude-dir</code> para o diretório dele.",
       "codex": "Depois que você redimensiona a janela, o ai-jail envia ao Codex uma tecla de redesenho. No macOS, fora do lockdown, o Codex recebe um <code>ps</code> shim privado; com o estado do agente ligado, recebe também os serviços restritos de que o app server precisa. <code>--no-agent-state</code> remove esses serviços, não o shim.",
-      "opencode": "Precisa de <code>--standalone</code>. Veja o item de troubleshooting acima.",
-      "antigravity": "Compartilha o login do Google com o Gemini, então um único login serve para os dois.",
+      "opencode": "Use <code>--standalone</code>, ou rode <code>opencode serve --service</code> e <code>opencode pair</code> dentro do ai-jail. Veja o troubleshooting acima.",
+      "antigravity": "Compartilha o login do Google com o Gemini. Os aliases diretos <code>agy</code> e <code>antigravity-cli</code> recebem o mesmo estado; passe <code>--network</code> ao retomar uma conversa com <code>--conversation &lt;id&gt;</code>.",
       "kimi": "<code>~/.kimi-code</code>, o local antigo, também é montado quando existe.",
-      "aimemory": "O ai-jail reconhece o agente que o <a class=\"link\" href=\"https://aimemory.sh\">ai-memory</a> inicia e aplica as configurações desse agente, com os dois programas na mesma jaula.",
+      "aimemory": "Pelo contrato de wrapper (<code>--harness</code> e <code>--request-file</code>), o <a class=\"link\" href=\"https://aimemory.sh\">ai-memory</a> declara o agente alvo e o acesso solicitado, e o ai-jail revisa os dois numa única sessão da TUI.",
       "kiro": "No macOS, a segunda pasta é <code>~/Library/Application Support/kiro-cli</code>.",
       "prime": "Só a pasta do próprio agente, nunca o <code>~/.prime</code> inteiro.",
       "devin": "A instalação do próprio CLI, em <code>devin/cli/_versions</code>, continua somente leitura. Atualize o Devin no host e depois inicie uma sessão nova."
     },
     "aimemoryState": "As pastas do agente iniciado",
-    "more": "O mesmo vale para <code>crush</code>, <code>grok</code>, <code>jcode</code>, <code>pi</code>, <code>aider</code>, <code>soulforge</code> e <code>omp</code>. Qualquer outro comando também roda, com a mesma jaula e nenhuma pasta de login. O ai-jail abre o host da API por padrão para <a class=\"link\" href=\"#first\">os cinco agentes do passo 03</a>; os outros agentes precisam de <code>--allow-host</code> ou <code>--network</code>."
+    "more": "O mesmo vale para <code>crush</code>, <code>grok</code>, <code>jcode</code>, <code>pi</code>, <code>aider</code>, <code>soulforge</code> e <code>omp</code>. Se você roda sob o Herdr, chame <code>HERDR_AGENT=claude ai-jail claude</code> e nunca monte o <code>herdr.sock</code> dentro da jaula. O ai-jail abre o host da API por padrão para <a class=\"link\" href=\"#first\">os cinco agentes do passo 03</a>; os outros agentes precisam de <code>--allow-host</code> ou <code>--network</code>."
   },
   "next": {
     "items": [
       {
         "title": "Configurar",
-        "text": "Todas as flags e chaves de configuração, e como abrir só o que a tarefa precisa."
+        "text": "Todas as flags, chaves de configuração e seletores interativos da TUI, e como abrir só o que a tarefa precisa."
       },
       {
         "title": "Como funciona",

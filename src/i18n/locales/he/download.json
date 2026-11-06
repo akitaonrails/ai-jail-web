@@ -1,18 +1,18 @@
 {
   "meta": {
-    "title": "הורדת ai-jail ל-Linux ול-macOS",
-    "description": "הורדת הגרסה האחרונה של ai-jail: ארכיונים מוכנים ל-Linux x86_64 ול-macOS Apple Silicon עם checksums מסוג SHA-256, התקנה דרך מנהלי חבילות, והערות הגרסה."
+    "title": "הורדת ai-jail ל-Linux, ל-Debian/Ubuntu ול-macOS",
+    "description": "הורדת הגרסה האחרונה של ai-jail: ארכיונים מוכנים ל-Linux x86_64, חבילת .deb ל-Debian/Ubuntu ו-macOS Apple Silicon עם checksums מסוג SHA-256, מנהלי חבילות והערות גרסה."
   },
   "hero": {
     "title": "הורדת ai-jail {tag}",
-    "lede": "יצאה ב-{date}. ארכיון אחד ל-Linux ואחד ל-macOS, ולצד כל אחד checksum מסוג SHA-256. תוכנה חופשית ברישיון {license}.",
+    "lede": "יצאה ב-{date}. ארכיונים מוכנים ל-Linux ול-macOS ועוד חבילת .deb ל-Debian ול-Ubuntu, ולצד כל אחד checksum מסוג SHA-256. תוכנה חופשית ברישיון {license}.",
     "jump": "לקובץ הבינארי",
     "changelog": "מה השתנה",
     "audience": "למי שיושב מול המקלדת."
   },
   "builds": {
     "title": "קבצים בינאריים",
-    "lede": "ההתקנה היא צעד אחד: חלצו את הארכיון ושימו את <code>ai-jail</code> במקום כלשהו שנמצא ב-<code>PATH</code> שלכם.",
+    "lede": "חלצו את הארכיון ושימו את <code>ai-jail</code> ב-<code>PATH</code> שלכם, או התקינו את חבילת ה-<code>.deb</code> ב-Debian וב-Ubuntu עם <code>apt</code>.",
     "yours": "המערכת שלכם",
     "size": "{size} MB",
     "download": "הורדה",
@@ -23,22 +23,26 @@
         "text": "צריך bubblewrap, התוכנית הקטנה ש-ai-jail משתמש בה כדי לבנות את ה-sandbox. ברוב ההפצות החבילה נקראת <code>bubblewrap</code>."
       },
       {
+        "title": "Debian ו-Ubuntu (‏.deb)",
+        "text": "ל-Debian 12+‎ ול-Ubuntu 22.04+‎ על x86_64. מתקינים עם <code>sudo apt install ./ai-jail_*_amd64.deb</code> כדי ש-<code>bubblewrap</code> יותקן אוטומטית."
+      },
+      {
         "title": "macOS Apple Silicon",
         "text": "למחשבי Mac עם שבב מסדרת M. הקובץ הבינארי חתום ועבר notarization של Apple, ולכן macOS מריץ אותו בלי אזהרה."
       }
     ],
     "verify": {
       "title": "בדיקת ה-checksum",
-      "text": "שימו את הארכיון ואת קובץ ה-<code>.sha256</code> שלו באותה תיקייה, והריצו את השורה שמתאימה למערכת שלכם. כשהארכיון תואם, מודפס <code>OK</code>.",
+      "text": "שימו את החבילה ואת קובץ ה-<code>.sha256</code> שלה באותה תיקייה, והריצו את השורה שמתאימה למערכת שלכם. כשהקובץ תואם, מודפס <code>OK</code>.",
       "comments": [
-        "# Linux",
+        "# Linux ו-Debian/Ubuntu",
         "# macOS"
       ],
       "more": "גם תגיות הגרסה חתומות. בעמוד <a class=\"link\" href=\"/security/#checked\">אבטחה</a> מפורט איך נוצרת גרסה ומה עדיין חסר."
     },
     "windows": {
       "title": "Windows",
-      "text": "אין build מקורי ל-Windows. השתמשו ב-WSL2 ובארכיון של Linux בתוכו."
+      "text": "אין build מקורי ל-Windows. השתמשו ב-WSL2 ובארכיון של Linux או בחבילת ה-<code>.deb</code> בתוכו."
     }
   },
   "channels": {
@@ -75,11 +79,11 @@
     "items": [
       {
         "title": "התקנה",
-        "text": "ההרצה הראשונה: dry run, מבט מבפנים, ואז הסוכן עם נתיב ל-API שלו."
+        "text": "ההרצה הראשונה: dry run, מבט מבפנים, ואז ה-TUI האינטראקטיבי והסוכן עם נתיב ל-API שלו."
       },
       {
         "title": "הגדרה",
-        "text": "כל הדגלים ומפתחות ההגדרה, ואיך פותחים רק את מה שהמשימה צריכה."
+        "text": "כל דגל, מפתח הגדרה ובורר ב-TUI, ואיך פותחים רק את מה שהמשימה צריכה."
       },
       {
         "title": "אבטחה",

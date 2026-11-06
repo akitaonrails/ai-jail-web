@@ -19,13 +19,13 @@
   },
   "configure-authority": {
     "Can only tighten": "조이기만 가능",
-    "Trusted": "신뢰됨",
+    "Trusted": "신뢰된 저장소",
     "Command-line flags": "명령줄 플래그",
     "Wins": "우선",
     "The jail": "감옥",
     "Agent": "에이전트",
-    "Project .ai-jail": "프로젝트 .ai-jail",
-    "Global ~/.ai-jail": "전역 ~/.ai-jail"
+    "Project .ai-jail": "저장소 .ai-jail",
+    "Global ~/.ai-jail": "~/.config/ai-jail"
   },
   "configure-mask": { "Agent": "에이전트", "Your project": "내 프로젝트" },
   "configure-toolchains": {

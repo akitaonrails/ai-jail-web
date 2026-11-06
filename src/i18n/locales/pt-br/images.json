@@ -19,13 +19,13 @@
   },
   "configure-authority": {
     "Can only tighten": "Só pode apertar",
-    "Trusted": "Confiável",
+    "Trusted": "Store confiável",
     "Command-line flags": "Flags de linha de comando",
     "Wins": "Vence",
     "The jail": "A jaula",
     "Agent": "Agente",
-    "Project .ai-jail": "Projeto .ai-jail",
-    "Global ~/.ai-jail": "Global ~/.ai-jail"
+    "Project .ai-jail": "Repo .ai-jail",
+    "Global ~/.ai-jail": "~/.config/ai-jail"
   },
   "configure-mask": {
     "Agent": "Agente",

@@ -1,0 +1,310 @@
+---
+// Interactive showcase for the persistent Ratatui onboarding and `ai-jail configure` TUI.
+// Contrasts guided visual setup against manual CLI flags and walks through the 3 core screens.
+import { useI18n, withText } from '@/i18n';
+
+interface Props {
+  id?: string;
+}
+
+const { id = 'tui-tour' } = Astro.props;
+const { t, raw } = useI18n(Astro);
+
+interface CompareCard {
+  badge: string;
+  title: string;
+  text: string;
+  cmd: string;
+}
+
+interface ScreenText {
+  tab: string;
+  title: string;
+  alt: string;
+  caption: string;
+  points: string[];
+}
+
+const compare = raw<{ visual: CompareCard; cli: CompareCard }>('tui.compare');
+const keys = raw<{ key: string; label: string }[]>('tui.keys');
+const screenMeta = [
+  { src: '/images/tui-overview.webp', width: 2992, height: 1846, cmd: 'ai-jail claude', hue: 'teal' },
+  { src: '/images/tui-env.webp', width: 2992, height: 1823, cmd: 'ai-jail configure claude  # [e]', hue: 'mustard' },
+  { src: '/images/tui-dirs.webp', width: 2992, height: 1823, cmd: 'ai-jail configure claude  # [d]', hue: 'sage' },
+] as const;
+const screens = withText(screenMeta, raw<ScreenText[]>('tui.screens'));
+---
+<div class="tui-showcase">
+  <div class="tui-compare">
+    <article class="cell" data-hue="teal">
+      <span class="badge">{compare.visual.badge}</span>
+      <h3 class="mt-4">{compare.visual.title}</h3>
+      <p class="mt-3 text-[var(--muted)]" set:html={compare.visual.text} />
+      <div class="tui-cmd mt-5" dir="ltr">
+        <span class="tui-prompt" aria-hidden="true">$</span>
+        <code>{compare.visual.cmd}</code>
+      </div>
+    </article>
+
+    <article class="cell" data-hue="mustard">
+      <span class="badge">{compare.cli.badge}</span>
+      <h3 class="mt-4">{compare.cli.title}</h3>
+      <p class="mt-3 text-[var(--muted)]" set:html={compare.cli.text} />
+      <div class="tui-cmd mt-5" dir="ltr">
+        <span class="tui-prompt" aria-hidden="true">$</span>
+        <code>{compare.cli.cmd}</code>
+      </div>
+    </article>
+  </div>
+
+  <div class="tui-viewer mt-8" data-tui-tabs>
+    <div role="tablist" class="tui-tablist" aria-label={t('a11y.chooseOne')}>
+      {screens.map((screen, idx) => (
+        <button
+          type="button"
+          role="tab"
+          id={`${id}-t${idx}`}
+          aria-controls={`${id}-p${idx}`}
+          aria-selected={idx === 0 ? 'true' : 'false'}
+          tabindex={idx === 0 ? 0 : -1}
+        >
+          {screen.tab}
+        </button>
+      ))}
+    </div>
+
+    {screens.map((screen, idx) => (
+      <div
+        role="tabpanel"
+        id={`${id}-p${idx}`}
+        aria-labelledby={`${id}-t${idx}`}
+        hidden={idx !== 0}
+        tabindex="0"
+        class="tui-stage mt-5"
+        data-hue={screen.hue}
+      >
+        <figure class="tui-window on-ink">
+          <div class="tui-titlebar" dir="ltr">
+            <div class="tui-titlebar-cmd">
+              <span class="tui-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <code class="tui-command-label">$ {screen.cmd}</code>
+            </div>
+            <ul class="tui-keybar" aria-label={t('tui.keysLabel')}>
+              {keys.map((item) => (
+                <li><kbd>{item.key}</kbd> <span>{item.label}</span></li>
+              ))}
+            </ul>
+          </div>
+          <div class="tui-screen" dir="ltr">
+            <img
+              src={screen.src}
+              alt={screen.alt}
+              width={screen.width}
+              height={screen.height}
+              decoding="async"
+            />
+          </div>
+        </figure>
+
+        <div class="tui-details cell mt-4" data-hue={screen.hue}>
+          <div class="tui-details-head">
+            <h3 class="text-xl">{screen.title}</h3>
+            <p class="mt-2 text-[var(--muted)]" set:html={screen.caption} />
+          </div>
+          <ul class="ticks tui-points mt-4">
+            {screen.points.map((pt) => <li set:html={pt} />)}
+          </ul>
+        </div>
+      </div>
+    ))}
+  </div>
+</div>
+
+<style>
+  .tui-compare {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+  .tui-compare .cell {
+    display: flex;
+    flex-direction: column;
+  }
+  .tui-cmd {
+    margin-block-start: auto;
+    padding-block: 0.7rem;
+    padding-inline: 0.9rem;
+    background: var(--ink);
+    color: var(--on-ink);
+    border: var(--rule) solid var(--ink-line);
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    overflow-x: auto;
+  }
+  .tui-cmd code {
+    background: none;
+    padding: 0;
+    color: var(--on-ink);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .tui-prompt {
+    color: var(--v-teal);
+    font-weight: 700;
+    user-select: none;
+  }
+  .tui-tablist {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0;
+    border: var(--rule) solid var(--line);
+    max-width: 100%;
+    background: var(--surface);
+  }
+  .tui-tablist [role='tab'] {
+    padding: 0.6rem 1.15rem;
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: var(--text);
+    border-inline-end: 1.5px solid var(--line);
+    transition: background-color 0.15s, color 0.15s;
+  }
+  .tui-tablist [role='tab']:last-child {
+    border-inline-end: 0;
+  }
+  .tui-tablist [role='tab'][aria-selected='true'] {
+    background: var(--text);
+    color: var(--bg);
+  }
+  .tui-window {
+    border: var(--rule) solid var(--line);
+    background: var(--ink);
+    box-shadow: var(--press);
+    overflow: hidden;
+  }
+  .tui-titlebar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-block: 0.65rem;
+    padding-inline: 1rem;
+    background: var(--ink-raised);
+    border-block-end: var(--rule) solid var(--ink-line);
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+  }
+  .tui-titlebar-cmd {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-width: 0;
+  }
+  .tui-dots {
+    display: inline-flex;
+    gap: 0.35rem;
+  }
+  .tui-dots i {
+    display: inline-block;
+    inline-size: 0.55rem;
+    block-size: 0.55rem;
+    border: var(--rule) solid var(--ink-line);
+    background: var(--ink);
+  }
+  .tui-dots i:first-child {
+    background: var(--v-red);
+  }
+  .tui-dots i:nth-child(2) {
+    background: var(--v-mustard);
+  }
+  .tui-dots i:nth-child(3) {
+    background: var(--v-teal);
+  }
+  .tui-command-label {
+    color: var(--on-ink);
+    font-weight: 700;
+    background: none;
+    padding: 0;
+    overflow-wrap: anywhere;
+  }
+  .tui-keybar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 0.85rem;
+    color: var(--on-ink-muted);
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .tui-keybar li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+  }
+  .tui-keybar kbd {
+    padding: 0.1rem 0.38rem;
+    background: var(--ink);
+    color: var(--v-teal);
+    border: var(--rule) solid var(--ink-line);
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+  .tui-screen {
+    background: var(--ink);
+    line-height: 0;
+  }
+  .tui-screen img {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+  }
+  .tui-points {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+  }
+  @media (max-width: 56rem) {
+    .tui-compare {
+      grid-template-columns: 1fr;
+    }
+    .tui-points {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 40rem) {
+    .tui-keybar {
+      display: none;
+    }
+    .tui-cmd {
+      font-size: 0.8rem;
+    }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-tui-tabs]').forEach((root) => {
+    const tabs = [...root.querySelectorAll<HTMLElement>(':scope > [role=tablist] > [role=tab]')];
+    const select = (tab: HTMLElement) => {
+      tabs.forEach((t) => {
+        const on = t === tab;
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;
+        document.getElementById(t.getAttribute('aria-controls')!)!.hidden = !on;
+      });
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => select(t));
+      t.addEventListener('keydown', (e) => {
+        const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+        if (!d) return;
+        const next = tabs[(i + d + tabs.length) % tabs.length];
+        select(next);
+        next.focus();
+      });
+    });
+  });
+</script>

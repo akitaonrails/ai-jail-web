@@ -10,6 +10,7 @@ import CodeBlock from '@/components/CodeBlock.astro';
 import Callout from '@/components/Callout.astro';
 import NextPages from '@/components/NextPages.astro';
 import CtaBand from '@/components/CtaBand.astro';
+import TuiShowcase from '@/components/TuiShowcase.astro';
 import { site } from '@/data/site';
 import { localePaths, useI18n, withText } from '@/i18n';
 export const getStaticPaths = localePaths;
@@ -22,7 +23,7 @@ const methods = [
   'yay -S ai-jail-bin\nyay -S ai-jail',
   'cargo install --locked ai-jail',
   'nix run github:akitaonrails/ai-jail -- claude\nnix profile install github:akitaonrails/ai-jail',
-  'ai-jail-linux-x86_64.tar.gz\nai-jail-macos-aarch64.tar.gz',
+  'ai-jail-linux-x86_64.tar.gz\nai-jail-macos-aarch64.tar.gz\nsudo apt install ./ai-jail_*_amd64.deb',
   'cargo build --release --locked\ninstall -Dm755 target/release/ai-jail ~/.local/bin/ai-jail',
 ];
 const methodNotes = raw<string[]>('install.notes').map((n) => n.replace('{rust}', '<code>1.97.1</code>'));
@@ -37,7 +38,7 @@ const steps = withText(
   [
     { code: 'cd ~/Projects/my-app\nai-jail --dry-run claude' },
     { code: 'ai-jail bash' },
-    { code: `ai-jail claude\n${k[0]}\nai-jail --network claude` },
+    { code: `ai-jail claude\n${k[0]}\nai-jail configure claude` },
     { code: `[commands.claude]\nallow_hosts = ["api.example.com"]\n${k[1]}\n\n${k[2]}\n# ai-jail --network claude` },
   ].map((s, i) => ({ ...s, codeTitle: codeTitles[i] })),
   raw<Words[]>('first.steps'),
@@ -60,7 +61,7 @@ const trouble = withText(
       altTitle: '/etc/apparmor.d/bwrap',
     },
     {},
-    { code: '[commands.opencode]\ncommand = ["opencode", "--standalone"]', codeTitle: '~/.ai-jail' },
+    { code: '[commands.opencode]\ncommand = ["opencode", "--standalone"]', codeTitle: '~/.config/ai-jail/config.toml' },
     { code: 'ai-jail --no-mise claude' },
   ] as { code?: string; codeTitle?: string; altCode?: string; altTitle?: string }[],
   raw<(Words & { alt?: string })[]>('trouble.items'),
@@ -124,6 +125,9 @@ const next = withText(
   <Section id="first" title={t('first.title')} lede={t('first.lede')} hue="teal" tint fill>
     <Diagram name="install-first-run" alt={t('first.alt')} caption={t('first.caption')} />
     <Steps steps={steps} />
+    <div class="mt-14">
+      <TuiShowcase id="install-tui" />
+    </div>
     <div class="grid gap-x-8 md:grid-cols-2 mt-10">
       <Callout title={t('first.exposure.title')}><p set:html={t('first.exposure.text')} /></Callout>
       <Callout hue="mustard" title={t('first.gitignore.title')}><p set:html={t('first.gitignore.text')} /></Callout>

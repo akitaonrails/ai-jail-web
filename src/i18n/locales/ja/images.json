@@ -19,13 +19,13 @@
   },
   "configure-authority": {
     "Can only tighten": "厳しくするだけ",
-    "Trusted": "信頼される",
+    "Trusted": "信頼されるストア",
     "Command-line flags": "コマンドラインのフラグ",
     "Wins": "最優先",
     "The jail": "ジェイル",
     "Agent": "エージェント",
-    "Project .ai-jail": "プロジェクトの .ai-jail",
-    "Global ~/.ai-jail": "グローバルの ~/.ai-jail"
+    "Project .ai-jail": "リポジトリの .ai-jail",
+    "Global ~/.ai-jail": "~/.config/ai-jail"
   },
   "configure-mask": {
     "Agent": "エージェント",

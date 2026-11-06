@@ -64,6 +64,70 @@
     "blocked": "手が届かない",
     "optin": "指定するまで無効"
   },
+  "tui": {
+    "title": "ガイド付きターミナル設定、フラグの暗記は不要",
+    "lede": "ターミナルで既知のエージェントを実行すると、初回起動時に永続化できる設定画面が開きます。プリセットの確認、環境変数名やディレクトリの視覚的な選択、一覧画面からの直接保存が行えます。ai-jail configureでいつでも開き直せます。",
+    "ctaInstall": "初回実行の流れを見る",
+    "ctaConfigure": "すべてのスイッチを見る",
+    "keysLabel": "キーボードショートカット",
+    "compare": {
+      "visual": {
+        "badge": "対話型TUI",
+        "title": "アクセス権を視覚的に確認して切り替え",
+        "text": "対話型ターミナルで<code>ai-jail claude</code>を初めて実行すると、<code>For developers</code>プリセットが選ばれた状態で設定画面が開きます。各項目には<code>ALLOWED</code>、<code>CLOSED</code>、<code>OPEN</code>のラベルが付き、何を許可し何を遮断したままにするかが平易な言葉で説明されます。<code>ai-jail configure claude</code>を実行すれば、いつでも調整できます。",
+        "cmd": "ai-jail claude  # または: ai-jail configure claude"
+      },
+      "cli": {
+        "badge": "ライブCLIプレビュー",
+        "title": "フラグの暗記は不要、キー1つでコピー",
+        "text": "長いフラグの組み合わせを手作業で調べる必要はありません。TUIで選択肢を切り替えると、画面下部の<code>CLI from defaults</code>バーが組み込みデフォルトとの差分だけで最短のシェル安全なコマンドを組み立てます。メイン画面で<code>y</code>を押せば、スクリプトやCI向けにコピーできます。",
+        "cmd": "ai-jail --map /data --env AWS_REGION -- claude"
+      }
+    },
+    "keys": [
+      { "key": "←/→", "label": "プリセット" },
+      { "key": "Space", "label": "切り替え" },
+      { "key": "e", "label": "環境変数" },
+      { "key": "d", "label": "ディレクトリ" },
+      { "key": "y", "label": "CLIをコピー" },
+      { "key": "s", "label": "保存" }
+    ],
+    "screens": [
+      {
+        "tab": "1. アクセス一覧",
+        "title": "プリセット、アクセス設定、保存を1つの画面で",
+        "alt": "Claude Code向けのai-jail対話型ターミナル設定画面。上部にプリセット、左側にALLOWED、OPEN、CLOSEDバッジ付きのアクセス項目、右側に平易なセキュリティ説明、下部にCLI from defaultsのライブバーが表示されている。",
+        "caption": "適用前に矢印キーで<code>Fully closed</code>、<code>For developers</code>、<code>Mostly open</code>をプレビューできます。<code>Save configuration</code>を選ぶと、この一覧画面からリポジトリ外の<code>~/.config/ai-jail/projects/</code>へ選択内容を直接保存します。",
+        "points": [
+          "<strong>率直な権限ラベル：</strong>範囲が絞られた許可は<code>ALLOWED</code>、維持された境界は<code>✓ CLOSED</code>、ホストへの広い権限は<code>! OPEN</code>と表示され、Cancelが既定の確認ダイアログが出ます。",
+          "<strong>常時適用のパネル：</strong>読み書き可能なプロジェクトのマウント、マスクされた秘密情報、隠されたホームディレクトリなど、毎回の実行で有効な基本保護を表示します。",
+          "<strong>ライブCLIバー：</strong>カーソル移動に合わせて対応する正確なフラグを表示し、<code>y</code>を押すとクリップボードにコピーします。"
+        ]
+      },
+      {
+        "tab": "2. 環境変数の選択",
+        "title": "環境変数名を検索して選択、秘密の値は表示も保存もしない",
+        "alt": "ai-jailの環境変数選択画面。ライブ検索フィルタ、左側にホストシェルの変数名、右側に承認済みの変数名、そして変数名のみを保存する旨のセキュリティプレビューが表示されている。",
+        "caption": "<code>e</code>を押すか<code>Environment variables</code>を選ぶと、検索可能な選択画面が開きます。シェルの変数を名前で絞り込むか、次回以降の起動で引き継ぐ新しい変数名を入力できます。",
+        "points": [
+          "<strong>ディスクには名前のみ保存：</strong>保存されたプロファイルは承認済みの変数名だけを記録し、毎回の起動時に現在の値を読み取ります。秘密の値がUIに表示されたり設定ファイルに書き込まれたりすることはありません。",
+          "<strong>明示的な承認：</strong>基本セット以外の変数はすべて<code>OPEN</code>と表示され、保存前に確認を求めます。",
+          "<strong>未設定ならフェイルクローズ：</strong>承認済みの変数が後の起動時に未設定だった場合、ai-jailは中途半端な設定で起動せず停止して通知します。"
+        ]
+      },
+      {
+        "tab": "3. ディレクトリブラウザ",
+        "title": "追加フォルダを閲覧し、キー1つで読み取り専用と読み書き可能を切り替え",
+        "alt": "ai-jailのディレクトリアクセスブラウザ。ライブパスフィルタ、左側に移動可能なホストディレクトリ、右側にREAD-ONLYとREAD-WRITEバッジ付きの選択済みディレクトリ、セキュリティプレビューが表示されている。",
+        "caption": "<code>d</code>を押すか<code>Directory access</code>を選ぶと、マウントフラグを手書きせずに、プロジェクト外の共有ライブラリ、データセット、隣接リポジトリを公開できます。",
+        "points": [
+          "<strong>キー1つでモード切り替え：</strong><code>Space</code>でディレクトリを追加し、<code>m</code>で<code>READ-ONLY</code>と<code>READ-WRITE</code>を切り替えます。",
+          "<strong>inode固定のマウント：</strong>保存された許可は正規化パスとファイルシステム上の識別情報を記録します。対象が後から移動または差し替えられた場合、起動時にアクセスを拒否します。",
+          "<strong>保護されたルートは遮断を維持：</strong><code>~/.ssh</code>、<code>~/.aws</code>などの認証情報ディレクトリやポリシーストア自体は、汎用ブラウザからは追加できません。"
+        ]
+      }
+    ]
+  },
   "next": {
     "title": "続きを読む"
   },

@@ -1,11 +1,11 @@
 {
   "meta": {
     "title": "התקנת ai-jail והרצה ראשונה של סוכן בתוך הכלא",
-    "description": "מתקינים את ai-jail עם Homebrew, AUR, cargo או Nix, בודקים אותו בהרצת dry run ואז מעלים סוכן שכבר מחובר, עם גישת רשת מסוננת היטב."
+    "description": "מתקינים את ai-jail עם Homebrew, AUR, apt, cargo או Nix, בוחנים את הגישה בממשק הטרמינל האינטראקטיבי ומעלים את סוכן הקוד בתוך sandbox של מערכת ההפעלה."
   },
   "hero": {
     "title": "מתקינים, מציצים פנימה, מריצים סוכן",
-    "lede": "כל ai-jail הוא תוכנה אחת, בלי daemon ובלי root. מתקינים אותה, כותבים את השם שלה לפני הפקודה שאתם מקלידים ממילא, והסוכן עולה בתוך sandbox.",
+    "lede": "כל ai-jail הוא תוכנה אחת, בלי daemon ובלי root. מתקינים אותה, כותבים את השם שלה לפני הפקודה שאתם מקלידים ממילא, ובוחנים את ה-sandbox ויזואלית בהרצה הראשונה.",
     "jump": "בחרו שיטת התקנה",
     "releases": "גרסאות ב-GitHub",
     "audience": "למי שיושב מול המקלדת."
@@ -26,7 +26,7 @@
       "החבילה הראשונה היא קובץ בינארי מוכן עבור Linux x86_64. השנייה נבנית מקוד המקור.",
       "דורש toolchain של Rust. הדגל <code>--locked</code> בונה עם גרסאות התלויות שאיתן הגרסה נבדקה.",
       "השורה הראשונה מריצה סוכן בלי להתקין שום דבר. השנייה מתקינה למשתמש שלכם. ה-flake מפנה את ai-jail לעותק של bubblewrap שמגיע איתו.",
-      "הארכיונים חתומים, ולצידם קובצי checksum. חלצו אחד מהם ושימו את <code>ai-jail</code> במקום כלשהו שנמצא ב-<code>PATH</code> שלכם. ההסבר על בדיקת החתימה נמצא ב<a class=\"link\" href=\"/security/\">עמוד האבטחה</a>.",
+      "כולל ארכיונים מוכנים עבור Linux x86_64 ו-macOS Apple Silicon, בתוספת חבילת <code>.deb</code> עבור Debian 12+‎ ו-Ubuntu 22.04+‎, ולצד כל אחד קובץ checksum עם סיומת <code>.sha256</code>. ההסבר על בדיקת החתימה נמצא ב<a class=\"link\" href=\"/security/\">עמוד האבטחה</a>.",
       "דורש Rust {rust}."
     ],
     "platforms": {
@@ -49,9 +49,9 @@
   },
   "first": {
     "title": "ההרצה הראשונה",
-    "lede": "שלוש פקודות: תוכנית, הצצה פנימה וסוכן שעובד. ההתחברות של הסוכן כבר בפנים, ו-ai-jail פותח בשבילכם את הדרך אל ה-host של ה-API של הסוכן.",
+    "lede": "שלוש פקודות: תוכנית, הצצה פנימה והפעלה ראשונה מודרכת. בהרצה האינטראקטיבית הראשונה, ai-jail פותח את ממשק הטרמינל שלו כדי שתוכלו לבחון את הגישה ולשמור בלי לשנן דגלים.",
     "alt": "שלושה חלקים משמאל לימין. Dry run: התא הוא רק קו מתאר מקווקו, והסוכן מחכה בחוץ. מבט מבפנים: התא מלא, ויש בו טרמינל ותיקיית הפרויקט. הרצת הסוכן: הסוכן, הפרויקט וכרטיס ההתחברות של הסוכן בפנים, ובחומה פתח אחד, שער אל ה-host של ה-API של הסוכן ש-ai-jail פתח בעצמו. תיקיית הבית שלכם נשארת חסומה בחוץ בשלושתם.",
-    "caption": "תיקיית הבית שלכם נשארת בחוץ בכל שלב, וההתחברות של הסוכן בפנים מההתחלה. בשלב האחרון ai-jail פותח את ה-host של ה-API של הסוכן עצמו; ב-Linux גם ה-toolchains מגיעים למאגרי החבילות. כל השאר נשאר סגור.",
+    "caption": "תיקיית הבית שלכם נשארת בחוץ בכל שלב. בהרצה האינטראקטיבית הראשונה, ה-preset למפתחים מעגן את ההתחברות של הסוכן ופותח את ה-host של ה-API שלו, וב-Linux גם את ה-registries של החבילות. כל השאר נשאר סגור.",
     "steps": [
       {
         "title": "רואים את התוכנית בלי להריץ כלום",
@@ -62,30 +62,30 @@
         "text": "פתחו shell רגיל בתוך הכלא. הפרויקט שלכם נמצא שם בנתיב האמיתי שלו ואפשר לערוך אותו. תיקיית הבית היא תיקייה חדשה, והטוקנים מה-shell שלכם נעלמו. כדי לצאת, הקלידו <code>exit</code>."
       },
       {
-        "title": "מריצים את הסוכן",
-        "text": "הכלי ai-jail מעגן כברירת מחדל את תיקיית המצב של הסוכן עצמו, ולכן הוא כבר מחובר. כשהוא מכיר את הסוכן, הוא גם מעביר דרך הפרוקסי המסנן שלו את ה-host של ה-API של הסוכן: <code>api.anthropic.com</code> עבור Claude Code, <code>api.openai.com</code> ו-<code>chatgpt.com</code> עבור Codex, <code>generativelanguage.googleapis.com</code> עבור Gemini, <code>api.x.ai</code> עבור Grok, <code>server.codeium.com</code> עבור Devin, ב-Linux וב-macOS. hosts של טלמטריה נשארים סגורים. ב-Linux, ה-toolchains מגיעים כברירת מחדל אל registries של חבילות כמו crates.io, npm ו-PyPI, כדי ש-builds יעבדו. <code>--network</code> פותח במקום זה את כל הרשת."
+        "title": "מריצים את הסוכן ומאשרים ב-TUI",
+        "text": "בטרמינל, ההרצה הראשונה של סוכן מוכר פותחת את מסך ההגדרה האינטראקטיבי עם ה-preset <code>For developers</code> מסומן מראש. הוא מעגן את תיקיית המצב של הסוכן ומעביר דרך הפרוקסי המסנן את ה-host של ה-API שלו: <code>api.anthropic.com</code> עבור Claude Code, <code>api.openai.com</code> ו-<code>chatgpt.com</code> עבור Codex, <code>generativelanguage.googleapis.com</code> עבור Gemini, <code>api.x.ai</code> עבור Grok, <code>server.codeium.com</code> עבור Devin, ב-Linux וב-macOS. hosts של טלמטריה נשארים סגורים. לחצו על <code>s</code> בשורה <code>Save configuration</code> כדי לשמור ולהפעיל, או הריצו <code>ai-jail configure claude</code> בהמשך כדי לעדכן."
       },
       {
         "title": "כשצריך יותר",
-        "text": "כתבו רשימת hosts ב-<code>~/.ai-jail</code>, קובץ ההגדרות שלכם, תחת שם הסוכן. הרשימה מתווספת ל-host של ה-API של הסוכן, שנשאר מורשה, וב-Linux <code>github.com</code> וה-registries של החבילות כבר בפנים. או השתמשו ב-<code>--network</code> לכל הרשת. להרצה ללא התחברות, העבירו <code>--no-agent-state</code>. קובץ <code>.ai-jail</code> בתוך הפרויקט יכול רק להדק את הכלא: הוא יכול לקצר את רשימת ה-hosts או את רשימת <code>forward_ports</code> ולכבות את ההתחברות, אף פעם לא להפך, ולכן ריפוזיטורי שעשיתם לו clone לא יכול לפתוח לעצמו את הכלא."
+        "text": "השתמשו ב-<code>ai-jail configure claude</code> כדי להוסיף ויזואלית תיקיות, שמות של משתני סביבה או מפתחות SSH נבחרים, או כתבו רשימת hosts ב-<code>~/.config/ai-jail/config.toml</code> תחת שם הסוכן. אפשר גם ללחוץ על <code>y</code> ב-TUI כדי להעתיק את פקודת ה-CLI המקבילה. קובץ <code>.ai-jail</code> מסוג legacy בתוך ריפוזיטורי יכול רק להדק את הכלא ולעולם לא לפתוח אותו."
       }
     ],
     "codeTitles": [
       "dry run",
       "מעטפת shell בכלא",
-      "ההרצה האמיתית",
-      "~/.ai-jail"
+      "הרצה ראשונה והגדרת TUI",
+      "~/.config/ai-jail/config.toml"
     ],
     "gitignore": {
-      "title": "הקובץ .ai-jail בפרויקט שלכם",
-      "text": "הרצה רגילה עשויה לשמור הגדרות של הפרויקט בקובץ <code>.ai-jail</code>. ערכים שהעברתם עם <code>--env</code> אף פעם לא נכתבים אליו, והסוכן רואה את הקובץ הזה כקובץ ריק. ה-README מציע להוסיף את <code>.ai-jail</code> אל <code>.gitignore</code>, כדי שהפלט של <code>git status</code> יישאר נקי בתוך הכלא. שני קובצי ההגדרות מוסברים בעמוד <a class=\"link\" href=\"/configure/\">הגדרה</a>."
+      "title": "איפה נשמרים הפרופילים של הפרויקטים",
+      "text": "מדיניות שמורה יושבת מחוץ לעץ הקוד תחת <code>~/.config/ai-jail/projects/</code> (עם ברירות מחדל גלובליות ב-<code>~/.config/ai-jail/config.toml</code>), בהרשאות בעלים בלבד ומוסתרת מהכלא. קובצי <code>~/.ai-jail</code> מסוג legacy וקובצי <code>.ai-jail</code> בתוך הריפוזיטורי מועברים אוטומטית בהרצה הבאה שפתוחה לכתיבה; קבצים שבתוך הריפוזיטורי תורמים רק הגבלות. בעמוד <a class=\"link\" href=\"/configure/\">הגדרה</a> מוסבר מאגר המדיניות."
     },
     "exposure": {
-      "title": "מה ברירות המחדל חושפות",
-      "text": "ההתחברות של הסוכן מעוגנת לקריאה וכתיבה, ומשתנה מפתח ה-API שלו (<code>ANTHROPIC_API_KEY</code> עבור Claude Code) מועתק מה-shell שלכם כשהוא מוגדר, וה-host של ה-API שלו נגיש, ולכן כל מה שרץ בכלא יכול להשתמש בהתחברות הזאת למשך ההרצה. <code>--no-agent-state</code> מכבה את ההתחברות ואת המפתח; <code>--no-network</code> סוגר גם את ה-host של ה-API. host שהתרתם זוכה לאמון בכל מה שהוא מציע: מי שמתיר את <code>github.com</code> מתיר push לכל ריפוזיטורי. הדגל <code>--network</code> הוא כל הרשת, ולכן כל מה שהסוכן יכול לקרוא הוא יכול גם לשלוח. מפתחות ה-SSH, פרטי הגישה לענן והפרויקטים האחרים שלכם עדיין לא נמצאים שם, ואי אפשר לקרוא אותם. הרשימה המלאה של המגבלות נמצאת בעמוד <a class=\"link\" href=\"/security/\">אבטחה</a>."
+      "title": "מה ה-preset למפתחים חושף",
+      "text": "עם ה-preset <code>For developers</code>, ההתחברות של הסוכן מעוגנת לקריאה וכתיבה, משתנה מפתח ה-API שלו (<code>ANTHROPIC_API_KEY</code> עבור Claude Code) מועתק מה-shell שלכם כשהוא מוגדר, וה-host של ה-API שלו נגיש. הפעלת טוקן GitHub מהמארח מסומנת ב-<code>OPEN</code> ומבקשת אישור כי הוא נושא את מלוא ההרשאות שלכם לריפוזיטוריז ולארגונים; לגישה מצומצמת יותר, השתמשו ב-<code>ai-jail forge setup</code>. הדגל <code>--no-agent-state</code> מכבה את ההתחברות ואת המפתח; <code>--no-network</code> סוגר גם את ה-host של ה-API. הרשימה המלאה של המגבלות נמצאת בעמוד <a class=\"link\" href=\"/security/\">אבטחה</a>."
     },
     "comments": [
-      "# או, כשכל הרשת פתוחה:",
+      "# או שפותחים מחדש את ההגדרה האינטראקטיבית בכל רגע:",
       "# מתווסף ל-host של ה-API ול-registries ש-ai-jail כבר מתיר",
       "# או, להרצה אחת:"
     ]
@@ -106,11 +106,11 @@
   },
   "blocked": {
     "title": "כשהכלא חוסם משהו",
-    "lede": "כל מה שהסוכן מפעיל רץ בפנים יחד איתו, ולכן דבר חסום פשוט נכשל, ואף אחד לא שואל אתכם. כך זה נראה, וכך רואים את זה.",
+    "lede": "כל מה שהסוכן מפעיל רץ בפנים יחד איתו, ולכן דבר חסום פשוט נכשל, ושום דבר לא שואל אתכם אלא אם הפעלתם <code>--prompt-hosts</code> ב-Linux. כך זה נראה, וכך רואים את זה.",
     "items": [
       "קובץ מחוץ לפרויקט לא נמצא שם. ב-Linux הנתיב לא קיים, ב-macOS הוא קיים והקריאה ממנו נדחית.",
-      "ל-host שמחוץ לרשימה אי אפשר להגיע: החיבור נכשל. <code>--allow-host HOST</code> מוסיף אותו להרצה הבאה.",
-      "משתנה מה-shell שלכם ריק בפנים, אלא אם העברתם אותו עם <code>--env NAME</code> או <code>--env-from-file</code>.",
+      "ל-host שמחוץ לרשימה אי אפשר להגיע: החיבור נכשל. הוסיפו אותו ב-<code>ai-jail configure</code>, העבירו <code>--allow-host HOST</code>, או השתמשו ב-<code>--prompt-hosts</code> ב-Linux כדי לאשר hosts שלא ברשימה דרך התראת דסקטופ.",
+      "משתנה מה-shell שלכם ריק בפנים, אלא אם אישרתם את השם שלו בבורר הסביבה של ה-TUI או העברתם אותו עם <code>--env NAME</code> או <code>--env-from-file</code>.",
       "כדי לראות מה נדחה, הוסיפו <code>--audit-log</code>: הוא מתעד כל הפעלה וכל חיבור שהפרוקסי התיר או דחה. <code>ai-jail --audit-show</code> מדפיס אותו.",
       "כדי להסתכל מסביב בעצמכם, <code>ai-jail bash</code> פותח shell בתוך אותו כלא."
     ],
@@ -118,19 +118,19 @@
     "cells": [
       {
         "title": "התקנות",
-        "text": "ב-Linux עובדות כמו שהן: ה-registries ו-<code>github.com</code> ברשימת ברירת המחדל. ב-macOS הוסיפו אחד, <code>--allow-host registry.npmjs.org</code>, או פתחו הכול עם <code>--network</code>."
+        "text": "עובדות ב-Linux עם ה-preset למפתחים: ה-registries ו-<code>github.com</code> ברשימת ברירת המחדל. ב-macOS הוסיפו אחד, <code>--allow-host registry.npmjs.org</code>, או פתחו הכול עם <code>--network</code>."
       },
       {
         "title": "שירותים מקומיים",
-        "text": "מסד נתונים, שרת MCP מקומי או socket של עורך על ה-loopback של המחשב שלכם: <code>--forward-port 5432</code> מעביר את הפורט האחד הזה ב-Linux. ב-macOS, <code>--network</code>."
+        "text": "מסד נתונים, שרת MCP מקומי או socket של עורך על ה-loopback של המחשב שלכם: <code>--forward-port 5432</code> מעביר את הפורט האחד הזה ב-Linux וב-macOS. כדי לחשוף שרת ווב שעלה בתוך הכלא אל <code>127.0.0.1</code> של המארח ב-Linux, השתמשו ב-<code>--publish-port 4096</code>."
       },
       {
         "title": "Git push",
-        "text": "clone ו-pull מ-GitHub עובדים ב-Linux. ל-push צריך פרטי גישה: <code>--github</code> ל-token של gh ב-HTTPS (ב-macOS הוסיפו <code>--allow-host github.com</code>), או <code>--network --ssh</code> למפתח ה-SSH שלכם."
+        "text": "השתמשו ב-<code>ai-jail forge setup</code> לטוקן שתוחם לריפוזיטורי, ב-<code>--github</code> לטוקן ה-gh של המארח שלכם ב-HTTPS, או בחרו מפתחות SSH ויעדים ספציפיים ב-<code>ai-jail configure</code>."
       },
       {
         "title": "שרתי MCP",
-        "text": "הם עולים בתוך הכלא יחד עם הסוכן. שרת שקורא token מה-shell שלכם לא מקבל כלום עד שתעבירו אותו, <code>--env GITHUB_TOKEN</code> או <code>--env-from-file</code>. שרת מרוחק ב-HTTP צריך את ה-host שלו ב-<code>--allow-host</code>."
+        "text": "הם עולים בתוך הכלא יחד עם הסוכן. שרת שקורא token מה-shell שלכם לא מקבל כלום עד שתאשרו את שם המשתנה ב-<code>ai-jail configure</code> או שתעבירו <code>--env GITHUB_TOKEN</code>. שרת מרוחק ב-HTTP צריך את ה-host שלו ב-<code>--allow-host</code>."
       }
     ]
   },
@@ -149,7 +149,7 @@
       },
       {
         "title": "opencode נתקע על <code>Starting background server</code>",
-        "text": "opencode 2.x מדבר עם שרת רקע משותף. הכלא הוא עטיפה חד-פעמית עם תיקיית בית חדשה, ולכן השרת הזה לא שורד בין הרצות. הפעילו את opencode עצמאי עם <code>--standalone</code>, וקבעו את זה בקובץ ההגדרות כדי לא להקליד אותו בכל פעם. ai-jail מזהיר בזמן ההפעלה כש-opencode עולה בלי זה:"
+        "text": "opencode 2.x מדבר עם שרת רקע משותף. הפעילו את opencode עצמאי עם <code>--standalone</code> וקבעו אותו ב-<code>~/.config/ai-jail/config.toml</code>, או אם אתם משתמשים ב-<code>opencode serve --service</code> עם <code>opencode pair</code>, הריצו את שניהם דרך ai-jail וחשפו את פורט ממשק הווב ב-Linux עם <code>--publish-port 4096</code>:"
       },
       {
         "title": "<code>Failed to create stream fd</code> בזמן העלייה",
@@ -160,31 +160,31 @@
   "agents": {
     "title": "לפי סוכן",
     "expand": "הצגת הטבלה לפי סוכן",
-    "lede": "הכלי ai-jail יודע איפה כל סוכן שומר את ההתחברות שלו ומעגן אותה כברירת מחדל: רק את התיקיות של הסוכן שאתם מעלים, ורק אם הן קיימות. <code>--no-agent-state</code> מכבה את זה. כשהוא מוגדר ב-shell שלכם, גם משתנה מפתח ה-API של אותו סוכן מגיע: <code>ANTHROPIC_API_KEY</code>, <code>OPENAI_API_KEY</code>, <code>GEMINI_API_KEY</code> או <code>GOOGLE_API_KEY</code>, <code>XAI_API_KEY</code>, <code>MOONSHOT_API_KEY</code>.",
+    "lede": "הכלי ai-jail יודע איפה כל סוכן שומר את ההתחברות שלו ומפעיל אותה ב-preset למפתחים בהרצה הראשונה (או כשמעבירים <code>--agent-state</code>): רק את התיקיות של הסוכן שאתם מעלים, ורק אם הן קיימות. <code>--no-agent-state</code> מכבה את זה. כשהוא מוגדר ב-shell שלכם, גם משתנה מפתח ה-API של אותו סוכן מגיע: <code>ANTHROPIC_API_KEY</code>, <code>OPENAI_API_KEY</code>, <code>GEMINI_API_KEY</code> או <code>GOOGLE_API_KEY</code>, <code>XAI_API_KEY</code>, <code>MOONSHOT_API_KEY</code>.",
     "head": [
       "מה מריצים",
-      "מעוגן כברירת מחדל",
+      "מעוגן עם מצב הסוכן",
       "כדאי לדעת"
     ],
     "notes": {
       "claude": "לפרופיל שני של Claude, הפנו את <code>--claude-dir</code> לתיקייה שלו.",
       "codex": "אחרי שינוי גודל החלון, ai-jail שולח אל Codex מקש redraw. ב-macOS, מחוץ ל-lockdown, Codex מקבל shim פרטי של <code>ps</code>; כשמצב הסוכן דלוק הוא מקבל גם את שירותי המערכת המוגבלים שה-app server צריך. <code>--no-agent-state</code> מסיר את השירותים האלה, לא את ה-shim.",
-      "opencode": "דורש <code>--standalone</code>. ראו את הסעיף בפתרון התקלות למעלה.",
-      "antigravity": "חולק את ההתחברות ל-Google עם Gemini, ולכן התחברות אחת משרתת את שניהם.",
+      "opencode": "השתמשו ב-<code>--standalone</code>, או הריצו את <code>opencode serve --service</code> ואת <code>opencode pair</code> בתוך ai-jail. ראו פתרון תקלות למעלה.",
+      "antigravity": "חולק את ההתחברות ל-Google עם Gemini. גם הקיצורים הישירים <code>agy</code> ו-<code>antigravity-cli</code> מקבלים את אותו מצב; העבירו <code>--network</code> כשממשיכים שיחה עם <code>--conversation &lt;id&gt;</code>.",
       "kimi": "גם <code>~/.kimi-code</code>, המיקום הישן יותר, מעוגן כשהוא קיים.",
-      "aimemory": "הסוכן ש-<a class=\"link\" href=\"https://aimemory.sh\">ai-memory</a> מעלה מזוהה, ההגדרות שלו מוחלות, ושתי התוכנות רצות בכלא אחד.",
+      "aimemory": "דרך חוזה העטיפה (<code>--harness</code> ו-<code>--request-file</code>),‏ <a class=\"link\" href=\"https://aimemory.sh\">ai-memory</a> מצהיר על סוכן היעד ועל הגישה המבוקשת, ו-ai-jail מציג את שניהם לבדיקה בסשן TUI אחד.",
       "kiro": "ב-macOS התיקייה השנייה היא <code>~/Library/Application Support/kiro-cli</code>.",
       "prime": "רק התיקייה של הסוכן עצמו, אף פעם לא כל <code>~/.prime</code>.",
       "devin": "ההתקנה של ה-CLI עצמו תחת <code>devin/cli/_versions</code> נשארת לקריאה בלבד. עדכנו את Devin במארח, ואז פתחו סשן חדש."
     },
     "aimemoryState": "התיקיות של הסוכן שהועלה",
-    "more": "אותו דבר עובד עבור <code>crush</code>, <code>grok</code>, <code>jcode</code>, <code>pi</code>, <code>aider</code>, <code>soulforge</code> ו-<code>omp</code>. גם כל פקודה אחרת רצה, עם אותו כלא ובלי תיקיית התחברות. ai-jail פותח כברירת מחדל את ה-host של ה-API עבור <a class=\"link\" href=\"#first\">חמשת הסוכנים שבשלב 03</a>; סוכנים אחרים צריכים <code>--allow-host</code> או <code>--network</code>."
+    "more": "אותו דבר עובד עבור <code>crush</code>, <code>grok</code>, <code>jcode</code>, <code>pi</code>, <code>aider</code>, <code>soulforge</code> ו-<code>omp</code>. אם מריצים תחת Herdr, הפעילו <code>HERDR_AGENT=claude ai-jail claude</code> ולעולם אל תעגנו את <code>herdr.sock</code> בתוך הכלא. ai-jail פותח כברירת מחדל את ה-host של ה-API עבור <a class=\"link\" href=\"#first\">חמשת הסוכנים שבשלב 03</a>; סוכנים אחרים צריכים <code>--allow-host</code> או <code>--network</code>."
   },
   "next": {
     "items": [
       {
         "title": "הגדרה",
-        "text": "כל הדגלים ומפתחות ההגדרה, ואיך פותחים רק את מה שהמשימה צריכה."
+        "text": "כל דגל, מפתח הגדרה ובורר ב-TUI האינטראקטיבי, ואיך פותחים רק את מה שהמשימה צריכה."
       },
       {
         "title": "איך זה עובד",

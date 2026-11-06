@@ -82,27 +82,27 @@
     "lede": "Añades una palabra delante del comando que ya escribes. El agente corre a velocidad nativa con las toolchains que ya tienes en tu máquina, y no hay ninguna imagen que construir.",
     "codeTitle": "Terminal",
     "code": {
-      "plain": "# el mismo comando, dentro de la jaula",
-      "optin": "# un host más necesita un flag"
+      "plain": "# la primera ejecución abre la TUI de configuración visual",
+      "optin": "# o pasa un flag directamente"
     },
     "honestTitle": "El costo real",
-    "honest": "El comando a secas funciona para <a class=\"link\" href=\"/install/#first\">un agente conocido</a>: alcanza el host de su propia API, más los registries de paquetes en Linux, y nada más. Cualquier cosa más necesita un flag, una opción que se escribe después de <code>ai-jail</code>: <code>--allow-host</code> para un host más (el host de la propia API del agente sigue permitido), <code>--network</code> para todo internet. Guárdalo en un archivo de configuración y lo escribes una sola vez. <a class=\"link\" href=\"/configure/\">Mira todos los interruptores</a>."
+    "honest": "En tu primera ejecución interactiva en una terminal, <a class=\"link\" href=\"/install/#first\">un agente conocido</a> abre una pantalla de configuración guiada con el preset <code>For developers</code> seleccionado: alcanza el host de su propia API, más los registries de paquetes en Linux, y nada más. Cuando una tarea necesita directorios, variables de entorno o hosts adicionales, puedes activarlos de forma visual con <code>ai-jail configure</code> (y pulsar <code>y</code> para copiar el comando de CLI) o pasar flags como <code>--allow-host</code> y <code>--network</code> directamente. <a class=\"link\" href=\"/configure/\">Mira todos los interruptores</a>."
   },
   "dayone": {
     "title": "Lo que cambia el primer día",
-    "lede": "La mayor parte del trabajo no necesita nada. Esto es lo que la gente abre en la primera semana, y el interruptor de cada cosa.",
+    "lede": "La mayor parte del trabajo no necesita nada más allá del preset para desarrolladores de la primera ejecución. Esto es lo que la gente abre en la primera semana, y el interruptor de cada cosa.",
     "items": [
       "Las instalaciones funcionan en Linux: npm, cargo, pip y los demás alcanzan sus registries, y <code>git clone</code> desde GitHub por HTTPS funciona.",
       "En macOS, añade el registry que necesitas, o abre la red.",
-      "Una base de datos o un servidor MCP local en tu propia máquina necesita un puerto reenviado en Linux, o la red en macOS.",
-      "Hacer push a GitHub necesita tu token o tu clave SSH activados. En macOS el token además necesita <code>github.com</code> permitido.",
+      "Una base de datos o un servidor MCP local en tu propia máquina necesita un puerto reenviado con <code>--forward-port</code> en Linux y macOS, o <code>--publish-port</code> en Linux para exponer un servidor que corre dentro de la jaula.",
+      "Hacer push a GitHub funciona con un token acotado al repositorio desde <code>ai-jail forge setup</code>, el token de tu host con <code>--github</code> o claves SSH concretas en <code>ai-jail configure</code>.",
       "Docker necesita un interruptor, y la pantalla y el portapapeles también.",
       "Windows significa WSL2, con la versión de Linux dentro."
     ],
     "codeTitle": "Terminal",
     "comments": [
       "# macOS: un registry, o toda la red",
-      "# una base de datos o un servidor MCP local en el puerto 5432 (Linux)",
+      "# una base de datos o un servidor MCP local en el puerto 5432 (Linux y macOS)",
       "# push con tu token de GitHub, o con tu clave SSH",
       "# Docker, o la pantalla"
     ]
@@ -130,11 +130,11 @@
       },
       {
         "q": "¿El agente sabe que está en una jaula?",
-        "a": "Puede averiguarlo, y nada depende de ocultarlo. En Linux el hostname dentro es <code>ai-sandbox</code> y el prompt de la shell muestra <code>(jail)</code>. El archivo de política <code>.ai-jail</code> del proyecto está enmascarado, así que el agente ve un archivo vacío, y no tiene forma de levantar la jaula desde dentro."
+        "a": "Puede averiguarlo, y nada depende de ocultarlo. En Linux el hostname dentro es <code>ai-sandbox</code> y el prompt de la shell muestra <code>(jail)</code>. La política guardada vive fuera del repositorio en <code>~/.config/ai-jail</code>, oculta para el sandbox, y cualquier archivo <code>.ai-jail</code> heredado dentro del repositorio queda enmascarado para que el agente no tenga forma de levantar la jaula desde dentro."
       },
       {
         "q": "¿Va a romper mi flujo de trabajo?",
-        "a": "Tu proyecto está en la misma ruta y tus compiladores y runtimes funcionan como antes. En Linux, tus toolchains y sus cachés de dependencias también funcionan dentro de la jaula, y los registries de paquetes son accesibles, así que los builds no necesitan flags extra. Todo lo demás que queda fuera del proyecto necesita un flag la primera vez: la red, SSH, Docker, la pantalla. <code>ai-jail --dry-run claude</code> imprime el comando de sandbox que ejecutaría, sin arrancar nada."
+        "a": "Tu proyecto está en la misma ruta y tus compiladores y runtimes funcionan como antes. En Linux, tus toolchains y sus cachés de dependencias también funcionan dentro de la jaula, y los registries de paquetes son accesibles, así que los builds no necesitan flags extra. Todo lo demás fuera del proyecto se puede activar de forma visual con <code>ai-jail configure</code> o con un flag en la línea de comandos. <code>ai-jail --dry-run claude</code> imprime el comando de sandbox que ejecutaría, sin arrancar nada."
       },
       {
         "q": "¿Hace que mi agente sea seguro?",

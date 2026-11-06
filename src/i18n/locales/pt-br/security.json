@@ -20,10 +20,10 @@
         "text": "Seu diretório home e as credenciais que estão nele. O agente recebe um home novo e vazio, então <code>~/.ssh</code> e <code>~/.aws</code> não existem lá dentro."
       },
       {
-        "text": "Segredos no seu shell. O ai-jail reduz as variáveis de ambiente a uma allowlist pequena, então os tokens exportados ficam de fora. A única exceção é a chave de API do próprio harness iniciado, por exemplo <code>ANTHROPIC_API_KEY</code> para o Claude, copiada por padrão junto com o login dele; <code>--no-agent-state</code> impede isso."
+        "text": "Segredos no seu shell. O ai-jail reduz as variáveis de ambiente a uma allowlist pequena, então os tokens exportados ficam de fora. Com o preset para desenvolvedores (ou <code>--agent-state</code>), a chave de API do próprio harness iniciado é copiada junto com o login dele; <code>--no-agent-state</code> impede isso. Os nomes de variáveis aprovados em <code>ai-jail configure</code> guardam apenas o nome em disco, nunca o valor secreto."
       },
       {
-        "text": "A rede. Ela fica fechada, com duas exceções que passam pelo proxy filtrado: uma lista curta de registries de pacotes quando as toolchains estão ligadas, o padrão no Linux, e, para <a class=\"link\" href=\"/install/#first\">um agente conhecido</a>, o host da API dele, nas duas plataformas. Os hosts de telemetria continuam fechados. <code>--no-network</code> fecha as duas."
+        "text": "A rede. Ela fica fechada, com duas exceções que passam pelo proxy filtrado: uma lista curta de registries de pacotes quando as toolchains estão ligadas no Linux, e, para <a class=\"link\" href=\"/install/#first\">um agente conhecido</a>, o host da API dele, nas duas plataformas. Os hosts de telemetria continuam fechados. <code>--no-network</code> fecha as duas."
       },
       {
         "text": "A memória compartilhada do host, o seu servidor gráfico e o seu clipboard. A saída do agente passa por um filtro que descarta sequências de terminal de clipboard e de consulta."
@@ -32,7 +32,7 @@
         "text": "Digitar no seu terminal. O Linux bloqueia a chamada <code>TIOCSTI</code>, que simula teclas, e o macOS restringe o controle de terminal ao único terminal que o ai-jail criou para aquela execução."
       },
       {
-        "text": "As próprias regras. Um arquivo <code>.ai-jail</code> dentro de um repositório não é confiável: ele pode apertar o sandbox, nunca abrir."
+        "text": "As próprias regras. A política salva fica fora do checkout em <code>~/.config/ai-jail</code>, acessível só pelo dono e oculta do sandbox, então um processo enjaulado não consegue editar as próprias permissões para a próxima execução. Um arquivo <code>.ai-jail</code> legado dentro de um repositório só pode apertar o sandbox, nunca abri-lo."
       }
     ],
     "link": "Como cada camada faz isso"
@@ -46,10 +46,10 @@
       "title": "O que isso significa para os seus dados",
       "items": [
         "Segredos dentro do projeto. Um arquivo <code>.env</code> no repositório pode ser lido, a menos que você o mascare. <a class=\"link\" href=\"/configure/#secrets\">Veja como mascarar arquivos</a>.",
-        "As máscaras cobrem só os caminhos que existem quando o sandbox inicia. Um arquivo de segredos criado depois, durante a sessão, não fica escondido.",
-        "Um host permitido é confiável por inteiro. Liberar <code>github.com</code> com <code>--allow-host</code> deixa o agente fazer push em qualquer repositório de lá, não só nos seus.",
+        "As máscaras cobrem só os caminhos que existem quando o sandbox inicia, e no Linux uma máscara de arquivo é montada sobre o inode existente dentro do checkout gravável. Se um processo na jaula remover ou renomear por cima desse caminho, o segredo original do host continua oculto, enquanto o caminho substituto no checkout deixa de estar mascarado. Mantenha segredos reais fora do checkout e injete-os com <code>--env-from-file</code> ou <code>--secret</code>.",
+        "Um host permitido é confiável por inteiro. Liberar <code>github.com</code> com <code>--allow-host</code> deixa o agente fazer push em qualquer repositório que as suas credenciais permitam. Para acesso restrito ao repositório, use <code>ai-jail forge setup</code>.",
         "<code>--network</code> abre a rede inteira, então tudo o que o agente consegue ler, o seu projeto incluído, ele consegue enviar para fora.",
-        "O ai-jail monta o login do próprio agente por padrão, com leitura e escrita, então um agente enganado pode usá-lo enquanto a execução durar. O projeto documenta isso como uma troca por conveniência; <code>--no-agent-state</code> dá uma execução sem login.",
+        "Com o preset para desenvolvedores (ou <code>--agent-state</code>), o ai-jail monta o login do próprio agente com leitura e escrita, então um agente enganado pode usá-lo enquanto a execução durar. <code>--no-agent-state</code> ou o preset <code>Fully closed</code> dá uma execução sem login.",
         "O git do lado do host confia no <code>.git/</code> do projeto, que é gravável. Um programa nomeado em <code>.git/config</code>, como <code>core.fsmonitor</code> ou <code>core.pager</code>, ou colocado em <code>.git/hooks/</code> roda como você, fora do sandbox, na próxima vez que um comando git correspondente rodar no host; para <code>core.fsmonitor</code> basta um <code>git status</code>, mesmo um que o seu editor roda em segundo plano, e nada aparece no <code>git diff</code>. <code>--lockdown</code> fecha isso deixando o projeto somente leitura, e <code>--map .git</code> mantém o repositório somente leitura numa execução normal, ao custo de não poder commitar de dentro. Depois de uma sessão que te surpreendeu, leia o <code>.git/config</code> e liste o <code>.git/hooks</code> com ferramentas de arquivo comuns antes de rodar git no host, porque o próprio <code>git config --list</code> abre o pager configurado.",
         "<code>--mask</code> e <code>--deny-path</code> mudam só o que o sandbox vê. Qualquer coisa fora do sandbox que age em nome do agente continua lendo os arquivos reais: o daemon do Docker com <code>--docker</code>, um servidor MCP alcançado por um socket mapeado ou um serviço atrás de <code>--forward-port</code>."
       ]
@@ -60,13 +60,13 @@
         "Vulnerabilidades de kernel e de drivers. Todo processo em sandbox fala com o mesmo kernel que o resto da sua máquina.",
         "Bugs no seu emulador de terminal, principalmente com <code>--terminal-passthrough</code>, que desliga o filtro de saída.",
         "Defeitos no próprio backend do sandbox: bubblewrap, Landlock e seccomp no Linux, <code>sandbox-exec</code> no macOS.",
-        "O Landlock, as regras do próprio kernel, só cerca sockets Unix abstratos e sinais em kernels 6.12 ou mais novos, em modo best-effort. Kernels mais antigos ficam só com as regras de sistema de arquivos e de rede, então com <code>--x11</code>, <code>--network</code> ou <code>--systemd-user</code> os sockets abstratos e os sinais do host não ficam cercados.",
+        "O Landlock, as regras do próprio kernel, só cerca sockets Unix abstratos e sinais em kernels 6.12 ou mais novos, em modo best-effort. Kernels mais antigos ficam só com as regras de sistema de arquivos e de rede, então com <code>--x11</code>, <code>--network</code> ou <code>--systemd-user</code> os sockets abstratos e os sinais do host continuam alcançáveis.",
         "Side channels e algumas classes de comunicação entre processos.",
         "A saída filtrada é só TCP. Não há UDP, então um programa que precisa dele não funciona; por outro lado, também não vaza por ali.",
         "DNS com <code>--allow-host</code>. No Linux, as consultas de nome dentro do sandbox falham, então não existe canal de DNS para fora. No macOS o resolver do sistema não fica cercado, então sobra um canal de DNS de baixa largura de banda, a mesma brecha que a Anthropic documenta para o sandbox-runtime dela.",
         "O proxy vê o host, a porta e o horário de cada conexão. O que passa lá dentro fica entre as duas pontas. <a class=\"link\" href=\"/how-it-works/#network\">Como a saída filtrada é construída</a>.",
-        "As credenciais fantasma transferem a confiança para o próprio ai-jail. Com <code>--secret</code>, as requisições para o host vinculado passam pelo ai-jail em claro, para que ele insira a chave real, e ele as criptografa de novo na saída. Os túneis para todos os outros hosts continuam opacos. Só cobre clientes que conseguem falar HTTP puro com o proxy para esse host.",
-        "Credenciais que você passa com <code>--github</code>, <code>--aws</code>, <code>--kube</code>, <code>--gcloud</code> ou <code>--docker-config</code>. Somente leitura protege o arquivo contra alterações, não a credencial contra o uso: qualquer coisa dentro do sandbox pode agir como você naquele serviço enquanto ela for válida.",
+        "As credenciais fantasma transferem a confiança para o próprio ai-jail. Com <code>--secret</code>, as requisições para o host público vinculado ou privado aprovado passam pelo ai-jail em claro, para que ele insira a chave real, e ele as criptografa de novo na saída. Os túneis para todos os outros hosts continuam opacos. Só cobre clientes que conseguem falar HTTP puro com o proxy para esse host.",
+        "Credenciais que você passa com <code>--github</code>, <code>--aws</code>, <code>--kube</code>, <code>--gcloud</code> ou <code>--docker-config</code>. Somente leitura protege o arquivo contra alterações, não a credencial contra o uso: qualquer coisa dentro do sandbox pode agir como você naquele serviço enquanto ela for válida. Para o GitHub, <code>ai-jail forge setup github-app</code> emite um token de instalação curto e restrito ao repositório a cada inicialização, em vez de expor o seu token do host.",
         "No macOS, o <code>sandbox-exec</code> foi marcado como obsoleto pela Apple e não equivale ao isolamento do Linux. <a class=\"link\" href=\"/how-it-works/\">Veja as diferenças no macOS</a>."
       ]
     },
@@ -78,7 +78,7 @@
   "switches": {
     "title": "Opções que abrem o muro",
     "expand": "Mostrar todas as opções e consequências",
-    "lede": "Tudo o que está abaixo fica desligado até você ligar, exceto duas opções que vêm ligadas por padrão: <code>--toolchains</code> no Linux e <code>--agent-state</code> em todo lugar. A maioria dá acesso real ao agente. <a class=\"link\" href=\"/configure/#switches\">Como definir cada um está na página Configurar</a>.",
+    "lede": "Tudo o que está abaixo fica desligado em execuções não interativas sem configuração, enquanto <code>--toolchains</code> no Linux e <code>--agent-state</code> vêm pré-selecionados no preset interativo <code>For developers</code>. Liberações amplas são marcadas como <code>OPEN</code> na TUI e pedem confirmação. <a class=\"link\" href=\"/configure/#switches\">Como definir cada uma está na página Configurar</a>.",
     "head": {
       "flag": "Opção",
       "gives": "O que qualquer coisa no sandbox passa a poder fazer"
@@ -86,17 +86,17 @@
     "rows": [
       "Enviar para qualquer lugar tudo o que consegue ler, sem nenhuma restrição de tráfego. O padrão libera só o host da API de um agente conhecido e, no Linux, os registries de pacotes; <code>--allow-host</code> é a alternativa mais apertada.",
       "Alcançar exatamente os hosts que você lista, e seus subdomínios, por TCP, através de um proxy embutido. Cada host listado é confiável por inteiro. Sua lista soma ao host da API do próprio agente; <code>--no-network</code> com uma lista deixa só essa lista.",
-      "Usar por inteiro um serviço no loopback do seu host. O que o servidor MCP, o socket do editor ou o banco de dados nessa porta aceitar, o agente pode pedir, sem allowlist, sem inspeção e sem registro no log de auditoria. Todas as outras portas do host continuam fechadas. Só no Linux, e recusado com <code>--network</code>.",
-      "Ligado por padrão no Linux. Rodar as suas toolchains: <code>~/.cargo/bin</code> e <code>~/.rustup</code> somente leitura, um cache de dependências próprio da jaula em <code>~/.local/share/ai-jail/cache/</code> que sobrevive entre execuções, e saída filtrada para os registries de pacotes. Os caches reais do host nunca são montados. Desligado sob <code>--lockdown</code> e com <code>--no-toolchains</code>.",
+      "Usar por inteiro um serviço no loopback do seu host, no Linux e no macOS. O que o servidor MCP, o socket do editor ou o banco de dados nessa porta aceitar, o agente pode pedir, sem allowlist, sem inspeção e sem registro no log de auditoria. Todas as outras portas do host continuam fechadas. Recusado com <code>--network</code>.",
+      "Pré-selecionado no preset para desenvolvedores no Linux. Rodar as suas toolchains: <code>~/.cargo/bin</code> e <code>~/.rustup</code> somente leitura, um cache de dependências próprio da jaula em <code>~/.local/share/ai-jail/cache/</code> que sobrevive entre execuções, e saída filtrada para os registries de pacotes. O ai-jail nunca monta os caches reais do host. Desligado sob <code>--lockdown</code> e com <code>--no-toolchains</code>.",
       "Nada de novo. O valor real dessa chave nunca entra no sandbox: o agente vê um placeholder, e o proxy troca pelo valor real só nas requisições em HTTP puro para o único host ao qual você a vinculou. O próprio processo do ai-jail vê essa requisição em claro.",
       "Nada de novo. Esta opção não enfraquece nada: ela grava uma linha por inicialização num arquivo com modo 0600 fora do sandbox, então o agente nunca o vê.",
-      "Agir como root na sua máquina por meio do daemon do Docker.",
+      "Agir como root na sua máquina por meio do daemon do Docker ou do Podman.",
       "Abrir <code>/dev/kvm</code>, a interface de virtualização do kernel, para que QEMU, Firecracker ou o emulador do Android rodem na velocidade do hardware. Só no Linux. Os guests só têm a rede do sandbox, e nenhum <code>/dev/net/tun</code> é passado.",
       "Capturar teclas e tirar screenshots de outras janelas X11.",
       "Pedir ao seu gerenciador de usuário do systemd para rodar serviços no host.",
-      "Ler o ambiente inteiro do seu shell, com os segredos. Para chaves de API, <a class=\"link\" href=\"/configure/#secrets\"><code>--env-from-file</code></a> passa um arquivo no lugar.",
-      "Ligado por padrão. Usa o login salvo do próprio agente, por exemplo o <code>~/.claude</code> do Claude ou o <code>~/.local/share/devin</code> e o <code>~/.config/devin</code> do Devin, montado com leitura e escrita, mais a chave de API dele copiada do seu shell quando estiver definida, então ele começa logado. Tudo o que está no sandbox pode usar essas credenciais enquanto a execução durar. <code>--no-agent-state</code> dá uma execução isolada, sem login; desligado no <code>--lockdown</code>.",
-      "Agir como você no GitHub. O diretório de configuração do <code>gh</code> é montado somente leitura, e o token ativo do github.com é lido do keyring do sistema no host e repassado como <code>GH_TOKEN</code> para essa execução, nunca na linha de comando nem em disco. Somente leitura protege o arquivo; o token continua funcionando enquanto for válido.",
+      "Ler o ambiente inteiro do seu shell, com os segredos. Prefira aprovar nomes específicos de variáveis em <code>ai-jail configure</code> ou passar um arquivo com <a class=\"link\" href=\"/configure/#secrets\"><code>--env-from-file</code></a>.",
+      "Pré-selecionado no preset para desenvolvedores. Usa o login salvo do próprio agente, por exemplo o <code>~/.claude</code> do Claude ou o <code>~/.local/share/devin</code> e o <code>~/.config/devin</code> do Devin, montado com leitura e escrita, mais a chave de API dele copiada do seu shell quando estiver definida, então ele começa logado. Tudo o que está no sandbox pode usar essas credenciais enquanto a execução durar. <code>--no-agent-state</code> dá uma execução isolada, sem login; desligado no <code>--lockdown</code>.",
+      "Agir como você em todos os seus repositórios e organizações do GitHub. O diretório de configuração do <code>gh</code> é montado somente leitura, e o token ativo do github.com é repassado como <code>GH_TOKEN</code> por um arquivo em memória. Para acesso a um único repositório, use <code>ai-jail forge setup github-app</code> no lugar.",
       "Agir como você na AWS com <code>~/.aws</code>, montado somente leitura.",
       "Agir como você em todos os clusters de <code>~/.kube</code>, montado somente leitura.",
       "Agir como você no Google Cloud com <code>~/.config/gcloud</code>, montado somente leitura.",
@@ -110,14 +110,14 @@
     "lede": "Um sandbox que inicia, sem avisar, mais fraco do que você pediu é pior do que um que para com um erro. Nestes casos o ai-jail para.",
     "items": [
       "Um arquivo de configuração que existe e está inválido ou ilegível.",
-      "Um <code>.ai-jail</code> de projeto que é um symlink. Um <code>~/.ai-jail</code> global que é symlink só é seguido até um arquivo regular que pertence a você, em que ninguém mais pode escrever, fora do projeto.",
+      "Um <code>.ai-jail</code> de repositório que é um symlink, ou uma configuração externa ou arquivo de requisição de wrapper que é um symlink, hard link, pertence a outro usuário ou tem permissão de escrita para grupo ou outros.",
       "<code>--lockdown</code> quando o Landlock, as regras de sistema de arquivos do próprio kernel, está ausente, parcial ou falha ao ser aplicado. <code>--lockdown --no-landlock</code> também é rejeitado.",
       "<code>--allow-tcp-port</code>. Essa interface não consegue restringir UDP, então a flag é aceita por compatibilidade, a inicialização falha e o erro aponta para <code>--allow-host</code>.",
       "<code>--network</code> junto com <code>--allow-host</code>, ou <code>--browser</code> com <code>--allow-host</code>. As duas se contradizem, então o ai-jail se recusa a iniciar.",
-      "<code>--forward-port</code> junto com <code>--network</code>, quando o loopback do host já está alcançável; fora do Linux; e para a porta 0 ou uma porta abaixo de 1024, que o sandbox não consegue abrir. Uma entrada <code>forward_ports</code> na tabela base do arquivo global esbarra nos dois primeiros casos em toda inicialização com navegador e toda inicialização no macOS.",
+      "<code>--forward-port</code> ou <code>--publish-port</code> junto com <code>--network</code>, quando o loopback do host já é compartilhado; e para a porta 0 ou uma porta abaixo de 1024, que o sandbox não consegue abrir.",
       "Um arquivo de <code>--env-from-file</code> que é um symlink, que o grupo ou todo mundo consegue ler, que pertence a outra pessoa ou que está dentro do projeto.",
       "Um <code>BWRAP_BIN</code> que aponta para um binário do bubblewrap que alguém além do root poderia ter trocado. Ele é ignorado com um aviso, e sem um bubblewrap confiável a inicialização falha.",
-      "Um overlay que não consegue ser montado: origem ausente, destino que se sobrepõe a outro mapeamento ou falha no armazenamento. Desde a 2.4 a inicialização aborta em vez de cair para um bind simples de leitura e escrita dos arquivos reais."
+      "Uma montagem de diretório salva, chave SSH ou vínculo de forge cujo inode no sistema de arquivos ou identidade de repositório mudou desde que você aprovou, ou uma variável de ambiente aprovada que não está definida na inicialização."
     ],
     "counter": {
       "title": "Onde ele só avisa",
@@ -140,27 +140,22 @@
     ],
     "audit": {
       "title": "Auditado às claras",
-      "text": "Antes da 1.0 o projeto <a class=\"link\" href=\"https://github.com/akitaonrails/ai-jail/blob/master/docs/AUDIT_1.0_SECURITY.md\">auditou a si mesmo</a> e publicou os relatórios. Em {date} o projeto publicou no repositório duas auditorias de código independentes da 2.3.0, com uma comparação e um plano de correção: a <a class=\"link\" href=\"https://github.com/akitaonrails/ai-jail/blob/master/docs/SECURITY_AUDIT_2026-09-30.md\">auditoria A</a>, feita por um modelo de IA como o próprio cabeçalho declara, e a <a class=\"link\" href=\"https://github.com/akitaonrails/ai-jail/blob/master/docs/SECURITY_AUDIT_2026-09-30_B.md\">auditoria B</a>. Elas geraram dois advisories no GitHub, <a class=\"link\" href=\"https://github.com/akitaonrails/ai-jail/security/advisories/GHSA-w976-gw52-hvx2\">GHSA-w976-gw52-hvx2</a> e <a class=\"link\" href=\"https://github.com/akitaonrails/ai-jail/security/advisories/GHSA-frgp-q3qc-g78p\">GHSA-frgp-q3qc-g78p</a>, ambos fechados na 2.4.0 com testes de regressão. Nenhuma empresa externa auditou o ai-jail. O que isso significa para você: o ai-jail tira coisas de uma execução e não acrescenta nada que você não tenha ligado. Um bug nele deixa uma brecha no muro, e o agente atrás dessa brecha tem no máximo o que teria sem o ai-jail."
+      "text": "Antes da 1.0 o projeto <a class=\"link\" href=\"https://github.com/akitaonrails/ai-jail/blob/master/docs/AUDIT_1.0_SECURITY.md\">auditou a si mesmo</a> e publicou os relatórios. Em {date} o projeto publicou no repositório duas auditorias de código independentes da 2.3.0, com uma comparação e um plano de correção: a <a class=\"link\" href=\"https://github.com/akitaonrails/ai-jail/blob/master/docs/SECURITY_AUDIT_2026-09-30.md\">auditoria A</a>, feita por um modelo de IA como o próprio cabeçalho declara, e a <a class=\"link\" href=\"https://github.com/akitaonrails/ai-jail/blob/master/docs/SECURITY_AUDIT_2026-09-30_B.md\">auditoria B</a>. Elas geraram dois advisories no GitHub, <a class=\"link\" href=\"https://github.com/akitaonrails/ai-jail/security/advisories/GHSA-w976-gw52-hvx2\">GHSA-w976-gw52-hvx2</a> e <a class=\"link\" href=\"https://github.com/akitaonrails/ai-jail/security/advisories/GHSA-frgp-q3qc-g78p\">GHSA-frgp-q3qc-g78p</a>, ambos fechados na 2.4.0 com testes de regressão. Outros dois advisories, <a class=\"link\" href=\"https://github.com/akitaonrails/ai-jail/security/advisories/GHSA-v2fr-83mr-f9cg\">GHSA-v2fr-83mr-f9cg</a> e <a class=\"link\" href=\"https://github.com/akitaonrails/ai-jail/security/advisories/GHSA-2gq6-9rhj-xrg4\">GHSA-2gq6-9rhj-xrg4</a>, foram fechados nas versões 2.11.0 e 2.13.0. Nenhuma empresa externa auditou o ai-jail."
     },
     "fixes": {
       "title": "Correções de segurança recentes",
       "items": [
-        "2.9.0: <code>--x11</code> sozinho passa o X11 para dentro. Antes, ele não fazia nada sem <code>--display</code>, em silêncio.",
-        "2.9.0: O auto-save não grava mais no arquivo de projeto opt-ins que a carga não confiável depois recusa, então um arquivo salvo nunca avisa na execução seguinte.",
-        "2.9.0: macOS: o Codex inicia de novo sob o Seatbelt com um <code>ps</code> shim privado no lugar do <code>ps</code> setuid do host.",
-        "2.8.0: macOS: o perfil do seatbelt mantém o login do Claude Code no Keychain e libera o socket de controle do Codex, então os dois iniciam logados.",
-        "2.8.0: Pedidos de posição do cursor vindos de um launcher são respondidos pelo terminal virtual, então os launchers não travam mais.",
-        "2.6.2: <code>--lockdown</code> sempre isola o network namespace, mesmo com <code>--network</code>. Antes, esse par contraditório deixava o namespace compartilhado.",
-        "2.6.2: Os valores de <code>--env</code> e <code>--env-from-file</code> não ficam mais na linha de comando do launcher, onde qualquer processo rodando como você podia lê-los. Eles passam por um arquivo em memória.",
-        "2.4.0: Os metadados de worktree de um repositório não conseguem mais montar um diretório qualquer do host em leitura e escrita.",
-        "2.4.0: Uma entrada duplicada no ambiente não deixa mais o valor real de uma chave <code>--secret</code> escapar para dentro do sandbox.",
-        "2.4.0: Um comando de navegador num <code>.ai-jail</code> de projeto não confiável não desliga mais o lockdown.",
-        "2.4.0: <code>TIOCSTI</code> é comparado como o kernel lê, em 32 bits, então uma variante com bit alto não passa mais pelo seccomp.",
-        "2.4.0: O Landlock cerca sockets Unix abstratos e sinais em kernels 6.12 ou mais novos.",
-        "2.4.0: macOS: o acesso ao terminal fica restrito aos terminais da própria execução, em vez de todos os <code>/dev/ttys*</code>.",
-        "2.4.0: macOS: caminhos com <code>--mask</code> são negados para escrita, além de leitura.",
-        "2.4.0: O filtro de saída não desmonta mais com um ESC duplicado, que podia contrabandear uma escrita no clipboard.",
-        "2.4.0: As saídas de emergência de teste do proxy ficam fora dos builds de release."
+        "3.2.0: A TUI interativa salva direto da visão geral de acesso, eliminando qualquer divergência entre a revisão e a política salva, mantendo confirmações com foco inicial em Cancel nas liberações <code>OPEN</code> e verificando vínculos de forge imediatamente antes de iniciar.",
+        "3.1.0: Onboarding persistente em Ratatui e interface de <code>configure</code> com rótulos <code>ALLOWED</code>, <code>CLOSED</code> e <code>OPEN</code> legíveis sem cor, seletor de nomes de variáveis de ambiente que nunca exibe nem guarda valores, navegador de diretórios validado por inode e descoberta explícita de sockets do Docker/Podman.",
+        "3.0.1: Contrato de integração de wrappers que falha fechando (<code>--harness</code>, <code>--request-file</code>, <code>capabilities --json</code>, <code>status --json</code>) para que wrappers como o <code>ai-memory</code> possam solicitar acesso sem concedê-lo.",
+        "3.0.0: Moveu a política confiável para fora do checkout em <code>~/.config/ai-jail</code>; arquivos <code>.ai-jail</code> de repositório agora contribuem apenas com restrições monotônicas durante a migração. Adicionou tokens de <code>ai-jail forge</code> restritos ao repositório e SSH de chaves selecionadas com restrição de destino.",
+        "2.15.0: Adicionou opt-ins específicos de macOS (<code>--macos-trustd</code>, <code>--allow-pty</code>, <code>--allow-loopback-listen</code>) e preservou regras do Seatbelt para caminhos mapeados que ainda não existem na inicialização.",
+        "2.14.0: Adicionou pedidos opt-in de aprovação no desktop Linux (<code>--prompt-hosts</code>) com fixação da resposta DNS e rótulos de notificação higienizados.",
+        "2.13.0: Adicionou <code>--publish-port</code> no Linux, descartou sequências de controle C1 codificadas em UTF-8 no filtro de saída do terminal e passou a avisar quando um arquivo de projeto não confiável seleciona um harness conhecido (<a class=\"link\" href=\"https://github.com/akitaonrails/ai-jail/security/advisories/GHSA-v2fr-83mr-f9cg\">GHSA-v2fr-83mr-f9cg</a>).",
+        "2.11.0: Reforçou a filtragem de sequências de controle do terminal, a ordenação de montagens do diretório pai primeiro, o travamento do log de auditoria e documentou o comportamento de vínculo por inode no Linux em caminhos mascarados (<a class=\"link\" href=\"https://github.com/akitaonrails/ai-jail/security/advisories/GHSA-2gq6-9rhj-xrg4\">GHSA-2gq6-9rhj-xrg4</a>).",
+        "2.9.0: <code>--x11</code> sozinho passa o X11 adiante, o auto-save nunca grava opt-ins não confiáveis num arquivo de projeto e o Codex no macOS usa um <code>ps</code> shim privado.",
+        "2.6.2: <code>--lockdown</code> sempre isola o network namespace mesmo com <code>--network</code>, e os valores de <code>--env</code> passam por um arquivo em memória em vez da linha de comando do launcher.",
+        "2.4.0: Fechou <a class=\"link\" href=\"https://github.com/akitaonrails/ai-jail/security/advisories/GHSA-w976-gw52-hvx2\">GHSA-w976-gw52-hvx2</a> e <a class=\"link\" href=\"https://github.com/akitaonrails/ai-jail/security/advisories/GHSA-frgp-q3qc-g78p\">GHSA-frgp-q3qc-g78p</a> cobrindo montagens de worktree, precedência de segredos fantasma, comparação de <code>TIOCSTI</code> em 32 bits e escopo de sockets abstratos no Landlock V6."
       ]
     },
     "release": {
@@ -170,7 +165,7 @@
         "Cada GitHub Action é fixada num SHA de commit, e as actions são restritas a uma allowlist.",
         "Os builds usam uma toolchain de Rust fixada e dependências com <code>--locked</code>.",
         "Os binários de macOS são assinados e notarizados pela Apple.",
-        "Cada arquivo compactado vem com um checksum SHA-256, e o job de publicação confere todos de novo."
+        "Cada arquivo compactado e pacote <code>.deb</code> vem com um checksum SHA-256, e o job de publicação confere todos de novo."
       ]
     },
     "missing": {
@@ -207,7 +202,7 @@
       },
       {
         "q": "Ele já foi auditado?",
-        "a": "Às claras: pelo próprio projeto antes da 1.0 e por duas auditorias de código independentes da 2.3.0, publicadas no repositório em setembro de 2026; a 2.4.0 fechou os dois advisories que elas geraram. Nenhuma empresa externa auditou o ai-jail. O código é aberto sob a GPL 3.0, e relatos privados de vulnerabilidade são bem-vindos."
+        "a": "Às claras, pelo próprio projeto antes da 1.0 e por duas auditorias de código independentes da 2.3.0 publicadas no repositório em setembro de 2026; as versões 2.4.0, 2.11.0 e 2.13.0 fecharam os advisories publicados com testes de regressão. Nenhuma empresa externa auditou o ai-jail. O código é aberto sob a GPL 3.0, e relatos privados de vulnerabilidade são bem-vindos."
       }
     ]
   },

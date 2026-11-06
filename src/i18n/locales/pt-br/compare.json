@@ -17,11 +17,11 @@
     "items": [
       {
         "title": "Você usa mais de um agente",
-        "text": "ai-jail: um único arquivo de política, qualquer comando, o processo inteiro lá dentro. <a class=\"link\" href=\"/install/\">Instalar</a>."
+        "text": "ai-jail: um único store de políticas e TUI interativa, qualquer comando, o processo inteiro lá dentro. <a class=\"link\" href=\"/install/\">Instalar</a>."
       },
       {
         "title": "Você só usa o Claude Code",
-        "text": "O <code>sandbox-runtime</code> da própria Anthropic também envolve o processo inteiro, em beta; o ai-jail acrescenta um home vazio e uma rede fechada. <a class=\"link\" href=\"#table\">Veja os cards</a>."
+        "text": "O <code>sandbox-runtime</code> da própria Anthropic também envolve o processo inteiro, em beta; o ai-jail acrescenta um home vazio, uma rede fechada e uma TUI guiada de configuração. <a class=\"link\" href=\"#table\">Veja os cards</a>."
       },
       {
         "title": "Você quer o sandbox e os pedidos de permissão do próprio agente",
@@ -126,7 +126,7 @@
           "Sim. A documentação diz que o padrão ainda permite ler arquivos de credenciais como <code>~/.aws/credentials</code> e <code>~/.ssh/</code>. As regras de negação são opt-in.",
           "Sim no Linux, onde o sistema de arquivos inteiro é montado como somente leitura. Um perfil de permissões pode acrescentar regras <code>deny</code> para caminhos como <code>**/.env*</code>, e a configuração reforçada da própria OpenAI faz isso. Padrão no macOS: não documentado.",
           "O perfil padrão no macOS, <code>permissive-open</code>, permite leitura ampla de arquivos. Perfis mais restritos são opt-in.",
-          "Não. O agente recebe um diretório home novo e vazio. <code>--ssh</code> é opt-in."
+          "Não. O agente recebe um diretório home novo e vazio. Em <code>ai-jail configure</code> você pode carregar apenas chaves SSH selecionadas com restrições de destino, ou passar <code>--ssh</code> como um opt-in explícito."
         ]
       },
       {
@@ -135,7 +135,7 @@
           "Os comandos no sandbox herdam o ambiente do processo pai por padrão, com as credenciais. <code>sandbox.credentials</code> pode negar ou mascarar essas variáveis.",
           "",
           "",
-          "Uma allowlist mínima com variáveis de terminal, locale e toolchain, mais a chave de API do próprio harness iniciado, copiada por padrão junto com o login dele; <code>--no-agent-state</code> impede isso. Você acrescenta outras pelo nome com <code>--env</code>."
+          "Uma allowlist mínima com variáveis de terminal, locale e toolchain, mais a chave de API do próprio harness iniciado quando o estado do agente está ligado. Você aprova nomes de variáveis adicionais em <code>ai-jail configure</code> (os valores nunca são gravados em disco) ou passa com <code>--env</code>."
         ]
       },
       {
@@ -144,7 +144,7 @@
           "O modelo pode tentar o comando de novo com <code>dangerouslyDisableSandbox</code>, que passa pelo fluxo normal de permissões. <code>allowUnsandboxedCommands: false</code> desliga isso.",
           "Com a política <code>on-request</code>, o agente pede para sair do sandbox quando precisa editar fora do workspace ou usar a rede.",
           "",
-          "Nenhuma. Você define a política antes de o agente iniciar, e o arquivo <code>.ai-jail</code> do próprio projeto pode apertá-la, nunca abrir."
+          "Nenhuma. Você define a política antes de o agente iniciar em <code>~/.config/ai-jail</code>, fora do checkout, e um arquivo <code>.ai-jail</code> legado no repositório só pode apertá-la."
         ]
       },
       {
@@ -153,7 +153,7 @@
           "Só Claude Code",
           "Só Codex",
           "Só Gemini CLI",
-          "Qualquer comando, com um único arquivo de política para todos os seus agentes."
+          "Qualquer comando, com um único store de políticas e TUI interativa para todos os seus agentes."
         ]
       },
       {
@@ -162,7 +162,7 @@
           "Um proxy com allowlist por domínio. Um domínio novo gera um pedido de permissão, e cada comando ainda passa pela própria aprovação. A documentação observa que o proxy confia no hostname que o cliente envia, então domain fronting consegue contorná-lo.",
           "Desligada por padrão em <code>workspace-write</code>. Uma configuração liga a rede, e um proxy opcional acrescenta regras de permissão e negação por domínio. A documentação diz que o proxy não filtra as conexões de servidores MCP, a busca na web nem o navegador.",
           "O perfil padrão permite rede. Perfis mais restritos e com proxy são opt-in.",
-          "Três modos. O padrão é fechado, exceto <a class=\"link\" href=\"/install/#first\">o host da API de um agente conhecido</a> nas duas plataformas e, no Linux com as toolchains ligadas, uma lista fixa de registries de pacotes que inclui <code>github.com</code>, então <code>git clone</code> por HTTPS funciona; <code>--no-network</code> fecha os dois. <code>--allow-host</code> acrescenta hosts e seus subdomínios, com a cerca no network namespace no Linux ou numa regra de endpoint do seatbelt no macOS, por um proxy que resolve cada nome uma vez e disca o endereço que conferiu. <code>--network</code> abre tudo. O filtro é só TCP, não tem regras por caminho e nunca pergunta: um host fora da lista é negado, e <code>--audit-log</code> registra a tentativa. Um host permitido é confiável por inteiro. No Linux, <code>--forward-port</code> repassa uma porta do loopback do host para dentro do sandbox, sem nenhuma regra sobre o que passa por ela."
+          "Três modos. O padrão é fechado, exceto <a class=\"link\" href=\"/install/#first\">o host da API de um agente conhecido</a> nas duas plataformas e, no Linux com as toolchains ligadas, uma lista fixa de registries de pacotes que inclui <code>github.com</code>; <code>--no-network</code> fecha os dois. <code>--allow-host</code> (e <code>--allow-private-host</code> para IPs privados) acrescenta hosts e seus subdomínios por um proxy que resolve cada nome uma vez e disca o endereço que conferiu. No Linux, <code>--prompt-hosts</code> pode perguntar por notificação de desktop quando um host fora da lista é solicitado. <code>--forward-port</code> repassa uma porta do loopback do host no Linux e no macOS, e <code>--publish-port</code> expõe uma porta do loopback do sandbox no Linux. <code>--network</code> abre tudo."
         ]
       },
       {
@@ -189,7 +189,7 @@
           "O mascaramento de credenciais consegue injetar o segredo real no proxy. Depende de uma configuração experimental.",
           "",
           "",
-          "Sim, desde a 2.2, com <code>--secret KEY=host</code>. O sandbox guarda um placeholder, e o proxy coloca o valor real só nas requisições para aquele único host. Cobre clientes que enviam HTTP puro ao proxy para esse host; túneis HTTPS não são tocados. Um arquivo mascarado continua sendo um arquivo vazio."
+          "Sim, desde a 2.2, com <code>--secret KEY=host</code>. O sandbox guarda um placeholder, e o proxy coloca o valor real só nas requisições para aquele único host público ou privado aprovado. Cobre clientes que enviam HTTP puro ao proxy para esse host; túneis HTTPS não são tocados. Um arquivo mascarado continua sendo um arquivo vazio."
         ]
       },
       {
@@ -223,10 +223,10 @@
   },
   "both": {
     "title": "Use os dois",
-    "lede": "Um agente conhecido não precisa que você abra nada. O login dele é montado por padrão e o proxy filtrado libera o host da API do modelo, mais os registros de pacotes no Linux. Acrescente hosts com <code>--allow-host</code>, ou abra a rede inteira, quando uma ferramenta precisar de mais.",
-    "codeFiltered": "o padrão: API + registros no Linux",
+    "lede": "Um agente conhecido não precisa que você abra nada além do preset para desenvolvedores da primeira execução. O login dele é montado e o proxy filtrado libera o host da API do modelo, mais os registries de pacotes no Linux. Acrescente hosts em <code>ai-jail configure</code> ou com <code>--allow-host</code> quando uma ferramenta precisar de mais.",
+    "codeFiltered": "o preset para desenvolvedores: host da API + registries no Linux",
     "codeOpen": "mais simples: a rede inteira",
-    "codeNote": "O ai-jail conhece <a class=\"link\" href=\"/install/#first\">o host da API de um agente conhecido</a> e o libera por padrão, com os registries de pacotes no Linux. Uma lista explícita em <code>--allow-host</code> soma a esse padrão, então o host da API continua liberado. O login é montado por padrão; <code>--no-agent-state</code> dá uma execução sem login. <a class=\"link\" href=\"/configure/#switches\">Todas as flags estão em Configurar</a>.",
+    "codeNote": "O ai-jail conhece <a class=\"link\" href=\"/install/#first\">o host da API de um agente conhecido</a> e o libera por padrão, com os registries de pacotes no Linux. Uma lista explícita em <code>--allow-host</code> soma a esse padrão, então o host da API continua liberado. O login vem ativado no preset para desenvolvedores; <code>--no-agent-state</code> dá uma execução sem login. <a class=\"link\" href=\"/configure/#switches\">Todas as flags estão em Configurar</a>.",
     "alt": "Um muro grande com o rótulo ai-jail cerca o agente, seus servidores MCP, seus hooks, o projeto e seus comandos de shell. Entre o agente e os comandos de shell fica o pedido de aprovação do próprio agente. Uma linha sai do muro por um portão até a API do modelo. O seu diretório home fica do lado de fora do muro, apagado e gradeado.",
     "caption": "O muro externo é o ai-jail. Dentro dele, os pedidos de permissão e as regras do agente continuam fazendo o trabalho deles.",
     "points": [
@@ -236,7 +236,7 @@
       },
       {
         "title": "O que o ai-jail garante por baixo",
-        "text": "O agente, seus servidores MCP e seus hooks nunca veem o seu diretório home, as suas chaves nem os tokens do seu shell, não importa o que você aprove. A única exceção é o login e a chave de API do próprio agente, montados por padrão para ele começar logado. O que o agente consegue ler, ele ainda consegue enviar para o host da própria API e para qualquer host que você liberou, então <a class=\"link\" href=\"/configure/#secrets\">mascare os segredos dentro do projeto</a>."
+        "text": "O agente, seus servidores MCP e seus hooks nunca veem o seu diretório home, as suas chaves nem os tokens do seu shell, não importa o que você aprove. A única exceção é o login e a chave de API do próprio agente quando o estado do agente está ativo. O que o agente consegue ler, ele ainda consegue enviar para o host da própria API e para qualquer host que você liberou, então <a class=\"link\" href=\"/configure/#secrets\">mascare os segredos dentro do projeto</a>."
       }
     ],
     "nestedTitle": "Mantenha os pedidos de permissão, mas não conte com um sandbox dentro de outro",
@@ -268,7 +268,7 @@
       },
       {
         "tool": "ai-jail",
-        "gives": "Um sandbox em volta de um comando, usando os compiladores e runtimes que já estão na sua máquina. Não precisa de imagem, daemon nem root.",
+        "gives": "Um sandbox em volta de um comando, usando os compiladores e runtimes que já estão na sua máquina, configurado por uma interface persistente no terminal. Não precisa de imagem, daemon nem root.",
         "costs": "Ele compartilha o seu kernel, então um exploit de kernel ou de driver está fora da fronteira dele. É mais fraco que uma máquina virtual."
       }
     ],
@@ -296,12 +296,12 @@
       {
         "label": "Rede",
         "openshell": "Negada por padrão. As regras casam programa, host e porta, com inspeção opcional de métodos, caminhos e ferramentas MCP. Um endpoint negado pode ser aprovado do lado do operador.",
-        "jail": "Desligada, filtrada por host ou aberta. O filtro é uma cerca de namespace mais um proxy CONNECT; ele vê hosts e portas, não o conteúdo, e um host permitido é confiável por inteiro. Uma porta do loopback do host repassada com <code>--forward-port</code> também é confiável por inteiro, sem regra nenhuma sobre ela."
+        "jail": "Desligada, filtrada por host ou aberta. O filtro é uma cerca de namespace mais um proxy CONNECT; ele vê hosts e portas, não o conteúdo, e um host permitido é confiável por inteiro. No Linux, <code>--prompt-hosts</code> pode perguntar ao operador por notificação de desktop quando um host fora da lista é solicitado."
       },
       {
         "label": "Credenciais",
         "openshell": "Intermediadas pelo gateway e injetadas a cada requisição, nunca gravadas no disco do sandbox.",
-        "jail": "Ficam no ambiente. O login do próprio harness é montado por padrão, com leitura e escrita, e o que você passa com <code>--env</code> ou <code>--env-from-file</code> fica visível para tudo lá dentro; <code>--no-agent-state</code> dá uma execução sem login. Credenciais de ferramentas (<code>--github</code>, <code>--aws</code>, <code>--kube</code>, <code>--gcloud</code>, <code>--docker-config</code>) são montagens opt-in em somente leitura, e a documentação diz que somente leitura não impede o uso delas."
+        "jail": "Restritas ao escopo ou no ambiente. <code>ai-jail forge setup github-app</code> emite tokens de instalação curtos e restritos ao repositório fora da jaula, <code>--secret</code> substitui chaves de API fantasma no proxy, e o SSH de chaves selecionadas inicia um agente novo com tempo de vida limitado e restrições de destino. Credenciais de ferramentas (<code>--github</code>, <code>--aws</code>, <code>--kube</code>, <code>--gcloud</code>, <code>--docker-config</code>) são montagens opt-in."
       },
       {
         "label": "Teto de isolamento",
@@ -316,7 +316,7 @@
       {
         "label": "Telemetria e estabilidade",
         "openshell": "Telemetria anônima ligada por padrão, com opt-out. O formato de política ainda está mudando.",
-        "jail": "Sem telemetria. Cada versão nova continua lendo as configs que as versões antigas gravaram, e os testes garantem isso. Duas auditorias de código independentes em setembro de 2026, publicadas no repositório, levaram às correções da 2.4.0."
+        "jail": "Sem telemetria. Cada versão nova continua lendo e migrando as configs que as versões antigas gravaram, e os testes garantem isso."
       }
     ],
     "note": "A comparação no repositório do ai-jail, <a class=\"link\" href=\"https://github.com/akitaonrails/ai-jail/blob/master/docs/openshell-comparison.md\">docs/openshell-comparison.md</a>, é escrita nas duas direções e foi de onde saiu a allowlist de hosts."
@@ -338,7 +338,7 @@
       },
       {
         "q": "Só uso o Claude Code. Ainda preciso do ai-jail?",
-        "a": "Você tem três opções, no momento em que este texto foi escrito. O sandbox embutido cobre comandos de shell. O <code>@anthropic-ai/sandbox-runtime</code> da Anthropic, um research preview em beta, envolve o processo inteiro. O ai-jail também envolve o processo inteiro, começa com o seu diretório home e as variáveis de ambiente fechados e usa a mesma política para qualquer outro agente que você testar depois. Veja <a class=\"link\" href=\"https://code.claude.com/docs/en/sandbox-environments\">a comparação de ambientes de sandbox da Anthropic</a>."
+        "a": "Você tem três opções, no momento em que este texto foi escrito. O sandbox embutido cobre comandos de shell. O <code>@anthropic-ai/sandbox-runtime</code> da Anthropic, um research preview em beta, envolve o processo inteiro. O ai-jail também envolve o processo inteiro, começa com o seu diretório home e as variáveis de ambiente fechados, inclui uma TUI interativa para liberações de diretórios e de ambiente e usa o mesmo store de políticas para qualquer outro agente que você testar depois. Veja <a class=\"link\" href=\"https://code.claude.com/docs/en/sandbox-environments\">a comparação de ambientes de sandbox da Anthropic</a>."
       }
     ]
   },

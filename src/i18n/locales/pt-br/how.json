@@ -18,7 +18,7 @@
     "steps": [
       {
         "title": "Ele lê as suas regras",
-        "text": "O ai-jail confia no seu arquivo <code>~/.ai-jail</code>. Um arquivo <code>.ai-jail</code> dentro do projeto é tratado como não confiável: ele pode apertar o sandbox, nunca abrir. As flags na linha de comando têm prioridade sobre os dois."
+        "text": "O ai-jail lê o seu store confiável em <code>~/.config/ai-jail</code> (<code>config.toml</code> e perfis por projeto em <code>projects/</code>), que fica fora do checkout e oculto do sandbox. Na primeira execução interativa de um agente conhecido, ele abre primeiro a interface de configuração no terminal. Um arquivo <code>.ai-jail</code> legado dentro de um repositório só pode apertar o sandbox, nunca abri-lo. As flags na linha de comando vencem todos eles."
       },
       {
         "title": "Ele monta o sandbox",
@@ -49,7 +49,7 @@
         "name": "Sistema de arquivos",
         "tag": "montagens",
         "is": "Dentro do namespace só existe o que o ai-jail monta. O projeto fica com leitura e escrita no caminho real, diretórios do sistema como <code>/usr</code> ficam somente leitura, e o diretório home e o <code>/tmp</code> são novos e ficam na memória. <a class=\"link\" href=\"/configure/#toolchains\">As toolchains que você tem</a> (mise, cargo, caches do npm) são mapeadas nesse home novo, somente leitura ou como um cache da própria jaula.",
-        "stops": "<code>~/.ssh</code>, <code>~/.aws</code>, <code>~/.gnupg</code>, <code>~/.docker</code> e os perfis de navegador estão numa lista embutida que nunca é montada. O diretório de estado do próprio harness, por exemplo o <code>~/.claude</code> do Claude, é a exceção: o ai-jail monta com leitura e escrita por padrão, para o agente começar logado, e <code>--no-agent-state</code> deixa de fora. Tudo o que for escrito fora do projeto some quando a sessão termina."
+        "stops": "<code>~/.ssh</code>, <code>~/.aws</code>, <code>~/.gnupg</code>, <code>~/.docker</code>, perfis de navegador e <code>~/.config/ai-jail</code> estão numa lista embutida que nunca é montada. Com o preset para desenvolvedores (ou <code>--agent-state</code>), o diretório de estado do próprio harness, como <code>~/.claude</code>, é montado com leitura e escrita para o agente começar logado, e <code>--no-agent-state</code> deixa de fora. Tudo o que for escrito fora do projeto some quando a sessão termina."
       },
       {
         "name": "Landlock",
@@ -73,29 +73,29 @@
         "name": "Allowlist de ambiente",
         "tag": "o que entra",
         "is": "Seu shell está cheio de variáveis, e algumas delas são chaves de API. O ai-jail limpa o ambiente e repassa só uma lista curta: <code>PATH</code>, <code>HOME</code>, <code>TERM</code>, locale e configurações de proxy e de certificados.",
-        "stops": "Tokens e credenciais de nuvem exportados no seu shell nunca chegam ao agente, menos a chave de API do próprio harness iniciado, por exemplo <code>ANTHROPIC_API_KEY</code> para o Claude, copiada por padrão junto com o login dele; <code>--no-agent-state</code> impede isso. Quando uma tarefa precisa de outra variável, você a repassa pelo nome com <code>--env</code>."
+        "stops": "Tokens e credenciais de nuvem exportados no seu shell nunca chegam ao agente, exceto a chave de API do próprio harness iniciado quando o estado do agente está ativo, ou nomes de variáveis que você aprova explicitamente em <code>ai-jail configure</code> ou passa com <code>--env</code>."
       },
       {
         "name": "Proxy de terminal",
         "tag": "o que sai",
         "is": "O agente roda atrás de um pseudoterminal próprio, e o que ele imprime passa por um parser de terminal antes de chegar à sua tela. O mesmo proxy desenha a barra de status do ai-jail na última linha.",
-        "stops": "O proxy filtra as sequências de escape que mexem no seu clipboard ou consultam o seu terminal. Dentro do tmux ou do zellij ele se desliga sozinho, porque terminais aninhados brigam pelo redimensionamento."
+        "stops": "O proxy filtra sequências de escape que mexem no seu clipboard ou consultam o seu terminal, incluindo sequências de controle C1 codificadas em UTF-8. Dentro do tmux ou do zellij ele se desliga sozinho, porque terminais aninhados brigam pelo redimensionamento."
       }
     ]
   },
   "egress": {
     "title": "Três caminhos até a rede",
-    "lede": "Cada inicialização escolhe um de três modos de rede. O padrão é o mais restrito: nenhuma rota para fora, exceto o que o proxy filtrado deixa passar, que é <a class=\"link\" href=\"/install/#first\">o host da API de um agente conhecido</a> nas duas plataformas e, no Linux com as toolchains ligadas (o padrão), uma lista curta de registries de pacotes. Os outros dois são flags que você passa de propósito.",
+    "lede": "Cada inicialização escolhe um de três modos de rede. O padrão é o mais restrito: nenhuma rota para fora, exceto o que o proxy filtrado deixa passar, que é <a class=\"link\" href=\"/install/#first\">o host da API de um agente conhecido</a> nas duas plataformas e, no Linux com as toolchains ligadas, uma lista curta de registries de pacotes. Os outros dois são opções que você ativa em <code>ai-jail configure</code> ou na linha de comando.",
     "alt": "Três painéis, da esquerda para a direita. Desligada: o chip do agente dentro de um muro fechado, com uma nuvem apagada e gradeada do lado de fora. Filtrada: um portão pequeno no muro leva a uma caixa de proxy, que se conecta a uma nuvem ciano com o rótulo api.anthropic.com enquanto uma segunda nuvem continua apagada e gradeada. Aberta: o lado da rede do muro não existe, e o chip se conecta direto à nuvem.",
     "caption": "Desligada é o padrão, com um portão para o host da API do próprio agente e, no Linux, para os registries. Filtrada abre um portão só para hosts nomeados. Aberta remove o muro do lado da rede.",
     "modes": [
       {
         "title": "Desligada",
-        "text": "O padrão. O sandbox ganha um network namespace privado sem rota para fora, exceto pelo proxy filtrado. Para <a class=\"link\" href=\"/install/#first\">um agente conhecido</a> o proxy deixa passar o host da API dele, no Linux e no macOS, então um <code>ai-jail claude</code> puro funciona. No Linux, com as toolchains ligadas (o padrão), ele também deixa passar <a class=\"link\" href=\"/configure/#toolchains\">uma lista fixa de registries de pacotes</a>, então <code>npm install</code> e <code>cargo build</code> funcionam; no macOS os registries ficam fechados. <code>--no-network</code> deixa tudo offline."
+        "text": "O padrão. O sandbox ganha um network namespace privado sem rota para fora, exceto pelo proxy filtrado. Para <a class=\"link\" href=\"/install/#first\">um agente conhecido</a> o proxy deixa passar o host da API dele, no Linux e no macOS, então um <code>ai-jail claude</code> puro funciona. No Linux, com as toolchains ligadas, ele também deixa passar <a class=\"link\" href=\"/configure/#toolchains\">uma lista fixa de registries de pacotes</a>, então <code>npm install</code> e <code>cargo build</code> funcionam; no macOS os registries ficam fechados. <code>--no-network</code> deixa tudo offline."
       },
       {
         "title": "Filtrada",
-        "text": "<code>--allow-host HOST</code>, pode ser repetida. O namespace continua fechado; uma ponte pequena lá dentro encaminha o tráfego para um proxy CONNECT do lado de fora, que disca só para os hosts listados e seus subdomínios. O proxy resolve cada nome uma vez, do lado de fora, e disca o endereço que conferiu. O ai-jail define <code>http_proxy</code> lá dentro, e um programa que ignora isso não alcança nada."
+        "text": "<code>--allow-host HOST</code> (ou <code>--allow-private-host HOST</code> para serviços auto-hospedados em IPs privados), pode ser repetida. O namespace continua fechado; uma ponte pequena lá dentro encaminha o tráfego para um proxy CONNECT do lado de fora, que disca só para os hosts listados e seus subdomínios. No Linux, <code>--prompt-hosts</code> também pode perguntar por notificação de desktop quando o sandbox se conecta a um host fora da lista. O proxy resolve cada nome uma vez, do lado de fora, e disca o endereço que conferiu."
       },
       {
         "title": "Aberta",
@@ -152,13 +152,13 @@
       },
       {
         "what": "Rede",
-        "linux": "Fechada por padrão: sem rota para fora, exceto o host da API de um agente conhecido e os registries de pacotes liberados quando as toolchains estão ligadas. <code>--allow-host</code> ou <code>--network</code> abre mais, <code>--forward-port</code> repassa uma porta do loopback do host, <code>--no-network</code> fecha tudo. No <code>--lockdown</code> a rede aberta fica sempre bloqueada, mesmo com <code>--network</code>.",
-        "macos": "O mesmo padrão e as mesmas flags, incluindo o host da API do agente conhecido, mas sem <code>--forward-port</code>, os registries e os mapeamentos de cache das toolchains, que só existem no Linux. O lockdown bloqueia a rede aberta aqui também."
+        "linux": "Fechada por padrão: sem rota para fora, exceto o host da API de um agente conhecido e os registries de pacotes liberados quando as toolchains estão ligadas. <code>--allow-host</code>, <code>--allow-private-host</code>, <code>--prompt-hosts</code> ou <code>--network</code> abre mais, <code>--forward-port</code> repassa uma porta do loopback do host, <code>--publish-port</code> expõe uma porta do loopback do sandbox no host e <code>--no-network</code> fecha tudo. O lockdown bloqueia sempre a rede aberta.",
+        "macos": "O mesmo padrão e as mesmas flags, incluindo o host da API do agente conhecido e <code>--forward-port</code> (além de <code>--allow-loopback-listen</code> e <code>--allow-loopback-connect</code>). Registries de pacotes, mapeamentos de cache das toolchains, <code>--publish-port</code> e <code>--prompt-hosts</code> só existem no Linux. O lockdown bloqueia a rede aberta aqui também."
       },
       {
         "what": "Outros programas",
         "linux": "Invisíveis: lista de processos própria, sem IPC do host",
-        "macos": "Mach, IOKit e IPC do host são negados, a menos que você passe <code>--macos-host-ipc</code>"
+        "macos": "Mach, IOKit e IPC do host são negados por padrão. Opt-ins direcionados (<code>--macos-chromium</code>, <code>--macos-trustd</code>, <code>--allow-pty</code>) abrem serviços específicos sem o amplo <code>--macos-host-ipc</code>."
       }
     ],
     "windows": {

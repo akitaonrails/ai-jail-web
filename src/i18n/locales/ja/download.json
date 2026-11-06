@@ -1,18 +1,18 @@
 {
   "meta": {
-    "title": "ai-jailのダウンロード（LinuxとmacOS）",
-    "description": "ai-jailの最新リリースをダウンロード。Linux x86_64とmacOS Apple Silicon向けのビルド済みアーカイブとSHA-256チェックサム、パッケージマネージャーでの導入、リリースノート。"
+    "title": "ai-jailのダウンロード（Linux、Debian/Ubuntu、macOS）",
+    "description": "ai-jailの最新リリースをダウンロード。Linux x86_64、Debian/Ubuntu向け.debパッケージ、macOS Apple Silicon向けのビルド済みアーカイブとSHA-256チェックサム、パッケージマネージャー、リリースノート。"
   },
   "hero": {
     "title": "ai-jail {tag}をダウンロード",
-    "lede": "{date}リリース。Linux用とmacOS用のアーカイブが1つずつあり、それぞれにSHA-256チェックサムが並んでいます。{license}のフリーソフトウェアです。",
+    "lede": "{date}リリース。Linux用とmacOS用のビルド済みアーカイブに加え、DebianとUbuntu向けの.debパッケージがあり、それぞれにSHA-256チェックサムが並んでいます。{license}のフリーソフトウェアです。",
     "jump": "バイナリを入手する",
     "changelog": "変更点",
     "audience": "キーボードの前にいる人へ。"
   },
   "builds": {
     "title": "バイナリ",
-    "lede": "インストールは1手順です。アーカイブを展開して、<code>ai-jail</code>を<code>PATH</code>の通った場所に置きます。",
+    "lede": "アーカイブを展開して<code>ai-jail</code>を<code>PATH</code>の通った場所に置くか、DebianとUbuntuでは<code>apt</code>で<code>.deb</code>パッケージをインストールします。",
     "yours": "お使いのシステム",
     "size": "{size} MB",
     "download": "ダウンロード",
@@ -23,22 +23,26 @@
         "text": "bubblewrapが必要です。ai-jailがサンドボックスの構築に使う小さなプログラムで、ほとんどのディストリビューションでは<code>bubblewrap</code>という名前でパッケージになっています。"
       },
       {
+        "title": "DebianとUbuntu（.deb）",
+        "text": "x86_64のDebian 12以降およびUbuntu 22.04以降向けです。<code>sudo apt install ./ai-jail_*_amd64.deb</code>でインストールすると、<code>bubblewrap</code>も自動で導入されます。"
+      },
+      {
         "title": "macOS Apple Silicon",
         "text": "MシリーズチップのMac向けです。バイナリは署名され、Appleの公証を受けているので、macOSは警告なしに実行します。"
       }
     ],
     "verify": {
       "title": "チェックサムを確認する",
-      "text": "アーカイブと<code>.sha256</code>ファイルを同じフォルダに置き、お使いのシステムの行を実行します。アーカイブが一致すれば<code>OK</code>と表示されます。",
+      "text": "パッケージと<code>.sha256</code>ファイルを同じフォルダに置き、お使いのシステムの行を実行します。ファイルが一致すれば<code>OK</code>と表示されます。",
       "comments": [
-        "# Linux",
+        "# LinuxおよびDebian/Ubuntu",
         "# macOS"
       ],
       "more": "リリースタグにも署名があります。リリースの作り方と、まだ足りないものは<a class=\"link\" href=\"/security/#checked\">セキュリティ</a>のページにあります。"
     },
     "windows": {
       "title": "Windows",
-      "text": "Windowsのネイティブビルドはありません。WSL2を使い、その中でLinux用のアーカイブを使ってください。"
+      "text": "Windowsのネイティブビルドはありません。WSL2を使い、その中でLinux用のアーカイブまたは<code>.deb</code>パッケージを使ってください。"
     }
   },
   "channels": {
@@ -75,11 +79,11 @@
     "items": [
       {
         "title": "インストール",
-        "text": "最初の実行。ドライラン、中の見学、そしてAPIへの経路を付けたエージェントの起動。"
+        "text": "最初の実行。ドライラン、中の見学、そして対話型TUIとAPIへの経路を付けたエージェントの起動。"
       },
       {
         "title": "設定",
-        "text": "すべてのフラグと設定キー、そしてタスクに必要なものだけを開ける方法。"
+        "text": "すべてのフラグ、設定キー、TUIの選択画面、そしてタスクに必要なものだけを開ける方法。"
       },
       {
         "title": "セキュリティ",

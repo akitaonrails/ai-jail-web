@@ -19,13 +19,13 @@
   },
   "configure-authority": {
     "Can only tighten": "יכול רק להדק",
-    "Trusted": "אמין",
+    "Trusted": "מאגר אמין",
     "Command-line flags": "דגלי שורת הפקודה",
     "Wins": "גובר",
     "The jail": "הכלא",
     "Agent": "סוכן",
-    "Project .ai-jail": ".ai-jail של הפרויקט",
-    "Global ~/.ai-jail": "~/.ai-jail גלובלי"
+    "Project .ai-jail": ".ai-jail בריפו",
+    "Global ~/.ai-jail": "~/.config/ai-jail"
   },
   "configure-mask": {
     "Agent": "סוכן",

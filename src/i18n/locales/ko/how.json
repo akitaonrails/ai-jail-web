@@ -18,7 +18,7 @@
     "steps": [
       {
         "title": "규칙을 읽습니다",
-        "text": "ai-jail은 내 <code>~/.ai-jail</code> 파일을 신뢰합니다. 프로젝트 안의 <code>.ai-jail</code> 파일은 신뢰하지 않습니다. 이 파일은 샌드박스를 더 조일 수만 있고 열 수는 없습니다. 명령줄 플래그는 두 파일보다 우선합니다."
+        "text": "ai-jail은 체크아웃 바깥에 있고 샌드박스에서 숨겨진 신뢰된 저장소인 <code>~/.config/ai-jail</code>(<code>config.toml</code>과 <code>projects/</code>의 프로젝트별 프로파일)을 읽습니다. 알려진 에이전트를 대화형으로 처음 실행할 때는 터미널 설정 UI를 먼저 엽니다. 저장소 안의 레거시 <code>.ai-jail</code> 파일은 샌드박스를 더 조일 수만 있고 열 수는 없습니다. 명령줄 플래그는 이 모두보다 우선합니다."
       },
       {
         "title": "샌드박스를 구성합니다",
@@ -49,7 +49,7 @@
         "name": "파일시스템",
         "tag": "마운트",
         "is": "네임스페이스 안에는 ai-jail이 마운트한 것만 존재합니다. 프로젝트는 실제 경로에 읽기·쓰기로, <code>/usr</code> 같은 시스템 디렉터리는 읽기 전용으로 마운트됩니다. 홈 디렉터리와 <code>/tmp</code>는 새로 만들어 메모리에 둡니다. <a class=\"link\" href=\"/configure/#toolchains\">내가 가진 툴체인</a>(mise, cargo, npm 캐시)은 이 새 홈 안에 읽기 전용으로, 또는 감옥 전용 캐시로 매핑됩니다.",
-        "stops": "<code>~/.ssh</code>, <code>~/.aws</code>, <code>~/.gnupg</code>, <code>~/.docker</code>, 브라우저 프로필은 절대 마운트하지 않는 내장 목록에 들어 있습니다. 하네스 자신의 상태 디렉터리, 예를 들어 Claude의 <code>~/.claude</code>는 예외입니다. ai-jail은 에이전트가 로그인된 상태로 시작하도록 이것을 기본으로 읽기·쓰기 마운트하고, <code>--no-agent-state</code>를 주면 빼놓습니다. 프로젝트 바깥에 쓴 것은 세션이 끝나면 사라집니다."
+        "stops": "<code>~/.ssh</code>, <code>~/.aws</code>, <code>~/.gnupg</code>, <code>~/.docker</code>, 브라우저 프로필, <code>~/.config/ai-jail</code>은 절대 마운트하지 않는 내장 목록에 들어 있습니다. 개발자 프리셋(또는 <code>--agent-state</code>)에서는 <code>~/.claude</code> 같은 하네스 자신의 상태 디렉터리를 읽기·쓰기로 마운트해 에이전트가 로그인된 상태로 시작하며, <code>--no-agent-state</code>를 주면 빼놓습니다. 프로젝트 바깥에 쓴 것은 세션이 끝나면 사라집니다."
       },
       {
         "name": "Landlock",
@@ -73,29 +73,29 @@
         "name": "환경 변수 허용 목록",
         "tag": "들어가는 것",
         "is": "셸에는 변수가 가득하고 그중 일부는 API 키입니다. ai-jail은 환경을 비운 뒤 짧은 목록만 전달합니다. <code>PATH</code>, <code>HOME</code>, <code>TERM</code>, 로케일, 프록시, 인증서 설정입니다.",
-        "stops": "셸에 export해 둔 토큰과 클라우드 자격 증명은 에이전트에 전달되지 않습니다. 예외는 실행한 하네스 자신의 API 키, 예를 들어 Claude의 <code>ANTHROPIC_API_KEY</code>로, 로그인과 함께 기본으로 복사됩니다. <code>--no-agent-state</code>로 막을 수 있습니다. 작업에 필요한 다른 변수는 <code>--env</code>에 이름을 지정해서 통과시킵니다."
+        "stops": "셸에 export해 둔 토큰과 클라우드 자격 증명은 에이전트에 전달되지 않습니다. 예외는 에이전트 상태가 켜져 있을 때 실행한 하네스 자신의 API 키이거나, <code>ai-jail configure</code>에서 명시적으로 승인했거나 <code>--env</code>로 넘긴 변수 이름뿐입니다."
       },
       {
         "name": "터미널 프록시",
         "tag": "나오는 것",
         "is": "에이전트는 전용 의사 터미널(PTY) 뒤에서 실행되고, 에이전트가 출력한 내용은 터미널 파서를 거친 다음 화면에 나옵니다. 맨 아래 줄의 ai-jail 상태 표시줄도 이 프록시가 그립니다.",
-        "stops": "프록시는 클립보드를 건드리거나 터미널에 질의하는 이스케이프 시퀀스를 걸러 냅니다. tmux나 zellij 안에서는 스스로 꺼집니다. 중첩된 터미널끼리 크기 조정을 두고 충돌하기 때문입니다."
+        "stops": "프록시는 UTF-8로 인코딩된 C1 제어 시퀀스를 포함해 클립보드를 건드리거나 터미널에 질의하는 이스케이프 시퀀스를 걸러 냅니다. tmux나 zellij 안에서는 스스로 꺼집니다. 중첩된 터미널끼리 크기 조정을 두고 충돌하기 때문입니다."
       }
     ]
   },
   "egress": {
     "title": "네트워크로 가는 세 가지 길",
-    "lede": "실행할 때마다 세 가지 네트워크 모드 중 하나를 고릅니다. 기본값이 가장 엄격해서, 필터링 프록시가 통과시키는 것 말고는 밖으로 나가는 경로가 없습니다. 프록시가 통과시키는 것은 두 플랫폼 모두에서 <a class=\"link\" href=\"/install/#first\">알려진 에이전트 자신의 API 호스트</a>, 그리고 Linux에서 툴체인이 켜져 있을 때(기본값) 짧은 패키지 레지스트리 목록입니다. 나머지 둘은 일부러 넘기는 플래그입니다.",
+    "lede": "실행할 때마다 세 가지 네트워크 모드 중 하나를 고릅니다. 기본값이 가장 엄격해서, 필터링 프록시가 통과시키는 것 말고는 밖으로 나가는 경로가 없습니다. 프록시가 통과시키는 것은 두 플랫폼 모두에서 <a class=\"link\" href=\"/install/#first\">알려진 에이전트 자신의 API 호스트</a>, 그리고 Linux에서 툴체인이 켜져 있을 때 짧은 패키지 레지스트리 목록입니다. 나머지 둘은 <code>ai-jail configure</code>나 명령줄에서 켜는 스위치입니다.",
     "alt": "왼쪽에서 오른쪽으로 패널 세 개. 꺼짐: 닫힌 벽 안에 에이전트 칩이 있고 바깥에는 흐리게 막힌 구름이 있습니다. 필터링: 벽의 작은 문이 프록시 상자로 이어지고, 프록시는 api.anthropic.com이라고 적힌 청록색 구름에 연결되며 두 번째 구름은 흐리게 막혀 있습니다. 열림: 벽의 네트워크 쪽이 없고 칩이 구름에 바로 연결됩니다.",
     "caption": "기본은 꺼짐이고, 에이전트 자신의 API 호스트와 Linux의 레지스트리로 가는 문 하나만 있습니다. 필터링은 지정한 호스트로만 가는 문을 엽니다. 열림은 네트워크 쪽 벽을 없앱니다.",
     "modes": [
       {
         "title": "꺼짐",
-        "text": "기본값입니다. 샌드박스는 필터링 프록시 말고는 밖으로 나가는 경로가 없는 전용 네트워크 네임스페이스를 받습니다. <a class=\"link\" href=\"/install/#first\">알려진 에이전트</a>라면 프록시가 자기 API 호스트를 Linux와 macOS 모두에서 통과시켜, 플래그 없는 <code>ai-jail claude</code>가 그대로 동작합니다. Linux에서 툴체인이 켜져 있으면(기본값) <a class=\"link\" href=\"/configure/#toolchains\">고정된 패키지 레지스트리 목록</a>도 통과시켜 <code>npm install</code>과 <code>cargo build</code>가 동작합니다. macOS에서는 레지스트리가 닫혀 있습니다. <code>--no-network</code>를 주면 완전히 오프라인이 됩니다."
+        "text": "기본값입니다. 샌드박스는 필터링 프록시 말고는 밖으로 나가는 경로가 없는 전용 네트워크 네임스페이스를 받습니다. <a class=\"link\" href=\"/install/#first\">알려진 에이전트</a>라면 프록시가 자기 API 호스트를 Linux와 macOS 모두에서 통과시켜, 플래그 없는 <code>ai-jail claude</code>가 그대로 동작합니다. Linux에서 툴체인이 켜져 있으면 <a class=\"link\" href=\"/configure/#toolchains\">고정된 패키지 레지스트리 목록</a>도 통과시켜 <code>npm install</code>과 <code>cargo build</code>가 동작합니다. macOS에서는 레지스트리가 닫혀 있습니다. <code>--no-network</code>를 주면 완전히 오프라인이 됩니다."
       },
       {
         "title": "필터링",
-        "text": "<code>--allow-host HOST</code>, 여러 번 쓸 수 있습니다. 네임스페이스는 닫힌 채로 두고, 안에 있는 작은 브리지가 트래픽을 바깥의 CONNECT 프록시로 전달합니다. 프록시는 나열한 호스트와 그 서브도메인에만 연결합니다. 이름은 바깥에서 한 번만 해석하고, 검사한 주소로만 연결합니다. ai-jail은 안에 <code>http_proxy</code>를 설정하고, 이를 무시하는 프로그램은 어디에도 닿지 못합니다."
+        "text": "<code>--allow-host HOST</code>(사설 IP의 자체 호스팅 서비스에는 <code>--allow-private-host HOST</code>), 여러 번 쓸 수 있습니다. 네임스페이스는 닫힌 채로 두고, 안에 있는 작은 브리지가 트래픽을 바깥의 CONNECT 프록시로 전달합니다. 프록시는 나열한 호스트와 그 서브도메인에만 연결합니다. Linux에서는 <code>--prompt-hosts</code>로 샌드박스가 목록에 없는 호스트에 연결할 때 데스크톱 알림으로 물어보게 할 수도 있습니다. 프록시는 각 이름을 바깥에서 한 번만 해석하고, 검사한 주소로만 연결합니다."
       },
       {
         "title": "열림",
@@ -152,13 +152,13 @@
       },
       {
         "what": "네트워크",
-        "linux": "기본으로 닫힘. 알려진 에이전트 자신의 API 호스트와, 툴체인이 켜져 있을 때 허용되는 패키지 레지스트리 말고는 밖으로 나가는 경로가 없습니다. <code>--allow-host</code>나 <code>--network</code>로 더 열고, <code>--forward-port</code>는 호스트 루프백의 포트 하나를 중계하며, <code>--no-network</code>는 전부 닫습니다. <code>--lockdown</code>에서는 <code>--network</code>를 줘도 열린 네트워크가 항상 차단됩니다.",
-        "macos": "같은 기본값, 같은 플래그를 쓰고 알려진 에이전트의 API 호스트도 같지만, <code>--forward-port</code>, 레지스트리, 툴체인 캐시 매핑은 Linux에만 있습니다. 락다운은 여기서도 열린 네트워크를 차단합니다."
+        "linux": "기본으로 닫힘. 알려진 에이전트 자신의 API 호스트와, 툴체인이 켜져 있을 때 허용되는 패키지 레지스트리 말고는 밖으로 나가는 경로가 없습니다. <code>--allow-host</code>, <code>--allow-private-host</code>, <code>--prompt-hosts</code> 또는 <code>--network</code>로 더 열고, <code>--forward-port</code>는 호스트 루프백 포트 하나를 중계하며, <code>--publish-port</code>는 샌드박스 루프백 포트 하나를 호스트에 노출하고, <code>--no-network</code>는 전부 닫습니다. 락다운은 열린 네트워크를 항상 차단합니다.",
+        "macos": "알려진 에이전트의 API 호스트와 <code>--forward-port</code>(그리고 <code>--allow-loopback-listen</code> 및 <code>--allow-loopback-connect</code>)를 포함해 같은 기본값과 플래그를 씁니다. 패키지 레지스트리, 툴체인 캐시 매핑, <code>--publish-port</code>, <code>--prompt-hosts</code>는 Linux 전용입니다. 락다운은 여기서도 열린 네트워크를 차단합니다."
       },
       {
         "what": "다른 프로그램",
         "linux": "보이지 않음. 전용 프로세스 목록, 호스트 IPC 없음",
-        "macos": "<code>--macos-host-ipc</code>를 넘기지 않으면 Mach, IOKit, 호스트 IPC를 거부"
+        "macos": "Mach, IOKit, 호스트 IPC는 기본으로 거부됩니다. 대상 지정 옵트인(<code>--macos-chromium</code>, <code>--macos-trustd</code>, <code>--allow-pty</code>)을 쓰면 넓은 <code>--macos-host-ipc</code>를 열지 않고도 개별 서비스만 열 수 있습니다."
       }
     ],
     "windows": {

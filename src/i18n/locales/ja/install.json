@@ -1,11 +1,11 @@
 {
   "meta": {
     "title": "ai-jailのインストールと最初の実行",
-    "description": "Homebrew、AUR、cargo、Nixでai-jailをインストールし、ドライランで確認してから、サインイン済みのエージェントを厳しく制限されたネットワークで起動します。"
+    "description": "Homebrew、AUR、apt、cargo、Nixでai-jailをインストールし、対話型のターミナルUIでアクセスを確認してから、OSサンドボックスの中でコーディングエージェントを起動します。"
   },
   "hero": {
     "title": "インストールして、中を見て、エージェントを動かす",
-    "lede": "ai-jailは1つのプログラムで、デーモンもrootも要りません。インストールして、いつも打っているコマンドの前にその名前を置けば、エージェントはサンドボックスの中で起動します。",
+    "lede": "ai-jailは1つのプログラムで、デーモンもrootも要りません。インストールして、いつも打っているコマンドの前にその名前を置き、初回実行時にサンドボックスの設定を視覚的に確認します。",
     "jump": "インストール方法を選ぶ",
     "releases": "GitHubのリリース",
     "audience": "キーボードの前にいる人へ。"
@@ -26,7 +26,7 @@
       "1つ目のパッケージはLinux x86_64向けのビルド済みバイナリです。2つ目はソースからビルドします。",
       "Rustのツールチェーンが必要です。<code>--locked</code>を付けると、リリースのテストに使われたバージョンの依存でビルドします。",
       "1行目は、何もインストールせずにエージェントを実行します。2行目は、あなたのユーザー向けにインストールします。このflakeは、ai-jailが同梱のbubblewrapを使うよう設定します。",
-      "アーカイブには署名があり、チェックサムも並べて置いてあります。展開して、<code>ai-jail</code>を<code>PATH</code>の通った場所に置いてください。署名の確認方法は<a class=\"link\" href=\"/security/\">セキュリティのページ</a>にあります。",
+      "Linux x86_64とmacOS Apple Silicon向けのビルド済みtarballに加え、Debian 12以降およびUbuntu 22.04以降向けの<code>.deb</code>パッケージが含まれ、それぞれに<code>.sha256</code>チェックサムファイルが付いています。署名の確認方法は<a class=\"link\" href=\"/security/\">セキュリティのページ</a>にあります。",
       "Rust {rust}が必要です。"
     ],
     "platforms": {
@@ -49,9 +49,9 @@
   },
   "first": {
     "title": "最初の実行",
-    "lede": "コマンドは3つ。計画、中の下見、動くエージェント。ログイン情報は最初から中にあり、エージェントのAPIホストへの経路はai-jailが開けてくれます。",
+    "lede": "コマンドは3つ。計画の確認、中の見学、そしてガイド付きの初回起動です。初回の対話実行では、ai-jailがターミナルUIを開くので、フラグを暗記せずにアクセス権を確認して保存できます。",
     "alt": "左から右へ3つのパネル。ドライラン：独房は破線の輪郭だけで、エージェントは外で待っている。中を見る：独房は実線になり、ターミナルとプロジェクトフォルダがある。エージェントを実行：エージェント、プロジェクト、エージェントのログインカードが中にあり、壁に開口部が1つ、ai-jailが自ら開けたエージェントのAPIホストへの門がある。あなたのホームフォルダは3つとも外で遮られたまま。",
-    "caption": "あなたのホームディレクトリはどの段階でも外に残り、エージェントのログイン情報は最初から中にあります。最後にai-jailはエージェント自身のAPIホストを開きます。Linuxではツールチェーンからパッケージレジストリにも届きます。それ以外は閉じたままです。",
+    "caption": "あなたのホームディレクトリはどの段階でも外に残ります。初回の対話実行では、開発者向けプリセットがエージェントのログイン情報をマウントし、自身のAPIホストと、Linuxではパッケージレジストリを開きます。それ以外は閉じたままです。",
     "steps": [
       {
         "title": "何も実行せずに計画を見る",
@@ -62,30 +62,30 @@
         "text": "ジェイルの中で普通のシェルを起動します。プロジェクトは実際のパスにあり、編集もできます。ホームディレクトリは新しい空のもので、シェルのトークンは消えています。出るには<code>exit</code>と打ちます。"
       },
       {
-        "title": "エージェントを実行する",
-        "text": "ai-jailはエージェント自身の状態フォルダをデフォルトでマウントするので、すでにサインイン済みです。エージェントを知っていれば、フィルタ付きプロキシでエージェント自身のAPIホストも通します。Claude Codeなら<code>api.anthropic.com</code>、Codexなら<code>api.openai.com</code>と<code>chatgpt.com</code>、Geminiなら<code>generativelanguage.googleapis.com</code>、Grokなら<code>api.x.ai</code>、Devinなら<code>server.codeium.com</code>で、LinuxでもmacOSでも同じです。テレメトリのホストは閉じたままです。Linuxでは、ツールチェーンがcrates.io、npm、PyPIなどのパッケージレジストリにデフォルトで届くので、ビルドが動きます。代わりに<code>--network</code>はネットワーク全体を開けます。"
+        "title": "エージェントを実行し、TUIで確認する",
+        "text": "ターミナルで既知のエージェントを初めて実行すると、<code>For developers</code>プリセットが選ばれた状態で対話型の設定画面が開きます。エージェントの状態フォルダをマウントし、フィルタ付きプロキシでそのAPIホストを通します。Claude Codeなら<code>api.anthropic.com</code>、Codexなら<code>api.openai.com</code>と<code>chatgpt.com</code>、Geminiなら<code>generativelanguage.googleapis.com</code>、Grokなら<code>api.x.ai</code>、Devinなら<code>server.codeium.com</code>で、LinuxでもmacOSでも同じです。テレメトリのホストは閉じたままです。<code>Save configuration</code>の上で<code>s</code>を押して保存・起動するか、あとで<code>ai-jail configure claude</code>を実行して調整してください。"
       },
       {
         "title": "もっと必要なとき",
-        "text": "あなた自身の設定ファイル<code>~/.ai-jail</code>に、エージェント名の下にホストのリストを書きます。リストはエージェント自身のAPIホストに足され、APIホストは許可されたままです。Linuxでは<code>github.com</code>とパッケージレジストリが最初から入っています。あるいは<code>--network</code>でネットワーク全体を開けます。ログアウト状態で実行するなら<code>--no-agent-state</code>を渡します。プロジェクト内の<code>.ai-jail</code>ファイルはジェイルを厳しくすることしかできません。ホストのリストや<code>forward_ports</code>のリストを縮め、ログインを切ることはできても、その逆はできないので、cloneしたリポジトリが自分でジェイルを開けることはありません。"
+        "text": "<code>ai-jail configure claude</code>を使ってディレクトリ、環境変数名、選択したSSH鍵を視覚的に追加するか、<code>~/.config/ai-jail/config.toml</code>のエージェント名の下にホストのリストを書きます。TUIで<code>y</code>を押せば、対応するCLIコマンドをコピーすることもできます。リポジトリ内の従来の<code>.ai-jail</code>ファイルはジェイルを厳しくすることしかできず、開けることはできません。"
       }
     ],
     "codeTitles": [
       "ドライラン",
       "ジェイルの中のシェル",
-      "本番の実行",
-      "~/.ai-jail"
+      "初回実行とconfigure TUI",
+      "~/.config/ai-jail/config.toml"
     ],
     "gitignore": {
-      "title": "プロジェクト内の.ai-jailファイル",
-      "text": "通常の実行では、プロジェクトの設定が<code>.ai-jail</code>に保存されることがあります。<code>--env</code>で渡した値をai-jailがそこに書くことはありません。エージェントにはこのファイルは空に見えます。READMEは、ジェイルの中で<code>git status</code>がきれいなままになるよう、<code>.ai-jail</code>を<code>.gitignore</code>に追加することを勧めています。2つの設定ファイルについては<a class=\"link\" href=\"/configure/\">設定</a>のページで説明しています。"
+      "title": "プロジェクトプロファイルの保存場所",
+      "text": "保存されたポリシーはチェックアウト外の<code>~/.config/ai-jail/projects/</code>配下に置かれ（グローバルのデフォルトは<code>~/.config/ai-jail/config.toml</code>）、所有者のみアクセス可能でジェイルからは隠されます。従来の<code>~/.ai-jail</code>とリポジトリ内の<code>.ai-jail</code>ファイルは、書き込み可能な次回の起動時に自動で移行され、リポジトリ内のファイルは制限の追加にのみ使われます。ポリシーストアの詳細は<a class=\"link\" href=\"/configure/\">設定</a>で説明しています。"
     },
     "exposure": {
-      "title": "デフォルトで明け渡すもの",
-      "text": "エージェントのログイン情報は読み書き可能でマウントされ、APIキーの変数（Claude Codeなら<code>ANTHROPIC_API_KEY</code>）は設定されていればシェルからコピーされ、APIホストにも届くので、ジェイル内で動くものは実行中ずっとそのログインを使えます。<code>--no-agent-state</code>はログインとキーを切り、<code>--no-network</code>はAPIホストも閉じます。許可したホストはそれが提供するすべてにおいて信頼されます。<code>github.com</code>を許可すれば、どのリポジトリへのpushも許可されます。<code>--network</code>はネットワーク全体なので、エージェントが読めるものは何でも送れます。それでも、SSH鍵、クラウドの認証情報、他のプロジェクトは読める場所にありません。限界の全リストは<a class=\"link\" href=\"/security/\">Security</a>にあります。"
+      "title": "開発者向けプリセットで明け渡すもの",
+      "text": "<code>For developers</code>プリセットでは、エージェントのログイン情報が読み書き可能でマウントされ、APIキーの変数（Claude Codeなら<code>ANTHROPIC_API_KEY</code>）は設定されていればシェルからコピーされ、APIホストにも届きます。ホストのGitHubトークンを有効にする項目は、リポジトリと組織に対するあなたの全権限を持つため<code>OPEN</code>と表示され、確認を求めます。より狭いアクセス権にするには<code>ai-jail forge setup</code>を使ってください。<code>--no-agent-state</code>はログインとキーを切り、<code>--no-network</code>はAPIホストも閉じます。限界の全リストは<a class=\"link\" href=\"/security/\">セキュリティ</a>にあります。"
     },
     "comments": [
-      "# または、ネットワーク全体を開けるなら：",
+      "# または、対話型の設定をいつでも開き直す：",
       "# ai-jailがすでに許可しているAPIホストとレジストリに足される",
       "# または、一度だけなら："
     ]
@@ -106,11 +106,11 @@
   },
   "blocked": {
     "title": "ジェイルが何かを止めたとき",
-    "lede": "エージェントが起動するものはすべて一緒に中で動くので、止められたものは失敗し、あなたに尋ねるものはありません。それがどう見えるか、どう確かめるかをまとめます。",
+    "lede": "エージェントが起動するものはすべて一緒に中で動くので、止められたものは失敗し、Linuxで<code>--prompt-hosts</code>を有効にしない限りあなたに尋ねるものはありません。それがどう見えるか、どう確かめるかをまとめます。",
     "items": [
       "プロジェクト外のファイルは存在しません。Linuxではパスそのものがなく、macOSではパスはあっても読み取りが拒否されます。",
-      "リスト外のホストには届きません。接続が失敗します。<code>--allow-host HOST</code>を付けると次の実行から届きます。",
-      "シェルの変数は、<code>--env NAME</code>か<code>--env-from-file</code>で渡さない限り、中では空です。",
+      "リスト外のホストには届かず、接続が失敗します。<code>ai-jail configure</code>で追加するか、<code>--allow-host HOST</code>を渡すか、Linuxでは<code>--prompt-hosts</code>を使ってデスクトップ通知から未登録ホストを承認してください。",
+      "シェルの変数は、TUIの環境変数ピッカーでその名前を承認するか、<code>--env NAME</code>または<code>--env-from-file</code>で渡さない限り、中では空です。",
       "何が拒否されたかを見るには<code>--audit-log</code>を足します。起動のたびに記録し、プロキシが許可または拒否した接続をすべて残します。<code>ai-jail --audit-show</code>で表示できます。",
       "自分で中を見て回るには、<code>ai-jail bash</code>で同じジェイルの中にシェルを開けます。"
     ],
@@ -118,19 +118,19 @@
     "cells": [
       {
         "title": "インストール",
-        "text": "Linuxではそのまま動きます。レジストリと<code>github.com</code>はデフォルトのリストに入っています。macOSでは<code>--allow-host registry.npmjs.org</code>のように1つ足すか、<code>--network</code>ですべて開けます。"
+        "text": "Linuxでは開発者向けプリセットでそのまま動きます。レジストリと<code>github.com</code>はデフォルトのリストに入っています。macOSでは<code>--allow-host registry.npmjs.org</code>のように1つ足すか、<code>--network</code>ですべて開けます。"
       },
       {
         "title": "ローカルのサービス",
-        "text": "自分のマシンのループバックにあるデータベース、ローカルのMCPサーバー、エディタのソケット。Linuxでは<code>--forward-port 5432</code>でそのポート1つを中継します。macOSでは<code>--network</code>です。"
+        "text": "自分のマシンのループバックにあるデータベース、ローカルのMCPサーバー、エディタのソケット。LinuxとmacOSでは<code>--forward-port 5432</code>でそのポート1つを中継します。Linuxでジェイル内で起動したWebサーバーをホストの<code>127.0.0.1</code>に公開するには、<code>--publish-port 4096</code>を使います。"
       },
       {
         "title": "Git push",
-        "text": "GitHubからのcloneとpullはLinuxでそのまま動きます。pushには認証情報が要ります。HTTPS経由でghのトークンを使うなら<code>--github</code>（macOSでは<code>--allow-host github.com</code>も足します）、SSH鍵なら<code>--network --ssh</code>です。"
+        "text": "リポジトリ限定トークンには<code>ai-jail forge setup</code>、HTTPS経由のホストのghトークンには<code>--github</code>を使うか、<code>ai-jail configure</code>で特定のSSH鍵と接続先を選びます。"
       },
       {
         "title": "MCPサーバー",
-        "text": "エージェントと一緒にジェイルの中で起動します。シェルのトークンを読むものは、<code>--env GITHUB_TOKEN</code>か<code>--env-from-file</code>で渡すまで何も受け取れません。HTTP経由のリモートのものは、そのホストを<code>--allow-host</code>に入れる必要があります。"
+        "text": "エージェントと一緒にジェイルの中で起動します。シェルのトークンを読むものは、<code>ai-jail configure</code>でその変数名を承認するか<code>--env GITHUB_TOKEN</code>を渡すまで何も受け取れません。HTTP経由のリモートのものは、そのホストを<code>--allow-host</code>に入れる必要があります。"
       }
     ]
   },
@@ -149,7 +149,7 @@
       },
       {
         "title": "opencodeが<code>Starting background server</code>で止まる",
-        "text": "opencode 2.xは共有のバックグラウンドサーバーと通信します。ジェイルは起動のたびに作り直すラッパーで、ホームも新しくなるので、そのサーバーは実行をまたいで残りません。<code>--standalone</code>を付けてopencodeを単体で起動し、毎回打たずに済むよう設定ファイルに固定してください。これなしでopencodeを起動すると、ai-jailは起動時に警告します。"
+        "text": "opencode 2.xは共有のバックグラウンドサーバーと通信します。<code>--standalone</code>を付けてopencodeを単体で起動し、<code>~/.config/ai-jail/config.toml</code>に固定するか、<code>opencode serve --service</code>と<code>opencode pair</code>を使う場合は両方をai-jail経由で起動し、Linuxでは<code>--publish-port 4096</code>でWeb UIのポートを公開してください："
       },
       {
         "title": "起動時に<code>Failed to create stream fd</code>と出る",
@@ -160,31 +160,31 @@
   "agents": {
     "title": "エージェント別",
     "expand": "エージェント別の表を表示",
-    "lede": "ai-jailは、各エージェントがログイン情報をどこに保存するかを知っていて、デフォルトでマウントします。対象は起動するエージェントのフォルダだけで、存在する場合に限ります。<code>--no-agent-state</code>で無効になります。シェルに設定されていれば、そのエージェントのAPIキーの変数も一緒に渡ります：<code>ANTHROPIC_API_KEY</code>、<code>OPENAI_API_KEY</code>、<code>GEMINI_API_KEY</code>または<code>GOOGLE_API_KEY</code>、<code>XAI_API_KEY</code>、<code>MOONSHOT_API_KEY</code>。",
+    "lede": "ai-jailは、各エージェントがログイン情報をどこに保存するかを知っていて、初回実行時の開発者向けプリセット（または<code>--agent-state</code>を渡したとき）で有効にします。対象は起動するエージェントのフォルダだけで、存在する場合に限ります。<code>--no-agent-state</code>で無効になります。シェルに設定されていれば、そのエージェントのAPIキーの変数も一緒に渡ります：<code>ANTHROPIC_API_KEY</code>、<code>OPENAI_API_KEY</code>、<code>GEMINI_API_KEY</code>または<code>GOOGLE_API_KEY</code>、<code>XAI_API_KEY</code>、<code>MOONSHOT_API_KEY</code>。",
     "head": [
       "実行するコマンド",
-      "デフォルトでマウントされるもの",
+      "エージェント状態でマウントされるもの",
       "知っておくとよいこと"
     ],
     "notes": {
       "claude": "2つ目のClaudeプロファイルを使うには、<code>--claude-dir</code>でそのディレクトリを指定します。",
       "codex": "ウィンドウをリサイズすると、ai-jailがCodexに再描画キーを送ります。macOSではlockdown外のCodexに専用<code>ps</code>シムを渡し、agent stateが有効ならapp serverに必要な限定システムサービスも渡します。<code>--no-agent-state</code>で外れるのはサービス権限で、シムではありません。",
-      "opencode": "<code>--standalone</code>が必要です。上のトラブルシューティングの項目を見てください。",
-      "antigravity": "GoogleのログインをGeminiと共有するので、一度のサインインで両方に使えます。",
+      "opencode": "<code>--standalone</code>を使うか、<code>opencode serve --service</code>と<code>opencode pair</code>をai-jailの中で実行してください。上のトラブルシューティングを見てください。",
+      "antigravity": "GoogleのログインをGeminiと共有します。直接の<code>agy</code>と<code>antigravity-cli</code>エイリアスも同じ状態を受け取ります。<code>--conversation &lt;id&gt;</code>で会話を再開するときは<code>--network</code>を渡してください。",
       "kimi": "以前の場所である<code>~/.kimi-code</code>も、存在すればマウントされます。",
-      "aimemory": "ai-jailは、<a class=\"link\" href=\"https://aimemory.sh\">ai-memory</a>が起動するエージェントを認識して、そのエージェントの設定を適用します。2つのプログラムは同じジェイルに入ります。",
+      "aimemory": "ラッパー規約（<code>--harness</code>と<code>--request-file</code>）を通じて、<a class=\"link\" href=\"https://aimemory.sh\">ai-memory</a>は対象のエージェントと必要なアクセス権を宣言し、ai-jailは1回のTUIセッションで両方を確認します。",
       "kiro": "macOSでは2つ目のフォルダは代わりに<code>~/Library/Application Support/kiro-cli</code>です。",
       "prime": "エージェント自身のフォルダだけで、<code>~/.prime</code>全体は決してマウントしません。",
       "devin": "<code>devin/cli/_versions</code>にあるCLI自身のインストールは読み取り専用のままです。Devinの更新はホストで行い、そのあと新しいセッションを始めてください。"
     },
     "aimemoryState": "起動されるエージェントのフォルダ",
-    "more": "<code>crush</code>、<code>grok</code>、<code>jcode</code>、<code>pi</code>、<code>aider</code>、<code>soulforge</code>、<code>omp</code>でも同じです。それ以外のコマンドも、同じジェイルで、ログインフォルダなしで動きます。ai-jailがAPIホストをデフォルトで開けるのは<a class=\"link\" href=\"#first\">ステップ03の5つのエージェント</a>で、ほかのエージェントには<code>--allow-host</code>か<code>--network</code>が必要です。"
+    "more": "<code>crush</code>、<code>grok</code>、<code>jcode</code>、<code>pi</code>、<code>aider</code>、<code>soulforge</code>、<code>omp</code>でも同じです。Herdr配下で動かす場合は<code>HERDR_AGENT=claude ai-jail claude</code>を実行し、ジェイルの中に<code>herdr.sock</code>を決してマウントしないでください。ai-jailがAPIホストをデフォルトで開けるのは<a class=\"link\" href=\"#first\">ステップ03の5つのエージェント</a>で、ほかのエージェントには<code>--allow-host</code>か<code>--network</code>が必要です。"
   },
   "next": {
     "items": [
       {
         "title": "設定",
-        "text": "すべてのフラグと設定キー、そしてタスクに必要なものだけを開ける方法。"
+        "text": "すべてのフラグ、設定キー、対話型TUIのピッカー、そしてタスクに必要なものだけを開ける方法。"
       },
       {
         "title": "仕組み",

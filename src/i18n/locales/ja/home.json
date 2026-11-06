@@ -42,7 +42,7 @@
       },
       {
         "title": "タスクに必要なものを開ける",
-        "text": "Claude Code、Codex、Gemini、Grok、Devinはログイン済みで始まり、自身のAPIホストに届きます。フラグ、つまり<code>ai-jail</code>の後ろに打つオプションでさらに開けます。<code>--allow-host</code>はホストを足し、<code>--network</code>はすべてを開けます。"
+        "text": "初回の対話実行では、ai-jailが<code>For developers</code>プリセットを選択済みにしたターミナル設定画面を開くため、Claude Code、Codex、Gemini、Grok、Devinはログイン済みで起動し、自身のAPIホストに届きます。<code>ai-jail configure</code>でいつでも開き直せるほか、<code>--allow-host</code>や<code>--network</code>などのフラグを直接渡すこともできます。"
       }
     ]
   },
@@ -54,8 +54,8 @@
     "link": "詳しい比較を見る"
   },
   "defaults": {
-    "title": "設定なしで得られるもの",
-    "lede": "あなたのマシンに届くものは、オンにするまですべてオフです。例外はエージェント自身のログイン情報、自身のAPIホスト、ツールチェーン（Linux）とそのパッケージレジストリで、それぞれに<code>--no-</code>のスイッチがあります。プロジェクト外への書き込みはメモリに置かれ、セッションが終わると消えます。",
+    "title": "開発者向けプリセットで得られるもの",
+    "lede": "初回の対話実行では、<code>For developers</code>プリセットがあなたのマシンに届くものをすべて無効にします。例外はエージェント自身のログイン情報、自身のAPIホスト、ツールチェーン（Linux）とそのパッケージレジストリ、そして任意で確認できるホストのGitHubトークンです。保存されたプロファイルはリポジトリ外の<code>~/.config/ai-jail</code>に置かれ、プロジェクト外への書き込みはメモリに置かれてセッションが終わると消えます。",
     "inside": [
       {
         "text": "プロジェクト。読み書き可能で、パスは実際のまま"
@@ -86,16 +86,19 @@
     ],
     "optin": [
       {
-        "text": "ホストを足すなら<code>--allow-host</code>、ローカルのサービス1つなら<code>--forward-port</code>、全部なら<code>--network</code>"
+        "text": "ディレクトリ、環境変数名、選択したSSH鍵を視覚的に選ぶための<code>ai-jail configure</code>"
       },
       {
-        "text": "<code>--ssh</code>、<code>--gpu</code>、<code>--display</code>、<code>--docker</code>など"
+        "text": "<code>--allow-host</code>、<code>--allow-private-host</code>、<code>--forward-port</code>、<code>--publish-port</code>、<code>--prompt-hosts</code>、または<code>--network</code>"
+      },
+      {
+        "text": "リポジトリ限定トークンを作る<code>ai-jail forge setup</code>、さらに<code>--gpu</code>、<code>--display</code>、<code>--docker</code>など"
       }
     ],
     "link": "すべてのスイッチを見る"
   },
   "how": {
-    "text": "ai-jailは、デーモンもrootも要らない小さなプログラム1つです。Linuxでは、bubblewrapで名前空間とマウントを作り、カーネルが対応していればLandlock、seccomp、リソース制限も重ねます。macOSでは、プラットフォームが対応する範囲をより薄い<code>sandbox-exec</code>プロファイルに変換します。エージェントは手元のコンパイラやランタイムを使い、デフォルトではリポジトリ内の<code>.ai-jail</code>ファイルはジェイルを厳しくできても開けることはできません。",
+    "text": "ai-jailは、デーモンもrootも要らない小さなプログラム1つです。Linuxでは、bubblewrapで名前空間とマウントを作り、カーネルが対応していればLandlock、seccomp、リソース制限も重ねます。macOSでは、プラットフォームが対応する範囲をより薄い<code>sandbox-exec</code>プロファイルに変換します。信頼されるポリシーはチェックアウト外の<code>~/.config/ai-jail</code>に保存され、リポジトリ内の従来の<code>.ai-jail</code>ファイルはジェイルを厳しくできても開けることはできません。",
     "link": "各層の仕組みを見る"
   },
   "limits": {
@@ -105,7 +108,7 @@
   },
   "pair": {
     "title": "ai-memoryと一緒に使える",
-    "text": "ai-memoryはエージェントに長期記憶を持たせ、ai-jailはエージェントを独房に入れておきます。ai-jailはランチャーの<code>ai-memory run</code>を認識し、その先で動くエージェントのポリシーを適用します。",
+    "text": "ai-memoryはエージェントに長期記憶を持たせ、ai-jailはエージェントを独房に入れておきます。組み込みのラッパー規約（<code>--harness</code>と<code>--request-file</code>）を通じて、ai-memoryは起動するエージェントと必要なアクセス権を宣言し、ai-jailは同じ設定UIでそれらの要求を確認して承認できるようにします。",
     "link": "aimemory.shを見る"
   },
   "faq": {
@@ -117,7 +120,7 @@
       },
       {
         "q": "どのエージェントに対応していますか？",
-        "a": "どんなコマンドでも動かせます。Claude Code、Codex、Gemini CLI、OpenCode、Antigravity、Kimi、Kiro、Prime Agent、Devin、Crush、Grok、jcode、pi、aider、SoulForge、ompについては、ログイン情報の置き場所を知っていて、デフォルトでマウントします。<a class=\"link\" href=\"/install/#agents\">Installの表</a>にそれぞれが得るものをまとめました。<code>ai-jail bash</code>を使えば、ジェイルの中でシェルを開いて様子を確かめられます。"
+        "a": "どんなコマンドでも動かせます。Claude Code、Codex、Gemini CLI、OpenCode、Antigravity、Kimi、Kiro、Prime Agent、Devin、Crush、Grok、jcode、pi、aider、SoulForge、ompについてはログイン情報の置き場所を知っていて、初回実行時の開発者向けプリセットで提示します。<a class=\"link\" href=\"/install/#agents\">Installの表</a>にそれぞれが得るものをまとめました。<code>ai-jail bash</code>を使えば、ジェイルの中でシェルを開いて様子を確かめられます。"
       },
       {
         "q": "Windowsで動きますか？",

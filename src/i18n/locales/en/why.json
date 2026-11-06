@@ -82,27 +82,27 @@
     "lede": "You add one word in front of the command you already type. The agent runs at native speed with the toolchains already on your machine, and there is no image to build.",
     "codeTitle": "Terminal",
     "code": {
-      "plain": "# the same command, inside the jail",
-      "optin": "# one more host needs a flag"
+      "plain": "# first run opens the visual setup TUI",
+      "optin": "# or pass a flag directly"
     },
     "honestTitle": "The honest cost",
-    "honest": "The plain command works for <a class=\"link\" href=\"/install/#first\">a known agent</a>: it reaches its own API host, plus the package registries on Linux, and nothing else. Anything more needs a flag, an option typed after <code>ai-jail</code>: <code>--allow-host</code> for one more host (the agent's own API host stays allowed), <code>--network</code> for the whole internet. Save it in a config file and you type it once. <a class=\"link\" href=\"/configure/\">See every switch</a>."
+    "honest": "On your first interactive run in a terminal, <a class=\"link\" href=\"/install/#first\">a known agent</a> opens a guided setup screen with the <code>For developers</code> preset selected: it reaches its own API host, plus the package registries on Linux, and nothing else. When a task needs extra directories, environment variables, or hosts, you can toggle them visually with <code>ai-jail configure</code> (and press <code>y</code> to copy the CLI command) or pass flags such as <code>--allow-host</code> and <code>--network</code> directly. <a class=\"link\" href=\"/configure/\">See every switch</a>."
   },
   "dayone": {
     "title": "What changes on day one",
-    "lede": "Most work needs nothing. These are the things people open in the first week, and the switch for each.",
+    "lede": "Most work needs nothing beyond the first-run developer preset. These are the things people open in the first week, and the switch for each.",
     "items": [
       "Installs work on Linux: npm, cargo, pip and the others reach their registries, and <code>git clone</code> from GitHub over HTTPS works.",
       "On macOS, add the registry you need, or open the network.",
-      "A local database or MCP server on your own machine needs one port forwarded on Linux, or the network on macOS.",
-      "Pushing to GitHub needs your token or your SSH key switched on. On macOS the token also needs <code>github.com</code> allowed.",
+      "A local database or MCP server on your own machine needs one port forwarded with <code>--forward-port</code> on Linux and macOS, or <code>--publish-port</code> on Linux to expose a server running inside the jail.",
+      "Pushing to GitHub works with a repository-scoped token from <code>ai-jail forge setup</code>, your host token with <code>--github</code>, or selected SSH keys in <code>ai-jail configure</code>.",
       "Docker needs a switch, and so do the screen and the clipboard.",
       "Windows means WSL2, with the Linux version inside it."
     ],
     "codeTitle": "Terminal",
     "comments": [
       "# macOS: one registry, or the whole network",
-      "# a local database or MCP server on port 5432 (Linux)",
+      "# a local database or MCP server on port 5432 (Linux and macOS)",
       "# push with your GitHub token, or with your SSH key",
       "# Docker, or the screen"
     ]
@@ -130,11 +130,11 @@
       },
       {
         "q": "Does the agent know it is in a jail?",
-        "a": "It can find out, and nothing depends on hiding it. On Linux the hostname inside is <code>ai-sandbox</code> and a shell prompt shows <code>(jail)</code>. The project's <code>.ai-jail</code> policy file is masked, so the agent sees an empty file, and the agent has no way to lift the jail from inside."
+        "a": "It can find out, and nothing depends on hiding it. On Linux the hostname inside is <code>ai-sandbox</code> and a shell prompt shows <code>(jail)</code>. Saved policy lives outside the checkout in <code>~/.config/ai-jail</code>, hidden from the sandbox, and any legacy <code>.ai-jail</code> file inside the repository is masked so the agent has no way to lift the jail from inside."
       },
       {
         "q": "Will it break my workflow?",
-        "a": "Your project sits at the same path and your compilers and runtimes work as before. On Linux your toolchains and their dependency caches work inside the jail too, and the package registries are reachable, so builds need no extra flags. Anything else outside the project needs a flag the first time: the network, SSH, Docker, the display. <code>ai-jail --dry-run claude</code> prints the sandbox command it would run, without starting anything."
+        "a": "Your project sits at the same path and your compilers and runtimes work as before. On Linux your toolchains and their dependency caches work inside the jail too, and the package registries are reachable, so builds need no extra flags. Anything else outside the project can be enabled visually with <code>ai-jail configure</code> or with a flag on the command line. <code>ai-jail --dry-run claude</code> prints the sandbox command it would run, without starting anything."
       },
       {
         "q": "Does it make my agent safe?",

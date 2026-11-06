@@ -8,6 +8,7 @@ import CodeBlock from '@/components/CodeBlock.astro';
 import Faq from '@/components/Faq.astro';
 import CtaBand from '@/components/CtaBand.astro';
 import Lockdown from '@/components/Lockdown.astro';
+import TuiShowcase from '@/components/TuiShowcase.astro';
 import { site } from '@/data/site';
 import { faqPage, type Faq as FaqItem } from '@/lib/schema';
 import { localePaths, useI18n } from '@/i18n';
@@ -46,6 +47,14 @@ type Item = { text: string };
   </Section>
 
   <Lockdown />
+
+  <Section id="tui" title={t('tui.title')} lede={t('tui.lede')} hue="teal">
+    <TuiShowcase id="home-tui" />
+    <div class="mt-8 flex flex-wrap gap-3">
+      <a href={href('/install/#first')} class="btn btn-primary">{t('tui.ctaInstall')}</a>
+      <a href={href('/configure/#switches')} class="btn btn-ghost">{t('tui.ctaConfigure')}</a>
+    </div>
+  </Section>
 
   <Section title={t('wrap.title')} lede={t('wrap.lede')} hue="indigo">
     <Diagram name="home-wrap" alt={t('wrap.alt')} caption={t('wrap.caption')} />

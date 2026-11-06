@@ -1,413 +1,473 @@
 {
-  "fetchedAt": "2026-10-15T15:50:55.993Z",
-  "stars": 1353,
-  "forks": 133,
+  "fetchedAt": "2026-11-06T18:16:08.614Z",
+  "stars": 1457,
+  "forks": 147,
   "releases": [
     {
-      "tag": "v2.9.0",
-      "name": "v2.9.0",
-      "date": "2026-10-14T04:41:42Z",
-      "url": "https://github.com/akitaonrails/ai-jail/releases/tag/v2.9.0",
+      "tag": "v3.2.0",
+      "name": "v3.2.0",
+      "date": "2026-11-06T17:56:00Z",
+      "url": "https://github.com/akitaonrails/ai-jail/releases/tag/v3.2.0",
       "prerelease": false,
-      "body": "# v2.9.0\n\nA feature release: one narrow way to reach a host loopback service without\n`--network`, Devin launching pre-authenticated with its installation\nprotected, Codex starting under macOS Seatbelt again, and two correctness\nfixes.\n\nBackward compatible: every pre-2.9.0 `.ai-jail` keeps working.\n\n## Added\n\n- **`--forward-port PORT` relays one host loopback port into the sandbox\n  (#164, closes #158).** Without `--network` the sandbox has its own\n  loopback, so a local MCP server, an editor's IDE socket, or a dev database\n  on the host's `127.0.0.1` was unreachable, and `--network` — the whole\n  host network back on — was the only way out. `--forward-port` (repeatable;\n  `forward_ports` in the global config) relays exactly that port through a\n  per-launch Unix socket onto the sandbox's own loopback: the private\n  network namespace stays up and every other host port stays unreachable.\n  It composes with filtered egress and `--lockdown`, is refused with\n  `--network`, for ports below 1024, and outside Linux; the agent starts\n  only once every forward bridge is listening, and a bridge that cannot\n  bind fails the launch. At most 256 relays run per forward. A forwarded\n  port is trusted in full — no allowlist, inspection, or audit record — and\n  only the CLI and global config can open one: a project `.ai-jail` cannot,\n  and auto-save and `--init` never write one. The host side dials\n  `127.0.0.1` first and falls back to `[::1]` for IPv6-only services.\n  Thanks @lucascouts.\n\n- **Devin launches pre-authenticated with its managed installation protected\n  (#163).** `ai-jail devin` now shares the existing `devin` state roots\n  under `$XDG_DATA_HOME` and `$XDG_CONFIG_HOME` (defaults `~/.local/share`\n  and `~/.config`) read-write — login, settings, and session history — while\n  the self-managed CLI installation under `devin/cli` stays pinned: `cli` is\n  a mountpoint so it cannot be renamed, and `cli/_versions` is read-only on\n  both backends, with the mutable `current` selector write-denied by node on\n  macOS. A present-but-invalid installation falls back conservatively\n  (read-only data); an absent `cli` (an external install) shares state\n  without installation rules. XDG overrides are resolved physically —\n  symlinked bases and `..` never collapse lexically — and Devin's API host\n  `server.codeium.com` joins the default filtered-egress table, unioned with\n  explicit `--allow-host` as for the other agents. Thanks @lhzapata.\n\n- **`chatgpt.com` joins Codex's default filtered egress (#168).** Workspace-\n  backed Codex needs it alongside `api.openai.com` for ChatGPT OAuth\n  routing; API-key traffic alone needed only the API host.\n\n## Fixed\n\n- **Codex starts again under macOS Seatbelt (#168).** Codex 0.162.1 calls\n  the setuid `/bin/ps` to validate its managed app-server, which Seatbelt\n  refuses to exec. Non-lockdown Codex launches now get a private,\n  unprivileged `ps` shim (this binary, symlinked into the session temp dir)\n  that answers only that one PID/start-time query, reading no command lines\n  or other host process data. The shim also reaches the canonical executable\n  through symlinked launch paths, and Codex's app-server gets the macOS\n  services it needs (CFPreferences shared memory, cfprefsd/trustd lookups)\n  scoped to Codex with `--no-agent-state` opting out. Thanks @andrelramos.\n\n- **`--x11` alone passes X11 through, as documented (#167).** All X11\n  handling lived behind `--display`, so `--x11` without it gave the sandbox\n  no `DISPLAY` and no `/tmp/.X11-unix` — silently, not even under\n  `--verbose` — although every doc describes X11 as its own opt-in. Each\n  flag now gates its own protocol; `--lockdown` still turns both off.\n  Thanks @diogochaves.\n\n- **Auto-save no longer writes opt-ins an untrusted project file would\n  refuse (#166).** One `ai-jail --pictures --no-network true` was enough to\n  get `project .ai-jail pictures ignored because it weakens the baseline\nsandbox` on every later run: auto-save wrote CLI capability opt-ins into\n  the project file that the untrusted merge then rejects. Auto-save now\n  writes exactly what the project layer's own load accepts (tightening\n  values kept; trusted projects unchanged), so a saved file never warns on\n  reload, and files polluted by earlier versions clean themselves up.\n  Thanks @diogochaves.\n\n## Documentation\n\n- **Host-side git and masks noted as residual risks (#165).** The writable\n  project includes `.git/`, which host-side git trusts: a program named in\n  `.git/config` (for example `core.fsmonitor`) or dropped into `.git/hooks/`\n  runs outside the sandbox on the next matching host git operation. The note\n  says what closes it today (`--lockdown`, `--map .git`) and that\n  `--mask`/`--deny-path` change only what the sandbox sees — host-side\n  helpers acting for the agent still read the real files.\n\n## Checksums (SHA256)\n```\n9a6120a67c0e8d14dd57b06c4b003c28b0e565dd1c8632bf998b3c7f878872a9  ai-jail-linux-x86_64.tar.gz\n62b3ece819a899760ef41fa04ab026729703cc388fde486e54b177a7eb253f37  ai-jail-macos-aarch64.tar.gz\n```\n\n## Install\n```bash\nbrew tap akitaonrails/tap && brew install ai-jail\nyay -S ai-jail-bin\ncargo install --locked ai-jail\n```\n",
+      "body": "# v3.2.0\n\nThe onboarding UI now saves straight from the access overview. The separate\nfinal review page is gone: the screen that makes every choice is the screen you\nconfirm, so nothing is shown twice and nothing can differ between the review\nand what gets written.\n\nBackward compatible: existing profiles, config files, and CLI flags are\nunchanged.\n\n## Guided access UI\n\n- **One decision surface.** `Save configuration` persists exactly the choices\n  visible in the overview, including the effective-access details beside them.\n  First-run onboarding then launches the harness; `ai-jail configure HARNESS`\n  saves and exits without launching. The plain-terminal fallback keeps its\n  `Save and launch [s], launch once [o], cancel [q]` choice, and that unsaved\n  one-off launch remains a fallback-only path.\n- **Confirmations stay at the boundary, not at the exit.** Grants that hand\n  over real authority still ask in a Cancel-first dialog before anything is\n  written: a first save with the host GitHub token names its complete\n  repository and organization authority, and each arbitrary environment\n  variable is approved individually with its value never displayed or stored.\n- **The first-run developer preset is visible about what it selects.** It\n  preselects agent credential state and dependency toolchains (the raw\n  CLI/config defaults remain off), with the GitHub token still gated by the\n  OPEN confirmation above. An untrusted repository policy can only tighten\n  these; it cannot enable any of them.\n\n## Reliability and documentation\n\n- Forge authority confirmed in the overview is still compared with the runtime\n  binding immediately before launch, and a mismatch fails closed. The\n  diagnostic for that case now says \"confirmation\" rather than referring to a\n  review screen that no longer exists.\n- Terminal tests now assert against the rendered screen instead of raw bytes,\n  because the save dialog is drawn incrementally and its labels never appear as\n  one contiguous write. Two test-isolation defects surfaced by the larger\n  suite were fixed alongside it: a spawned `git` helper inherited a working\n  directory that another test was deleting, and the two tests that change the\n  process working directory now hold the crate-wide env lock.\n- `docs/TUI_DESIGN.md` records why a one-off unsaved launch is fallback-only,\n  and the security model, user guide, and CLI/TUI parity inventory match the\n  new flow. The README screenshots were regenerated from the current UI, so\n  the overview, environment selector, and directory browser show what a first\n  run actually draws.\n\nSee the [onboarding guide](../docs/USER_GUIDE.md) for complete walkthroughs and\nthe [CLI/TUI parity contract](../docs/CLI_TUI_PARITY.md) for the maintained\ncapability inventory.\n\n## Checksums (SHA256)\n```\nfd93fb499d087fc0c83412af9619c4e038a2e3aedbe1bc3caf0ff1cd306e778a  ai-jail-linux-x86_64.tar.gz\n6d1176173c44c142a3f625d4b67da49054fa91c4b4b597f6fb0d051584b125bc  ai-jail-macos-aarch64.tar.gz\nbea0df5b143de69d550e50fa6929968d7a63dbbfb6790f8f676d424370c09199  ai-jail_3.2.0_amd64.deb\n```\n\n## Install\n```bash\nbrew tap akitaonrails/tap && brew install ai-jail\nyay -S ai-jail-bin\ncargo install --locked ai-jail\n# Debian/Ubuntu: download the .deb below, then\nsudo apt install ./ai-jail_*_amd64.deb\n```\n",
       "assets": [
         {
           "name": "ai-jail-linux-x86_64.tar.gz",
-          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v2.9.0/ai-jail-linux-x86_64.tar.gz",
-          "size": 1626519,
-          "downloads": 114
+          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v3.2.0/ai-jail-linux-x86_64.tar.gz",
+          "size": 2355709,
+          "downloads": 3
         },
         {
           "name": "ai-jail-linux-x86_64.tar.gz.sha256",
-          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v2.9.0/ai-jail-linux-x86_64.tar.gz.sha256",
-          "size": 94,
-          "downloads": 7
-        },
-        {
-          "name": "ai-jail-macos-aarch64.tar.gz",
-          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v2.9.0/ai-jail-macos-aarch64.tar.gz",
-          "size": 1370005,
-          "downloads": 46
-        },
-        {
-          "name": "ai-jail-macos-aarch64.tar.gz.sha256",
-          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v2.9.0/ai-jail-macos-aarch64.tar.gz.sha256",
-          "size": 95,
-          "downloads": 1
-        }
-      ]
-    },
-    {
-      "tag": "v2.8.1",
-      "name": "v2.8.1",
-      "date": "2026-10-09T13:20:29Z",
-      "url": "https://github.com/akitaonrails/ai-jail/releases/tag/v2.8.1",
-      "prerelease": false,
-      "body": "# v2.8.1\n\nA follow-up to the v2.8.0 agent-API-egress default: an explicit `--allow-host`\nlist no longer cuts off the agent's own API.\n\nBackward compatible: every pre-2.8.1 `.ai-jail` keeps working.\n\n## Fixed\n\n- **The default agent API host is unioned with `--allow-host`, not suppressed\n  by it (#156).** In v2.8.0 the automatic API-host default only applied when\n  `--allow-host` was empty, so `ai-jail --allow-host github.com claude` reached\n  `github.com` but silently dropped `api.anthropic.com` and left Claude unable\n  to talk to its API — surprising, and inconsistent with the toolchain-registry\n  default, which already unions onto an explicit `--allow-host` list. The agent\n  default now behaves the same: adding a host extends what the agent can reach\n  instead of cutting off its own API, so `ai-jail --allow-host github.com\nclaude` reaches `github.com` **and** `api.anthropic.com`. Neither automatic\n  default (agent API host or registry hosts) is gated on `--allow-host` being\n  empty any more — only on the asserted network posture.\n\n  The verbatim \"only this list, nothing automatic\" mode is unchanged and\n  explicit: `ai-jail --no-network --allow-host github.com claude` composes to\n  filtered egress with `github.com` only. `--no-network` sets the posture,\n  which disables both automatic defaults, while a non-empty allow-list keeps\n  egress filtered rather than fully offline. `--network` and `--lockdown` keep\n  their existing behavior; the sandbox stays deny-by-default throughout.\n\n## Checksums (SHA256)\n```\n9c5e41b59be8fd65f239252f8d2e03f16a806d76c090bd256948b452b350710b  ai-jail-linux-x86_64.tar.gz\nff1f076b2ed8cedffaa78d02c3c5014ed9e3424f70a5f06145475424ce79cedb  ai-jail-macos-aarch64.tar.gz\n```\n\n## Install\n```bash\nbrew tap akitaonrails/tap && brew install ai-jail\nyay -S ai-jail-bin\ncargo install --locked ai-jail\n```\n",
-      "assets": [
-        {
-          "name": "ai-jail-linux-x86_64.tar.gz",
-          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v2.8.1/ai-jail-linux-x86_64.tar.gz",
-          "size": 1608583,
-          "downloads": 220
-        },
-        {
-          "name": "ai-jail-linux-x86_64.tar.gz.sha256",
-          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v2.8.1/ai-jail-linux-x86_64.tar.gz.sha256",
-          "size": 94,
-          "downloads": 25
-        },
-        {
-          "name": "ai-jail-macos-aarch64.tar.gz",
-          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v2.8.1/ai-jail-macos-aarch64.tar.gz",
-          "size": 1355011,
-          "downloads": 81
-        },
-        {
-          "name": "ai-jail-macos-aarch64.tar.gz.sha256",
-          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v2.8.1/ai-jail-macos-aarch64.tar.gz.sha256",
-          "size": 95,
-          "downloads": 5
-        }
-      ]
-    },
-    {
-      "tag": "v2.8.0",
-      "name": "v2.8.0",
-      "date": "2026-10-09T03:32:52Z",
-      "url": "https://github.com/akitaonrails/ai-jail/releases/tag/v2.8.0",
-      "prerelease": false,
-      "body": "# v2.8.0\n\nA bare `ai-jail claude` (or `codex`/`gemini`/`grok`) now reaches its model API\nout of the box, and Kiro CLI joins the recognized agents. macOS Codex and\nClaude logins are fixed, and the PTY no longer stalls launchers that probe the\ncursor position.\n\nBackward compatible: every pre-2.8.0 `.ai-jail` keeps working.\n\n## Added\n\n- **Each known agent's own API host is default-allowed (#156).** With no\n  network posture and no explicit `--allow-host` list, a bare launch of a known\n  API agent now receives filtered egress to that agent's own documented API\n  host — `claude` → `api.anthropic.com`, `codex` → `api.openai.com`, `gemini` →\n  `generativelanguage.googleapis.com`, `grok` → `api.x.ai` — so it reaches its\n  model API without opening the whole network. Deny-by-default still holds:\n  only the agent's single functional API host is added (never a telemetry\n  host), and an explicit `--allow-host` set is used verbatim instead. Not\n  Linux-only — macOS filtered egress is a seatbelt loopback rule, so it applies\n  there too — and gated on the same unprivileged-netns probe as registry\n  egress, staying fully offline when that is unavailable. `--no-network`,\n  `--network`, a browser launch, and `--lockdown` all keep their existing\n  semantics. Reshaped from a Claude-only proposal; thanks @andrelramos.\n- **Kiro CLI is recognized for agent-state (#155).** Its login/session state\n  (`~/.kiro` plus `~/.local/share/kiro-cli` on Linux, `~/Library/Application\nSupport/kiro-cli` on macOS) is mounted under private home on both backends,\n  and `kiro-cli` is listed among the positional presets. Thanks @JuanMCanchala.\n\n## Fixed\n\n- **macOS: Claude Code Keychain login and the Codex control socket (#154).**\n  The seatbelt profile now preserves Claude Code's Keychain-stored auth and\n  allows the Codex app-server control socket, so both launch logged-in on\n  macOS. Thanks @andrelramos.\n- **Cursor-position requests are answered from the vt100 screen (#159).** A\n  launcher that emits a Device Status Report (cursor-position query) no longer\n  stalls waiting for a reply: ai-jail answers it from the virtual terminal's\n  own cursor when the child is on the primary screen. Thanks @enosteteo.\n\n## Internal\n\n- Hardened the filtered-egress proxy against descriptor exhaustion and fixed a\n  lock race in its tests (#157, thanks @lucascouts). Widened a flaky\n  gh-token-lookup test timeout.\n- Assessed Microsoft LiteBox for a future Windows port (not a fit; a Windows\n  backend would use WSL2 or a native AppContainer/Job Objects sandbox).\n\n## Checksums (SHA256)\n```\n4965827929a1366f75747e87116cee6a5eb3fc13d310d180f3c923dca7df6a6c  ai-jail-linux-x86_64.tar.gz\n52fd5f693b049c1b1956a2030c4768d9ca6bcbe12df6547434df941c7ab9090b  ai-jail-macos-aarch64.tar.gz\n```\n\n## Install\n```bash\nbrew tap akitaonrails/tap && brew install ai-jail\nyay -S ai-jail-bin\ncargo install --locked ai-jail\n```\n",
-      "assets": [
-        {
-          "name": "ai-jail-linux-x86_64.tar.gz",
-          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v2.8.0/ai-jail-linux-x86_64.tar.gz",
-          "size": 1608652,
-          "downloads": 34
-        },
-        {
-          "name": "ai-jail-linux-x86_64.tar.gz.sha256",
-          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v2.8.0/ai-jail-linux-x86_64.tar.gz.sha256",
+          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v3.2.0/ai-jail-linux-x86_64.tar.gz.sha256",
           "size": 94,
           "downloads": 2
         },
         {
           "name": "ai-jail-macos-aarch64.tar.gz",
-          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v2.8.0/ai-jail-macos-aarch64.tar.gz",
-          "size": 1355338,
-          "downloads": 9
+          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v3.2.0/ai-jail-macos-aarch64.tar.gz",
+          "size": 2005495,
+          "downloads": 3
         },
         {
           "name": "ai-jail-macos-aarch64.tar.gz.sha256",
-          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v2.8.0/ai-jail-macos-aarch64.tar.gz.sha256",
+          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v3.2.0/ai-jail-macos-aarch64.tar.gz.sha256",
           "size": 95,
-          "downloads": 0
-        }
-      ]
-    },
-    {
-      "tag": "v2.7.0",
-      "name": "v2.7.0",
-      "date": "2026-10-07T04:31:14Z",
-      "url": "https://github.com/akitaonrails/ai-jail/releases/tag/v2.7.0",
-      "prerelease": false,
-      "body": "# v2.7.0\n\nTwo contributed fixes land this release: `--github` now works when your gh\ntoken lives in the system keyring, and the private-home command exemption no\nlonger breaks symlink-following launchers.\n\nBackward compatible: every pre-2.7.0 `.ai-jail` keeps working.\n\n## Added\n\n- **`--github` forwards a keyring-stored gh token (#153).** `--github` already\n  mounts `~/.config/gh` read-only, but `gh auth login` stores the token in the\n  system keyring by default, so a jailed `gh` found the account but no\n  credential. With `--github`, ai-jail now runs `gh auth token --hostname\ngithub.com` on the host (no shell, 5s timeout, validated output) and forwards\n  the result as `GH_TOKEN` for that launch only. The value rides the #147\n  `--args` memfd, so it never touches argv, disk, or a saved `.ai-jail`;\n  `--dry-run` never fetches it; an explicit/host `GH_TOKEN`/`GITHUB_TOKEN`\n  short-circuits the lookup; and the capability stays opt-in, monotonic (a\n  project `.ai-jail` cannot enable or steer it), and disabled under\n  `--lockdown`. No keyring or D-Bus access from inside the jail. Thanks\n  @miguins.\n- **`prime-agent` is recognized for agent-state (#152).** Its auth/session\n  state under `~/.prime/agent` is mounted (bwrap + seatbelt), never the whole\n  `~/.prime` — the sibling `config.json` holding the prime CLI's API key stays\n  hidden.\n\n## Fixed\n\n- **Private-home command exemption preserves symlink chains (#152).** The\n  exemption bound the launcher's path with `--ro-bind`, which flattened symlink\n  hops, so a symlink-following launcher (e.g. bun's app-root heuristic, which\n  looks for `package.json` in the dirname of the resolved executable) crashed\n  with ENOENT. Each symlink hop is now recreated inside the sandbox with\n  `--symlink` using the verbatim host target text; only the terminal real path\n  is bind-mounted read-only. Relative hops are lexically normalized so no\n  collected mount path carries `..`. The #138 dedup (skip paths under an\n  already-bound dir) is preserved. Thanks @jadsongmatos.\n\n## Checksums (SHA256)\n```\nb8b5ef75027d0d6bd9d2d2f2cfc20e83a4f0916e7237604fea3b81f85eaee067  ai-jail-linux-x86_64.tar.gz\n3c6a4cc41212f337ba72e1895b11dd10ae620b5bb86d384919a7e29aeb8ff0ba  ai-jail-macos-aarch64.tar.gz\n```\n\n## Install\n```bash\nbrew tap akitaonrails/tap && brew install ai-jail\nyay -S ai-jail-bin\ncargo install --locked ai-jail\n```\n",
-      "assets": [
-        {
-          "name": "ai-jail-linux-x86_64.tar.gz",
-          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v2.7.0/ai-jail-linux-x86_64.tar.gz",
-          "size": 1606029,
-          "downloads": 153
+          "downloads": 1
         },
         {
-          "name": "ai-jail-linux-x86_64.tar.gz.sha256",
-          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v2.7.0/ai-jail-linux-x86_64.tar.gz.sha256",
-          "size": 94,
-          "downloads": 10
+          "name": "ai-jail_3.2.0_amd64.deb",
+          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v3.2.0/ai-jail_3.2.0_amd64.deb",
+          "size": 2009382,
+          "downloads": 1
         },
         {
-          "name": "ai-jail-macos-aarch64.tar.gz",
-          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v2.7.0/ai-jail-macos-aarch64.tar.gz",
-          "size": 1351889,
-          "downloads": 54
-        },
-        {
-          "name": "ai-jail-macos-aarch64.tar.gz.sha256",
-          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v2.7.0/ai-jail-macos-aarch64.tar.gz.sha256",
-          "size": 95,
+          "name": "ai-jail_3.2.0_amd64.deb.sha256",
+          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v3.2.0/ai-jail_3.2.0_amd64.deb.sha256",
+          "size": 90,
           "downloads": 1
         }
       ]
     },
     {
-      "tag": "v2.6.4",
-      "name": "v2.6.4",
-      "date": "2026-10-04T18:59:40Z",
-      "url": "https://github.com/akitaonrails/ai-jail/releases/tag/v2.6.4",
+      "tag": "v3.1.0",
+      "name": "v3.1.0",
+      "date": "2026-11-06T06:20:28Z",
+      "url": "https://github.com/akitaonrails/ai-jail/releases/tag/v3.1.0",
       "prerelease": false,
-      "body": "# v2.6.4\n\nA reliability fix for filtered egress. Transient listener failures no longer\ndisable proxy access for the remainder of a sandbox session.\n\nBackward compatible: every pre-2.6.4 `.ai-jail` keeps working.\n\n## Fixed\n\n- **Filtered egress recovers after a transient `accept()` failure (#151).**\n  The supervisor's TCP and Unix proxy listeners and the in-sandbox bridge used\n  iterator loops that ended permanently on the first failed accept. Descriptor\n  exhaustion or an aborted client could therefore leave every later connection\n  refused until the sandbox exited. All three listeners now retry after a\n  bounded delay, avoiding a busy loop while preserving the session. Internal\n  bridge retries also inherit `--exec` quiet mode.\n\n## Documentation\n\n- Corrected two references in the v2.6.1 notes that were internal ai-memory\n  inbox identifiers rather than GitHub issue numbers.\n\n## Checksums (SHA256)\n```\n7749b73435686b783567bf0427f7cdf4faf7783ac31b1d590d0454048b243d4b  ai-jail-linux-x86_64.tar.gz\n2563884af5c29e761612e38f50c970e51d0a94e64ed59c167a327b886bffc169  ai-jail-macos-aarch64.tar.gz\n```\n\n## Install\n```bash\nbrew tap akitaonrails/tap && brew install ai-jail\nyay -S ai-jail-bin\ncargo install --locked ai-jail\n```\n",
+      "body": "# v3.1.0\n\nai-jail 3.1 replaces the first-run checklist with one persistent terminal UI\nthat keeps access choices, security explanations, editors, and final review in\nthe same session. It also brings the important host capabilities into one\nauditable interface without changing their CLI equivalents.\n\n## Guided access UI\n\n- The new Ratatui interface has responsive split/stacked layouts, keyboard\n  navigation, concise details, explicit focus, monochrome-safe state labels,\n  and Cancel-first dialogs for OPEN authority. It never asks TUI users to type\n  `OPEN` or answer a separate y/n prompt.\n- `Fully closed`, `For developers`, and `Mostly open` presets preview their\n  effects live before they are applied. The developer preset enables filtered\n  model/package access, harness state, and the visibly OPEN host GitHub token;\n  unrestricted networking, SSH, loopback, and container-engine control stay\n  closed.\n- The searchable environment selector displays names but never values. The\n  directory browser supports filtering, path completion, a separate selected\n  pane, one-key read-only/read-write changes, and security validation before a\n  path becomes a grant.\n- Selected-key SSH, trusted wrapper requests, and the complete effective-access\n  review now remain inside the same UI. Wrapper requests begin undecided and\n  require an explicit approve or reject decision.\n- An additional-capabilities screen covers uncommon host integrations,\n  credential stores, devices, workspace options, and macOS compatibility.\n  A tested CLI/TUI parity inventory prevents future options from silently\n  disappearing from the onboarding design.\n\n## Container and network clarity\n\n- Docker/Podman control is a first-page OPEN capability that no preset enables.\n  ai-jail discovers reachable Unix sockets from `DOCKER_HOST`,\n  `CONTAINER_HOST`, rootless runtime locations, Docker Desktop, Colima, and\n  conventional rootful paths. TCP/SSH daemon endpoints are not mounted.\n- Linux and macOS now pass the exact admitted socket through both\n  `DOCKER_HOST` and `CONTAINER_HOST`, so Docker-compatible and native Podman\n  clients use the same reviewed endpoint.\n- The unrestricted-network choice now states plainly that closing it may still\n  leave selected filtered destinations reachable, while `Fully closed` blocks\n  all destinations.\n\n## Security and documentation\n\n- Forge authority shown during onboarding is captured without loading a\n  credential and compared with the runtime binding immediately before launch.\n  If repository identity or authority appears, disappears, or changes after\n  review, launch fails closed.\n- OPEN/CLOSED language, final-review behavior, presets, migration boundaries,\n  and capability parity are covered by provenance-linked tests and current\n  user, security, wrapper, and TUI design documentation.\n- The README now includes current screenshots of the main access review,\n  environment selector, and directory browser.\n\nSee the [onboarding guide](../docs/USER_GUIDE.md) for complete walkthroughs and\nthe [CLI/TUI parity contract](../docs/CLI_TUI_PARITY.md) for the maintained\ncapability inventory.\n\n## Checksums (SHA256)\n```\n1e2bc630079f7db40ca33884ba83141e20ca640a8604b56cd13b3430b3995aee  ai-jail-linux-x86_64.tar.gz\n301934d6730373b20510e93639bdfbb5c16982cb3512e4c7e5c4fe408e45504a  ai-jail-macos-aarch64.tar.gz\n54063805ae61ce203622b5335c4cd049ddede556d656e2143e7b7dfeab99595c  ai-jail_3.1.0_amd64.deb\n```\n\n## Install\n```bash\nbrew tap akitaonrails/tap && brew install ai-jail\nyay -S ai-jail-bin\ncargo install --locked ai-jail\n# Debian/Ubuntu: download the .deb below, then\nsudo apt install ./ai-jail_*_amd64.deb\n```\n",
       "assets": [
         {
           "name": "ai-jail-linux-x86_64.tar.gz",
-          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v2.6.4/ai-jail-linux-x86_64.tar.gz",
-          "size": 1602564,
-          "downloads": 1730
+          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v3.1.0/ai-jail-linux-x86_64.tar.gz",
+          "size": 2346206,
+          "downloads": 64
         },
         {
           "name": "ai-jail-linux-x86_64.tar.gz.sha256",
-          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v2.6.4/ai-jail-linux-x86_64.tar.gz.sha256",
+          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v3.1.0/ai-jail-linux-x86_64.tar.gz.sha256",
           "size": 94,
-          "downloads": 20
+          "downloads": 3
         },
         {
           "name": "ai-jail-macos-aarch64.tar.gz",
-          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v2.6.4/ai-jail-macos-aarch64.tar.gz",
-          "size": 1346906,
-          "downloads": 58
+          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v3.1.0/ai-jail-macos-aarch64.tar.gz",
+          "size": 1993725,
+          "downloads": 26
         },
         {
           "name": "ai-jail-macos-aarch64.tar.gz.sha256",
-          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v2.6.4/ai-jail-macos-aarch64.tar.gz.sha256",
+          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v3.1.0/ai-jail-macos-aarch64.tar.gz.sha256",
           "size": 95,
-          "downloads": 3
+          "downloads": 1
+        },
+        {
+          "name": "ai-jail_3.1.0_amd64.deb",
+          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v3.1.0/ai-jail_3.1.0_amd64.deb",
+          "size": 2002746,
+          "downloads": 1
+        },
+        {
+          "name": "ai-jail_3.1.0_amd64.deb.sha256",
+          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v3.1.0/ai-jail_3.1.0_amd64.deb.sha256",
+          "size": 90,
+          "downloads": 1
         }
       ]
     },
     {
-      "tag": "v2.6.3",
-      "name": "v2.6.3",
-      "date": "2026-10-03T19:42:33Z",
-      "url": "https://github.com/akitaonrails/ai-jail/releases/tag/v2.6.3",
+      "tag": "v3.0.1",
+      "name": "v3.0.1",
+      "date": "2026-11-05T22:50:34Z",
+      "url": "https://github.com/akitaonrails/ai-jail/releases/tag/v3.0.1",
       "prerelease": false,
-      "body": "# v2.6.3\n\nA maintenance release. The sandbox binary is unchanged from v2.6.2; this\nrelease only fixes building ai-jail from source under Nix on recent kernels.\n\nBackward compatible: every pre-2.6.3 `.ai-jail` keeps working.\n\n## Fixed\n\n- **`nix build` no longer fails its `checkPhase` on kernels with Landlock\n  ABI ≥ 6 (Linux ≥ 6.12).** Nix's builder hardening wraps Linux builds in an\n  outer, scope-only Landlock layer; under stacked-layer semantics, as soon as\n  ai-jail's own filesystem ruleset makes the domain filesystem-applicable, the\n  outer layer (which grants no `REFER`) denies every cross-directory rename\n  with `EXDEV`, so the `landlock_allows_cross_dir_rename_*` integration tests\n  failed and `landlock_denies_rename_out_of_readonly_map` passed vacuously.\n  The REFER tests now run a probe outside the jail and skip themselves when an\n  outer Landlock domain denies reparenting to a nested ruleset, since ai-jail's\n  inner `REFER` grants are unmeasurable there. On an ordinary host (no outer\n  Landlock) the tests still run and pass as before. Thanks to @pqitr (#150).\n\n## Checksums (SHA256)\n```\n31c44e8f4da78bc4bad7b4d0ba4e0c2578eec8035594e13744764c6b108eef95  ai-jail-linux-x86_64.tar.gz\ndc466ba94f99ab179f525e0d5749dbed7d81c7832c677d090fb5745a78365848  ai-jail-macos-aarch64.tar.gz\n```\n\n## Install\n```bash\nbrew tap akitaonrails/tap && brew install ai-jail\nyay -S ai-jail-bin\ncargo install --locked ai-jail\n```\n",
+      "body": "# v3.0.1\n\nai-jail 3.0.1 adds a stable, fail-closed integration contract for trusted host\nwrappers such as ai-memory. Wrappers can declare identity and requested access,\nbut ai-jail remains the only component that grants and saves authority.\n\n## Wrapper contract\n\n- `--harness NAME` explicitly selects onboarding, saved-profile behavior,\n  model API hosts, API-key names, and login-state mounts. It is repeatable for\n  wrappers that switch among several harnesses in one jail. Unknown wrapper\n  flags no longer hide the selected harness; known executable contradictions\n  are refused.\n- `--request-file PATH` accepts schema-v1 JSON from a guarded, user-owned file\n  outside the checkout. Requests include a requester and reason and may ask for\n  a public/private host, environment name, phantom secret, harness state, or\n  read-only/read-write directory. Requests begin selected in the unified\n  onboarding review but remain deniable. OPEN authority still requires typing\n  `OPEN`.\n- Saved approvals record the normalized request identity and requester, never\n  an environment value. A new, changed, denied, or unapproved request stops a\n  non-interactive launch before sandbox creation.\n- `ai-jail capabilities --json` replaces help-text scraping. `status --json`\n  is a read-only, non-prompting preflight that reports harness onboarding,\n  restricted/allowed/open grants, approved/pending requests, and stable blocker\n  codes.\n- Exit 3 means a required request is not approved; exit 4 means saved authority\n  is blocked by host drift; exit 5 means the sandbox backend is unavailable;\n  onboarding cancellation remains 130.\n\n## Security and compatibility\n\n- Phantom `--secret` substitution is now advertised for approved private\n  plain-HTTP hosts. The real value remains supervisor-side and is absent from\n  the sandbox, request file, saved profile, status JSON, and logs.\n- `--no-save-config` now has an explicit boundary: it suppresses ordinary\n  profile and constraint auto-save, but no longer suppresses the security\n  migration of legacy `.ai-jail` files into the trusted external store.\n- Request files inside the checkout, symlinks, hard links, foreign-owned files,\n  and group/world-writable files are refused. Map requests still pass the\n  existing credential-root and inode-identity checks.\n- Existing flags and argv inference remain available for older wrappers.\n- `features.inside_marker` is deliberately false. Linux and macOS cannot yet\n  offer one equivalent, unspoofable mounted-file contract, so 3.0.1 does not\n  overstate that boundary.\n\nSee the [wrapper integration guide](../docs/WRAPPER_INTEGRATION.md) for the\ncomplete JSON schema, examples, status fields, exit codes, and migration\ninstructions.\n\n## Checksums (SHA256)\n```\n53c8b653bc1a693c7022e91ec47d81d8441a1bf813fbb737a35da224207b0e11  ai-jail-linux-x86_64.tar.gz\n009c2fdc6db6317e1619a193c7c8ae3c2cec4726b04b648117bd9a01ff1e62fe  ai-jail-macos-aarch64.tar.gz\ndc292ec9f51653ddaaea3cbdb47df5685496329ca390c1c4ae97d6ae09bfc8c1  ai-jail_3.0.1_amd64.deb\n```\n\n## Install\n```bash\nbrew tap akitaonrails/tap && brew install ai-jail\nyay -S ai-jail-bin\ncargo install --locked ai-jail\n# Debian/Ubuntu: download the .deb below, then\nsudo apt install ./ai-jail_*_amd64.deb\n```\n",
       "assets": [
         {
           "name": "ai-jail-linux-x86_64.tar.gz",
-          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v2.6.3/ai-jail-linux-x86_64.tar.gz",
-          "size": 1598351,
-          "downloads": 121
+          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v3.0.1/ai-jail-linux-x86_64.tar.gz",
+          "size": 2105439,
+          "downloads": 35
         },
         {
           "name": "ai-jail-linux-x86_64.tar.gz.sha256",
-          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v2.6.3/ai-jail-linux-x86_64.tar.gz.sha256",
+          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v3.0.1/ai-jail-linux-x86_64.tar.gz.sha256",
           "size": 94,
+          "downloads": 3
+        },
+        {
+          "name": "ai-jail-macos-aarch64.tar.gz",
+          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v3.0.1/ai-jail-macos-aarch64.tar.gz",
+          "size": 1776263,
           "downloads": 8
         },
         {
-          "name": "ai-jail-macos-aarch64.tar.gz",
-          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v2.6.3/ai-jail-macos-aarch64.tar.gz",
-          "size": 1344369,
-          "downloads": 16
-        },
-        {
           "name": "ai-jail-macos-aarch64.tar.gz.sha256",
-          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v2.6.3/ai-jail-macos-aarch64.tar.gz.sha256",
+          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v3.0.1/ai-jail-macos-aarch64.tar.gz.sha256",
           "size": 95,
           "downloads": 1
-        }
-      ]
-    },
-    {
-      "tag": "v2.6.2",
-      "name": "v2.6.2",
-      "date": "2026-10-01T21:12:41Z",
-      "url": "https://github.com/akitaonrails/ai-jail/releases/tag/v2.6.2",
-      "prerelease": false,
-      "body": "# v2.6.2\n\nA small hardening release from a defaults and flag-interaction audit, plus\nthe real fix for the `--env`-on-argv exposure (#147).\n\nBackward compatible: every pre-2.6.2 `.ai-jail` keeps working.\n\n## Fixed\n\n- **`--env` values no longer land on bwrap's argv (#147).** Previously the\n  sandbox launcher's `--setenv NAME VALUE` pairs — carrying every `--env` and\n  `--env-from-file` value — sat on bwrap's command line, readable by any\n  same-user process via `/proc/<pid>/cmdline`. ai-jail now passes all bwrap\n  options through an anonymous in-memory file (`bwrap --args FD`) on Linux, so\n  the values never appear on argv; only `--args <fd>` and the `--`-separated\n  command remain there (the command is not secret). `--secret` is still the\n  right tool for a value that must also stay out of the sandbox's own\n  environment. macOS (seatbelt) was never affected. `--dry-run` still prints\n  the full command for inspection.\n- **`--lockdown` now always isolates the network namespace, even with\n  `--network`.** The `--unshare-net` decision keyed only on whether network\n  was enabled, so the contradictory `--lockdown --network` left the net\n  namespace shared. On kernels without Landlock V4 net enforcement (ABI < 6.7)\n  that was a fail-open: lockdown is the maximum-isolation posture, so it now\n  forces `--unshare-net` regardless of `--network`. Filtered egress is\n  unaffected (it already runs with `--no-network`), and lockdown with\n  `--allow-host` still tunnels through the egress proxy as before.\n\n## Audit notes\n\n- Reviewed every capability default, lockdown gate, and flag interaction\n  against the documented security model. All 25 defaults match the spec and\n  are test-locked; the monotonic project-config merge, the network-flag\n  conflict guards (`--network`⊗`--allow-host`, `--browser`⊗`--allow-host`,\n  `--secret` requires filtered egress, `--allow-tcp-port` rejected), and the\n  lockdown gating at the mount sites are all correct.\n- Confirmed that `--no-network` combined with `--allow-host` is **not** a\n  contradiction: it composes to filtered egress (strict offline is\n  `--no-network` with no allow-hosts). This is load-bearing — the Landlock\n  wrapper itself re-execs with `--no-network --allow-host` — and is now\n  covered by a regression test so it can't silently change.\n- Added regression tests for the lockdown network-isolation fix and for the\n  browser profile's collateral defaults (`no_toolchains`, `agent_state` off).\n\n## Checksums (SHA256)\n```\n541ea6a743f710fcc7fd6bbd7542f619f8911d149616dec2dbabcba8ddbb9f00  ai-jail-linux-x86_64.tar.gz\n59fca1a95db912d41b5a1ac3e0055f82850f92b046d799626ce2480413a9bfa6  ai-jail-macos-aarch64.tar.gz\n```\n\n## Install\n```bash\nbrew tap akitaonrails/tap && brew install ai-jail\nyay -S ai-jail-bin\ncargo install --locked ai-jail\n```\n",
-      "assets": [
-        {
-          "name": "ai-jail-linux-x86_64.tar.gz",
-          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v2.6.2/ai-jail-linux-x86_64.tar.gz",
-          "size": 1598167,
-          "downloads": 255
         },
         {
-          "name": "ai-jail-linux-x86_64.tar.gz.sha256",
-          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v2.6.2/ai-jail-linux-x86_64.tar.gz.sha256",
-          "size": 94,
-          "downloads": 19
-        },
-        {
-          "name": "ai-jail-macos-aarch64.tar.gz",
-          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v2.6.2/ai-jail-macos-aarch64.tar.gz",
-          "size": 1344231,
-          "downloads": 48
-        },
-        {
-          "name": "ai-jail-macos-aarch64.tar.gz.sha256",
-          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v2.6.2/ai-jail-macos-aarch64.tar.gz.sha256",
-          "size": 95,
-          "downloads": 2
-        }
-      ]
-    },
-    {
-      "tag": "v2.6.1",
-      "name": "v2.6.1",
-      "date": "2026-10-01T20:19:10Z",
-      "url": "https://github.com/akitaonrails/ai-jail/releases/tag/v2.6.1",
-      "prerelease": false,
-      "body": "# v2.6.1\n\nA bug-fix release for the v2.6.0 agent-state default: two harnesses that\nshould have started **pre-authenticated** inside the jail did not — kimi\n(wrong credential path) and any harness launched through an `ai-memory run`\nwrapper carrying pre-harness flags. Both are fixed, and every other\nsupported harness's credential path was re-verified against the real tool.\n\nBackward compatible: every pre-2.6.1 `.ai-jail` keeps working.\n\n## Fixed\n\n- **kimi re-authenticated inside the jail (#150).** v2.6.0 mapped kimi's\n  agent-state to `~/.kimi-code`, but kimi-cli actually stores its OAuth\n  credentials and config in `~/.kimi` (`~/.kimi/credentials`,\n  `~/.kimi/config.toml`). Because agent-state only binds paths that exist on\n  the host, the wrong path meant nothing was mounted and kimi saw an empty\n  home, so it asked you to log in every session. kimi now maps to `~/.kimi`\n  (with `~/.kimi-code` kept as a legacy alias for any older install), on both\n  the Linux (bwrap) and macOS (seatbelt) backends, and `~/.kimi` is added to\n  the built-in dotdir-deny list so it stays protected under\n  `--no-private-home` unless agent-state re-exposes it.\n\n- **Harnesses launched via `ai-memory run` with pre-harness flags\n  re-authenticated (#151).** `managed_harness()` parsed only ai-memory's\n  value options, so a pre-harness wrapper flag it did not recognize — notably\n  `--jail=ssh,github,toolchains,mise`, but also `--yolo`, `--true-yolo`,\n  `--fresh`, `--no-jail`, `--no-autowire`, `--force-unlock`, and the value\n  options `--env`/`--env-file`/`--profile` — made the effective harness fall\n  back to `ai-memory`, so the real harness's agent-state (`~/.claude`, …) was\n  never mounted and it asked you to log in. The parser now recognizes those\n  pre-harness run flags (including `--jail` both bare and as `--jail=TOGGLES`)\n  while still failing closed to the outer command on any unknown or\n  incomplete pre-harness token.\n\n- **CLI usability fixes (audit).** `--agent-state`'s help still claimed\n  \"default: off\" even though it has been on by default since v2.6.0; it now\n  reads \"default: on; off under `--lockdown`; project `.ai-jail` can only\n  disable.\" And `--ro-map` (a back-compat alias for `--map`) was listed in the\n  sandbox-flag guard but had no parse arm, so it errored inconsistently —\n  \"unknown option\" before the command and \"would be passed to the child\"\n  after it. It now parses as a read-only map like `--map`. A new conformance\n  test asserts every flag in the sandbox-flag guard is actually parseable (and\n  that every boolean toggle has both `--x`/`--no-x` sides), so this class of\n  drift fails CI instead of shipping. `--allow-tcp-port`'s help also still\n  advertised it as functional though it has been rejected at launch for a\n  while (use `--allow-host`); the help now says so.\n\n- **No more doomed mise auto-install spam under the read-only mise map.**\n  ai-jail maps mise's data dir read-only, so mise could never finish an\n  auto-install of a declared-but-missing tool inside the jail — it only failed\n  noisily (`Read-only file system`) on every shim call. When mise is enabled\n  (and not under `--lockdown`), ai-jail now sets\n  `MISE_NOT_FOUND_AUTO_INSTALL=false` in the sandbox so a missing tool fails\n  once, cleanly; an explicit `--env MISE_NOT_FOUND_AUTO_INSTALL=…` still wins.\n\n## Verified\n\n- Re-confirmed, by running each tool in an isolated throwaway `$HOME` and\n  observing the paths it actually creates, that the other supported harnesses\n  map to their real credential/state directories: claude (`~/.claude` +\n  `~/.claude.json`), codex (`~/.codex`), opencode (`~/.config/opencode` +\n  `~/.local/share/opencode`), crush (`~/.local/share/crush`, within its\n  mapped set), gemini (`~/.gemini`), and grok (`~/.grok`).\n\n## Checksums (SHA256)\n```\n73496bcecba0b0d74da147628e20087ee113bd934ff1989c89e0003e73596b96  ai-jail-linux-x86_64.tar.gz\n74ecbf43d20a5426427d80fd24235997f4bd09a376ba0b985afb8b458701ba0c  ai-jail-macos-aarch64.tar.gz\n```\n\n## Install\n```bash\nbrew tap akitaonrails/tap && brew install ai-jail\nyay -S ai-jail-bin\ncargo install --locked ai-jail\n```\n",
-      "assets": [
-        {
-          "name": "ai-jail-linux-x86_64.tar.gz",
-          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v2.6.1/ai-jail-linux-x86_64.tar.gz",
-          "size": 1597305,
-          "downloads": 12
-        },
-        {
-          "name": "ai-jail-linux-x86_64.tar.gz.sha256",
-          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v2.6.1/ai-jail-linux-x86_64.tar.gz.sha256",
-          "size": 94,
+          "name": "ai-jail_3.0.1_amd64.deb",
+          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v3.0.1/ai-jail_3.0.1_amd64.deb",
+          "size": 1810990,
           "downloads": 3
         },
         {
-          "name": "ai-jail-macos-aarch64.tar.gz",
-          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v2.6.1/ai-jail-macos-aarch64.tar.gz",
-          "size": 1344201,
-          "downloads": 3
-        },
-        {
-          "name": "ai-jail-macos-aarch64.tar.gz.sha256",
-          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v2.6.1/ai-jail-macos-aarch64.tar.gz.sha256",
-          "size": 95,
+          "name": "ai-jail_3.0.1_amd64.deb.sha256",
+          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v3.0.1/ai-jail_3.0.1_amd64.deb.sha256",
+          "size": 90,
           "downloads": 2
         }
       ]
     },
     {
-      "tag": "v2.6.0",
-      "name": "v2.6.0",
-      "date": "2026-10-01T18:39:31Z",
-      "url": "https://github.com/akitaonrails/ai-jail/releases/tag/v2.6.0",
+      "tag": "v3.0.0",
+      "name": "v3.0.0",
+      "date": "2026-11-05T21:56:19Z",
+      "url": "https://github.com/akitaonrails/ai-jail/releases/tag/v3.0.0",
       "prerelease": false,
-      "body": "# v2.6.0\n\nA developer-friendliness release: AI harnesses now start **pre-authenticated**\nby default, so a plain `ai-jail <harness>` no longer makes the agent log in\nagain inside the jail. This leans into ai-jail's purpose — an accident-guard for\na trusted-but-fallible agent, not a hard-security boundary (use a disposable VM\nfor hostile code) — and the docs now say so clearly, with the full list of what\nis on by default and how to tighten it down to full `--lockdown`.\n\nBackward compatible: every pre-2.6.0 `.ai-jail` keeps working. The one behavior\nchange is the new default below, which is additive (more works out of the box)\nand monotonic (an untrusted project `.ai-jail` can only disable it).\n\n## Changed\n\n- **Agent/harness auth is ON by default** (`agent_state`, previously opt-in).\n  A plain `ai-jail <harness>` now mounts that harness's own credential/state dir\n  read-write so it starts pre-authenticated — OAuth tokens persist and refresh,\n  and the harness does not re-login each session. Covers claude (`~/.claude` +\n  `~/.claude.json`), codex (`~/.codex`), opencode, crush, kimi (`~/.kimi-code`),\n  gemini (`~/.gemini`), grok, pi, and others. `--no-agent-state` restores the\n  isolated, logged-out run; `--lockdown` always disables it (the lockdown gate is\n  folded into the capability so every mount, the Landlock wrapper, and the audit\n  record stay isolated); browser profiles disable it. Still monotonic — an\n  untrusted project `.ai-jail` may only disable it.\n\n  This reverses the former opt-in #84 stance in favor of the \"YOLO mode that\n  won't wreck anything outside the project\" goal. Read-only still does not stop a\n  compromised agent from reading its own token, so this is a deliberate\n  convenience default, not a security boundary.\n\n## Added\n\n- Pre-authenticate API-key harnesses too: when agent state is on, the invoked\n  harness's well-known API-key env var is copied from the host when set —\n  `ANTHROPIC_API_KEY` (claude), `OPENAI_API_KEY` (codex),\n  `GEMINI_API_KEY`/`GOOGLE_API_KEY` (gemini/antigravity), `XAI_API_KEY` (grok),\n  `MOONSHOT_API_KEY` (kimi). Never persisted to a saved `.ai-jail`; an explicit\n  `--env` for the same name wins.\n\n## Fixed\n\n- **macOS launch regression (#148).** v2.5.0 emitted the toolchain cache maps\n  (which use `SOURCE:DESTINATION`) on macOS, where seatbelt cannot express\n  alternate destinations — so every default macOS launch failed with \"alternate\n  map destinations are not supported.\" The toolchain cache and its default\n  registry egress are now correctly Linux-only; macOS returns to its pre-2.5.0\n  behavior. (`--no-toolchains` was the workaround.)\n- **A global read-only `--map` of the project directory no longer forces the\n  project read-only (#149).** A map whose destination is the project dir itself\n  is now emitted before the project's own read-write bind, so the working\n  directory stays writable; maps of paths _inside_ the project (e.g. `--map .git`)\n  still take precedence as before.\n- `--env` / `--env-from-file` now document that their values land on the\n  launcher's argv (`/proc/<pid>/cmdline`, readable by same-user processes, #147);\n  use `--secret KEY=host` for a secret that must stay off argv. A\n  descriptor-based fix to keep all such values off argv is tracked as a\n  follow-up.\n- **crush** agent-state now includes `~/.config/crush` and\n  `~/.local/share/crush` (its real config and provider data); `~/.crush` alone\n  was empty, so crush still re-authenticated.\n- **antigravity** is now recognized and mapped to `~/.gemini` (its OAuth lives\n  under `~/.gemini/antigravity-cli` and it shares `~/.gemini`'s Google OAuth).\n\n## Docs\n\n- Reframed the purpose across README, `docs/SECURITY.md`, and `CLAUDE.md`:\n  ai-jail prevents accidents by a trusted agent (a mistyped `rm` that would hit\n  files outside the project), it is not a defense against a motivated attacker or\n  a substitute for a VM. Added a clear \"on by default\" list and a \"turn it down /\n  lockdown levels\" progression from the friendly default to full `--lockdown`.\n\n## Checksums (SHA256)\n```\nedb3aa4e036887186382da181055a5ee1a613d61473ab7dceb95757dca06237b  ai-jail-linux-x86_64.tar.gz\n6b760233bf3b3303bd86f109cc10e841cbe844d02dbc9cf8a48ead993cf43b91  ai-jail-macos-aarch64.tar.gz\n```\n\n## Install\n```bash\nbrew tap akitaonrails/tap && brew install ai-jail\nyay -S ai-jail-bin\ncargo install --locked ai-jail\n```\n",
+      "body": "# v3.0.0\n\nai-jail 3 moves project approvals out of the checkout and adds guided setup\nfor filesystem, environment, SSH, and forge access. This is a major release\nbecause repository-local configuration is no longer an authority source after\nmigration, and a fresh known-harness profile no longer silently adopts optional\nhost access.\n\n## Breaking changes and migration\n\n- Trusted policy now lives under `$XDG_CONFIG_HOME/ai-jail` (normally\n  `~/.config/ai-jail`). Global settings use `config.toml`; project documents\n  live under `projects/` and are bound to a canonical project path. The store\n  is owner-only and hidden from the jail.\n- A writable launch automatically migrates `~/.ai-jail` after verifying the\n  external copy. A repository `.ai-jail` is treated as untrusted: ai-jail\n  imports monotonic restrictions, but drops its command and access requests.\n  SSH, GitHub, network, outside maps, and other grants require fresh approval.\n  The legacy source is removed only after the destination is durably written\n  and parsed. Exit notices show the new location and list anything that needs\n  reapproval. If the repository file was tracked, its deletion remains visible\n  in `git status`.\n- The first interactive run of a known harness opens an access checklist. A\n  first run without a terminal uses restricted defaults once and saves no\n  profile. `ai-jail configure HARNESS` requires a terminal and makes no changes\n  without one. Automation should pass every intended grant or restriction\n  explicitly.\n- A positional `COMMAND [ARGS...]` always wins over `command` in an applied\n  `[commands.<name>]` table. ai-jail emits a sanitized warning when it ignores\n  the table's command and never prints command arguments in that warning\n  (#216, reported by @duducp).\n\nRead-only operations such as `status` and `--dry-run` retain the legacy read\npath until a writable launch can migrate it. Existing CLI flags remain\naccepted. In particular, `--ssh` and `--github` still provide the old broad\nbehavior, but both are labeled OPEN.\n\n## Guided project access\n\n- `ai-jail configure HARNESS` presents the same checklist used on first run.\n  Every optional choice begins unchecked, and the final review separates\n  RESTRICTED, ALLOWED, and OPEN authority. Broad grants require typing the\n  exact word `OPEN`.\n- Read-only and read/write directory choices support terminal path completion.\n  Saved grants record the resolved path and filesystem identity; a moved,\n  replaced, or missing directory makes the launch refuse access. It does not\n  follow the new target. Credential roots and the policy store cannot be added through the\n  generic directory picker.\n- The environment picker shows variable names without showing values. Saved\n  approvals contain names only and read the current value at each launch.\n  Every non-baseline name is OPEN. A missing approved variable fails closed\n  until the variable is restored or its approval is removed.\n- The complete prompt simulations and their security consequences are in the\n  [onboarding guide](../docs/USER_GUIDE.md). The checked-in transcripts are\n  compared with production output by the test suite.\n\n## Selected-key SSH\n\n- The checklist can create a fresh SSH agent containing only selected\n  file-backed identities. Private keys and the ambient agent are not mounted.\n  Keys have a bounded lifetime and at least one destination is required.\n- ai-jail accepts a destination limit only when the system OpenSSH tools support\n  `ssh-add -h/-H` and a matching host key can be verified. Missing support,\n  missing host keys, key identity drift, and unconstrained policies refuse the\n  launch. Git uses the generated strict SSH configuration. Direct SSH on Linux\n  and macOS must use\n  `\"$AI_JAIL_SSH\" -F \"$AI_JAIL_SSH_CONFIG\" host`.\n- Native SSH cannot use the filtered HTTP CONNECT proxy, so selected-key SSH\n  also requires a separately confirmed unrestricted-network OPEN grant. This\n  opens reachability, not additional key authority. The temporary agent is\n  reaped on normal exit and handled termination; key expiry is the remaining\n  boundary after an uncatchable supervisor failure.\n\n## Repository-scoped forge access\n\n- `ai-jail forge setup`, `status`, and `remove` manage credentials outside the\n  checkout. Bindings use the forge's numeric repository ID and an exact HTTPS\n  host/path credential helper. Host CLI configuration is not mounted.\n- GitHub App setup guides the user through creating and installing an App for\n  selected repositories. Each launch mints a repository-selected installation\n  token. ai-jail attempts revocation on normal exit; token expiry is the\n  reliable boundary after a crash. The App private key stays outside the jail.\n- GitLab project tokens and repository-selected Codeberg/Forgejo or supported\n  Gitea tokens can be imported. Where the provider cannot prove that a\n  presented token has no broader authority, setup and every later summary label\n  it `OPEN · USER-ASSERTED · PERSISTENT`. Local removal stops future injection;\n  immediate server-side invalidation requires revocation in the provider UI.\n- Account requirements, provider steps, tested prompts, persistence, rotation,\n  and removal are documented in the\n  [forge guide](../docs/FORGE_AUTH.md), with links to the provider documentation.\n\n## macOS and compatibility fixes\n\n- Added `--allow-loopback-connect` for macOS tools that allocate unpredictable\n  localhost ports. It grants outbound access to every service on host loopback,\n  so it is labeled OPEN, requires trusted policy or CLI authority, and is\n  disabled by `--lockdown`. Prefer the narrower `--forward-port PORT`. The\n  option is accepted on Linux for portable policy but has no effect there\n  (#215, reported by @EnricoSignori).\n- Preserved `BWRAP_BIN` in isolated test environments so NixOS builds can use\n  the validated Nix-store bubblewrap path (#217, reported by @douglascdev;\n  fix contributed in #214 by @PedrobyJoao).\n\n## Security and compatibility notes\n\n- The new policy location prevents a jailed process from editing its own saved\n  grants for the next launch. It does not change ai-jail's threat model: this\n  remains an accident guard for trusted-but-fallible tools, not a boundary for\n  hostile code.\n- `--allow-loopback-connect`, unrestricted network, full SSH sharing, full host\n  GitHub credentials, arbitrary environment variables, and persistent forge\n  tokens whose negative authority cannot be verified are reported as OPEN.\n- Old config fields and CLI flags still parse. Repository restrictions survive\n  migration, while grants intentionally require a new user decision.\n\n## Checksums (SHA256)\n```\n0971844914533afa0b04460694490404eb666b8659691ad97f98c97e462a81a1  ai-jail-linux-x86_64.tar.gz\n86d7b16e961da64dda8f4759c6a55cbbb4e1fbfd6a0fb01408e29fd82a521e3e  ai-jail-macos-aarch64.tar.gz\nf090c1aca534028a1d6bffe7de8599550b82e53a9b477231fdd8b1fb2c14d4b3  ai-jail_3.0.0_amd64.deb\n```\n\n## Install\n```bash\nbrew tap akitaonrails/tap && brew install ai-jail\nyay -S ai-jail-bin\ncargo install --locked ai-jail\n# Debian/Ubuntu: download the .deb below, then\nsudo apt install ./ai-jail_*_amd64.deb\n```\n",
       "assets": [
         {
           "name": "ai-jail-linux-x86_64.tar.gz",
-          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v2.6.0/ai-jail-linux-x86_64.tar.gz",
-          "size": 1597285,
-          "downloads": 28
-        },
-        {
-          "name": "ai-jail-linux-x86_64.tar.gz.sha256",
-          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v2.6.0/ai-jail-linux-x86_64.tar.gz.sha256",
-          "size": 94,
+          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v3.0.0/ai-jail-linux-x86_64.tar.gz",
+          "size": 2034091,
           "downloads": 2
         },
         {
-          "name": "ai-jail-macos-aarch64.tar.gz",
-          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v2.6.0/ai-jail-macos-aarch64.tar.gz",
-          "size": 1345624,
-          "downloads": 7
-        },
-        {
-          "name": "ai-jail-macos-aarch64.tar.gz.sha256",
-          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v2.6.0/ai-jail-macos-aarch64.tar.gz.sha256",
-          "size": 95,
+          "name": "ai-jail-linux-x86_64.tar.gz.sha256",
+          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v3.0.0/ai-jail-linux-x86_64.tar.gz.sha256",
+          "size": 94,
           "downloads": 1
-        }
-      ]
-    },
-    {
-      "tag": "v2.5.0",
-      "name": "v2.5.0",
-      "date": "2026-10-01T07:02:44Z",
-      "url": "https://github.com/akitaonrails/ai-jail/releases/tag/v2.5.0",
-      "prerelease": false,
-      "body": "\nA feature release that makes real development inside the jail work: dependency\ncaches now persist across sessions, the Rust toolchain works out of the box,\npackage registries are reachable by default (filtered), common tool credentials\ncan be shared read-only on request, and `/dev/kvm` can be passed through for\nhardware virtualization. It also folds in two security fixes that were blocking\ntoolchain use.\n\nBackward compatible: every pre-2.5.0 `.ai-jail` keeps working. The new config\nkeys default to the prior behavior (except `toolchains`, which is on by default\nand additive), and all new capabilities are monotonic — an untrusted project\n`.ai-jail` can only disable them, never enable them.\n\n## Added\n\n- **Dev-toolchain cache persistence (`--toolchains` / `--no-toolchains`, on by\n  default; Linux).** ai-jail maps a persistent, jail-owned cache store at\n  `~/.local/share/ai-jail/cache/` so dependency caches survive across sessions\n  instead of being thrown away with the private home each launch. For Rust it\n  also maps the toolchain binaries read-only (`~/.cargo/bin`, `~/.rustup`) so\n  `cargo`/`rustc` resolve, and binds `~/.cargo/{registry,git}` to the jail store;\n  `~/.cargo` credentials and `config.toml` are never mapped. Other ecosystems get\n  a jail-owned cache at their default path when present on the host: `~/.cache`\n  (pip/uv, go-build, yarn, deno, coursier, crystal, zig, composer), `~/go/pkg/mod`,\n  `~/.npm`, `~/.m2/repository`, `~/.gradle/caches`, `~/.bun/install/cache`,\n  `~/.local/share/pnpm/store`. The host's real caches are never bound, so a jailed\n  build cannot poison what the host's own builds compile from. `cargo install` to\n  the global bin is unsupported in-jail (use `cargo install --root`). Disabled\n  under `--lockdown`.\n\n- **Default filtered egress to package registries.** When toolchains are on and\n  the network posture is otherwise unset, ai-jail default-allows filtered egress\n  to the registries dependency managers need (`crates.io`, `registry.npmjs.org`,\n  `registry.yarnpkg.com`, `pypi.org`, `files.pythonhosted.org`,\n  `proxy.golang.org`, `sum.golang.org`, `repo1.maven.org`, `repo.maven.apache.org`,\n  `repo.clojars.org`, `repo.packagist.org`, `github.com`, `codeload.github.com`,\n  `objects.githubusercontent.com`). Deny-by-default still holds — only those\n  hosts are reachable. It is gated on an unprivileged-network-namespace probe:\n  where netns is unavailable, the default silently stays offline rather than\n  breaking the launch. `--no-network` keeps the sandbox fully offline;\n  `--network` gives unrestricted access; browser and `--lockdown` launches never\n  trigger it; an explicit `--allow-host` keeps its fail-closed guarantee and is\n  unioned with the registries.\n\n- **Opt-in read-only credential passthrough.** `--github` (`~/.config/gh`),\n  `--aws` (`~/.aws`), `--kube` (`~/.kube`), `--gcloud` (`~/.config/gcloud`), and\n  `--docker-config` (`~/.docker/config.json`) each mount that tool's credentials\n  read-only so the tool works in the jail. All off by default and disabled under\n  `--lockdown`. This is a deliberate trust extension: read-only protects the file\n  from modification, not the credential from use — anything in the sandbox can\n  then act as you on that service — so each stays opt-in.\n\n- **`--kvm` / `--no-kvm` (Linux).** Passes `/dev/kvm` through for\n  hardware-accelerated virtualization (QEMU, Firecracker, the Android emulator).\n  Bound only when it is a character device, off by default, disabled under\n  `--lockdown`. Thanks to @thomaswiese (#143).\n\n## Fixed\n\n- **Landlock no longer blocks cross-directory `rename(2)` (`EXDEV`).** The V6\n  scope ruleset added in v2.4.0 was stacked as a separate Landlock layer that did\n  not handle `LANDLOCK_ACCESS_FS_REFER`; such a layer forbids every\n  cross-directory rename/link for the restricted process, even when the\n  filesystem layer allows it. This silently broke all Rust compilation in the\n  jail (rustc stages each output and renames it into `deps/`), `rustup`, and\n  atomic-save editors. Every stacked layer now handles and grants `Refer` on the\n  writable paths (never on read-only ones, so reparenting into or out of a\n  read-only/denied tree stays blocked).\n\n- **`--env`/`--network`/etc. after a `--` separator are forwarded to the child.**\n  The post-command flag guard scanned the whole argument vector and rejected any\n  child flag whose name collided with an ai-jail flag, even when `--` was already\n  present. The argument vector is now split on the first `--`: everything after it\n  is the command and its arguments, verbatim (and `--` is not passed to the\n  child). The ambiguous no-`--` case still errors.\n\n- **`--env-from-file` is read through a validated file descriptor.** Credential\n  files are now opened and validated on the same descriptor they are read from\n  (openat with `O_NOFOLLOW`, outside-project ancestry checked on the opened\n  directory, non-regular/FIFO refused), closing a time-of-check/time-of-use gap.\n  File and directory permissions are never changed. Thanks to @Josehbr (#146).\n\n## Notes\n\n- The default registry egress softens the strict \"network off by default\" posture\n  for the toolchain case only, and always as filtered (deny-by-default) egress,\n  never unrestricted. Use `--no-network` for a fully offline launch, or\n  `--no-toolchains` to turn off both the cache maps and the registry egress.\n- An agent that talks to its own API (for example `claude` reaching\n  `api.anthropic.com`) still needs `--network` or an explicit `--allow-host`;\n  the default egress covers package registries, not arbitrary service APIs.\n\n## Checksums (SHA256)\n```\n0735197a80f211d147d04c08c07ff139b9906d36b8d0137c974c2e8fa90a2d15  ai-jail-linux-x86_64.tar.gz\n9dfa16a3a887f780f8b12994017c3d85f2384ad082082b8db9cc63ba7c467ee1  ai-jail-macos-aarch64.tar.gz\n```\n\n## Install\n```bash\nbrew tap akitaonrails/tap && brew install ai-jail\nyay -S ai-jail-bin\ncargo install --locked ai-jail\n```\n",
-      "assets": [
-        {
-          "name": "ai-jail-linux-x86_64.tar.gz",
-          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v2.5.0/ai-jail-linux-x86_64.tar.gz",
-          "size": 1597017,
-          "downloads": 86
         },
         {
-          "name": "ai-jail-linux-x86_64.tar.gz.sha256",
-          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v2.5.0/ai-jail-linux-x86_64.tar.gz.sha256",
-          "size": 94,
+          "name": "ai-jail-macos-aarch64.tar.gz",
+          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v3.0.0/ai-jail-macos-aarch64.tar.gz",
+          "size": 1714592,
           "downloads": 5
         },
         {
-          "name": "ai-jail-macos-aarch64.tar.gz",
-          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v2.5.0/ai-jail-macos-aarch64.tar.gz",
-          "size": 1346891,
-          "downloads": 28
+          "name": "ai-jail-macos-aarch64.tar.gz.sha256",
+          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v3.0.0/ai-jail-macos-aarch64.tar.gz.sha256",
+          "size": 95,
+          "downloads": 1
         },
         {
-          "name": "ai-jail-macos-aarch64.tar.gz.sha256",
-          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v2.5.0/ai-jail-macos-aarch64.tar.gz.sha256",
-          "size": 95,
+          "name": "ai-jail_3.0.0_amd64.deb",
+          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v3.0.0/ai-jail_3.0.0_amd64.deb",
+          "size": 1752852,
+          "downloads": 1
+        },
+        {
+          "name": "ai-jail_3.0.0_amd64.deb.sha256",
+          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v3.0.0/ai-jail_3.0.0_amd64.deb.sha256",
+          "size": 90,
           "downloads": 1
         }
       ]
     },
     {
-      "tag": "v2.4.1",
-      "name": "v2.4.1",
-      "date": "2026-10-01T03:32:38Z",
-      "url": "https://github.com/akitaonrails/ai-jail/releases/tag/v2.4.1",
+      "tag": "v2.15.0",
+      "name": "v2.15.0",
+      "date": "2026-11-03T03:23:43Z",
+      "url": "https://github.com/akitaonrails/ai-jail/releases/tag/v2.15.0",
       "prerelease": false,
-      "body": "\nA fix release. mise is enabled by default and ai-jail already activates it\ninside the sandbox, but under the default private home its paths were never\nmounted, so the activation found nothing and every mise-managed tool — the\nagent executable included — vanished from `PATH`. No `.ai-jail` config field\nor CLI flag changed.\n\n## Fixed\n\n- **mise toolchains now work out of the box.** When mise is enabled, ai-jail\n  maps the mise data dir (`~/.local/share/mise`, honoring `MISE_DATA_DIR`), the\n  mise config dir (`~/.config/mise`, honoring `MISE_CONFIG_DIR`), and the\n  `mise` binary's directory **read-only automatically**. Previously the default\n  private home (which mounts only dotdirs) left `~/.local/share/mise` and the\n  `mise` binary under `~/.local/bin` invisible, so activation was skipped and a\n  mise-managed agent such as `claude` failed with\n  `executable ... not found in the host PATH`. Running the agent unsandboxed, or\n  adding the maps by hand, was the only workaround. (#113)\n\n  Only existing directories are mapped, so a host without mise is unchanged, and\n  the `mise` binary's directory is mapped only when it lives under the home tree\n  (a system `mise` is already mounted). `--no-mise` and `--lockdown` opt out —\n  both already disable mise activation, so neither maps these paths. The derived\n  paths are injected at launch after the status/`--init`/bootstrap early returns,\n  so they are never persisted into a saved `.ai-jail` nor shown as user maps in\n  `ai-jail status`.\n\n## Checksums (SHA256)\n```\n36d3cc0777a014e6227f31ff9274906ab48ef2f5861775ba9f7452b86b751540  ai-jail-linux-x86_64.tar.gz\n830786910c42e064c28c678e965d64cf0595f903a7981f4ebe52eb272ea5b3c1  ai-jail-macos-aarch64.tar.gz\n```\n\n## Install\n```bash\nbrew tap akitaonrails/tap && brew install ai-jail\nyay -S ai-jail-bin\ncargo install --locked ai-jail\n```\n",
+      "body": "# v2.15.0\n\n## Added\n\n- Added `--macos-trustd` (or `macos_trustd = true` in trusted config), an\n  opt-in that grants only the `com.apple.trustd.agent` Mach lookup so Go and\n  Security.framework TLS clients such as `gh` can verify certificates on\n  macOS without the far broader `--macos-host-ipc`. Off by default, dropped\n  under `--lockdown`, and a project `.ai-jail` cannot enable it (#210, #211).\n- Added `--allow-pty` (or `allow_pty = true`), an opt-in that lets a\n  sandboxed process open the PTY slave nodes it allocates at runtime on\n  macOS, for tools that spawn their own pseudo-terminals such as `expect`,\n  terminal multiplexers, and `xcodebuild` driving an iOS Simulator. It grants\n  every `/dev/ttys*`, so it is off by default, dropped under `--lockdown`,\n  and cannot be enabled by a project config; it is still far narrower than\n  the previous `rw_maps = [\"/dev\"]` workaround (#209).\n- Added `--allow-loopback-listen` (or `allow_loopback_listen = true`), an\n  opt-in that lets a sandboxed process bind and listen on loopback while\n  egress stays filtered on macOS, for tools that start a local `127.0.0.1`\n  server without dropping egress filtering the way `--network` would. Off by\n  default and dropped under `--lockdown` (#213).\n- Published a prebuilt Debian package (`ai-jail_<version>_amd64.deb`) with\n  each release for Debian 12+ and Ubuntu 22.04+, alongside the existing\n  tarballs. Install it with `sudo apt install ./ai-jail_<version>_amd64.deb`\n  (#212).\n\n## Fixed\n\n- On macOS, `rw_maps` / `ro_maps` entries whose target does not exist at\n  launch are no longer skipped. A Seatbelt rule does not require the path to\n  exist when the profile is compiled, so tools that create, lock, and unlink\n  a fixed-path file on every run can now be mapped narrowly instead of having\n  to expose the whole parent directory (#208).\n\nBackward compatible: every pre-2.15.0 `.ai-jail` keeps working. All three new\nmacOS capability flags are off by default and cannot be enabled by an\nuntrusted project config.\n\n## Checksums (SHA256)\n```\nd06b3cc09ee14a287f14e1d87b9cdf0bf3107bf025b6944829b5cc60227940c4  ai-jail-linux-x86_64.tar.gz\n52c3210d79d76942cb3979d23028ca5a4b02104e6608f0eb264c30de76bf53b6  ai-jail-macos-aarch64.tar.gz\nc21f39ecdefa01ed0333904edcbbf02ef786591417e80e3e99276f3a71ec3611  ai-jail_2.15.0_amd64.deb\n```\n\n## Install\n```bash\nbrew tap akitaonrails/tap && brew install ai-jail\nyay -S ai-jail-bin\ncargo install --locked ai-jail\n# Debian/Ubuntu: download the .deb below, then\nsudo apt install ./ai-jail_*_amd64.deb\n```\n",
       "assets": [
         {
           "name": "ai-jail-linux-x86_64.tar.gz",
-          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v2.4.1/ai-jail-linux-x86_64.tar.gz",
-          "size": 1584822,
-          "downloads": 11
+          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v2.15.0/ai-jail-linux-x86_64.tar.gz",
+          "size": 1669912,
+          "downloads": 240
         },
         {
           "name": "ai-jail-linux-x86_64.tar.gz.sha256",
-          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v2.4.1/ai-jail-linux-x86_64.tar.gz.sha256",
+          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v2.15.0/ai-jail-linux-x86_64.tar.gz.sha256",
           "size": 94,
-          "downloads": 1
+          "downloads": 45
         },
         {
           "name": "ai-jail-macos-aarch64.tar.gz",
-          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v2.4.1/ai-jail-macos-aarch64.tar.gz",
-          "size": 1333739,
-          "downloads": 7
+          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v2.15.0/ai-jail-macos-aarch64.tar.gz",
+          "size": 1393619,
+          "downloads": 72
         },
         {
           "name": "ai-jail-macos-aarch64.tar.gz.sha256",
-          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v2.4.1/ai-jail-macos-aarch64.tar.gz.sha256",
+          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v2.15.0/ai-jail-macos-aarch64.tar.gz.sha256",
           "size": 95,
-          "downloads": 1
+          "downloads": 2
+        },
+        {
+          "name": "ai-jail_2.15.0_amd64.deb",
+          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v2.15.0/ai-jail_2.15.0_amd64.deb",
+          "size": 1460612,
+          "downloads": 8
+        },
+        {
+          "name": "ai-jail_2.15.0_amd64.deb.sha256",
+          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v2.15.0/ai-jail_2.15.0_amd64.deb.sha256",
+          "size": 91,
+          "downloads": 2
         }
       ]
     },
     {
-      "tag": "v2.4.0",
-      "name": "v2.4.0",
-      "date": "2026-10-01T00:47:22Z",
-      "url": "https://github.com/akitaonrails/ai-jail/releases/tag/v2.4.0",
+      "tag": "v2.14.0",
+      "name": "v2.14.0",
+      "date": "2026-10-30T15:13:34Z",
+      "url": "https://github.com/akitaonrails/ai-jail/releases/tag/v2.14.0",
       "prerelease": false,
-      "body": "\nA security release. It resolves both open advisories in full and the\nrelease-blocking findings from the 2026-09-30 source audits. No `.ai-jail`\nconfig field or CLI flag changed; a couple of behaviours now fail closed where\nthey previously degraded silently (noted below).\n\n## Security\n\nCloses **GHSA-w976-gw52-hvx2** (five findings) and **GHSA-frgp-q3qc-g78p**.\n\n- **Worktree metadata can no longer bind an arbitrary host directory\n  read-write.** `--worktree` validation now requires the linked-worktree layout\n  to be genuine — the per-worktree git dir must be `<commondir>/worktrees/<name>`\n  with both paths canonicalized — instead of trusting a repository-authored\n  `commondir` file to name any existing directory. (advisory #1)\n\n- **Duplicate environment entries no longer defeat phantom-secret injection.**\n  `--secret` now resolves a bound key with the same last-wins precedence the\n  child environment uses, removes every entry for that key, and inserts one\n  placeholder. Previously a later `KEY=real` entry (e.g. a credential file plus\n  `--env KEY`) delivered the real value into the sandbox.\n\n- **A browser command from an untrusted project can no longer clear a trusted\n  `lockdown`.** The browser profile only clears lockdown when the browser was\n  chosen by trusted input (an explicit `--browser`/global profile, or a command\n  on the CLI or from a trusted layer). A `command = [\"chromium\"]` in a cloned\n  repo's `.ai-jail` keeps lockdown; run the browser from the CLI to open a\n  window. (advisory #3)\n\n- **TIOCSTI is filtered as the kernel reads it.** The seccomp rule now compares\n  the ioctl request as a 32-bit value, closing a bypass where\n  `TIOCSTI | (1 << 32)` slipped past a 64-bit comparison and still reached the\n  same terminal-injection ioctl. (advisory #2)\n\n- **Landlock now scopes abstract Unix sockets and signals (ABI V6,\n  best-effort).** This is the backstop the threat model documented but did not\n  apply: without it, `--x11`/`--network` left the host's abstract X11 socket\n  reachable and `--systemd-user` left host signalling open. Kernels below V6\n  (< 6.12) keep the existing filesystem (V3) and network (V4) enforcement\n  unchanged. (advisory GHSA-frgp-q3qc-g78p)\n\n- **macOS: terminal read/write is scoped to this run's own terminals** — the\n  allocated PTY and the caller's own `/dev/tty` — not a blanket `/dev/ttys*`\n  grant, so a sandboxed process cannot open another of your terminals by path\n  and write escape sequences to it. (advisory #4)\n\n- **macOS: `--mask`ed project paths are denied for writes as well as reads**, so\n  a file the agent cannot read cannot be blindly overwritten through the project\n  write allowance either. (advisory #5)\n\n- **The primary-screen escape filter no longer collapses on a doubled\n  introducer.** A fresh `ESC` now aborts any partial sequence and is never\n  forwarded, so `ESC ESC ]52;…` and `ESC [ ESC ]…` — which terminals collapse\n  into a single introducer — can no longer smuggle an OSC (e.g. a clipboard\n  write) past the filter.\n\n- **The proxy's test-only escape hatches are gone from release builds.**\n  `AI_JAIL_TEST_PROXY_ALLOW_PRIVATE` (SSRF guard off) and\n  `AI_JAIL_TEST_PROXY_EXTRA_ROOTS` (extra TLS root) are now compiled in only\n  under the `test-hooks` feature; a release build and `cargo install` contain\n  neither the env-var reads nor their strings, so the environment is no longer a\n  control channel over them.\n\n## Changed (fail closed)\n\n- **Overlay setup failures now abort the launch.** A missing overlay source, an\n  overlapping destination, or a storage-creation failure previously warned and\n  continued with the plain read-write project bind — silently modifying the real\n  files a user expected copy-on-write to protect. Overlay storage directories are\n  also now collision-resistant (hashed from the canonical destination).\n\n## Testing\n\n- New regression tests for each fix, including runtime seccomp coverage of the\n  TIOCSTI high-bit bypass. The filtered-egress and phantom-secret end-to-end\n  suites now require `--features test-hooks` (which enables the hatches above);\n  CI runs the suite with that feature, and the files are gated so a plain\n  `cargo test` skips rather than fails them.\n\n## Checksums (SHA256)\n```\n86a92e4524284fb7210c887655253b98e5a9349699d23c60448fde4336a89ed0  ai-jail-linux-x86_64.tar.gz\n74b94c716b8e73080824397c99079ca27e4c88f3713bbc8f9954a527d66d2da1  ai-jail-macos-aarch64.tar.gz\n```\n\n## Install\n```bash\nbrew tap akitaonrails/tap && brew install ai-jail\nyay -S ai-jail-bin\ncargo install --locked ai-jail\n```\n",
+      "body": "# v2.14.0\n\n## Added\n\n- Added opt-in interactive approval for filtered egress on Linux with\n  `--prompt-hosts`, or `prompt_hosts = true` in trusted global config. When a\n  sandboxed command requests an unlisted host, ai-jail presents an Allow/Deny\n  desktop notification and keeps the decision in memory for that launch only.\n  DNS answers are pinned between approval and connection; forbidden address\n  classes are rejected without prompting, while private, unique-local, and\n  carrier-grade NAT answers are clearly identified before approval. Missing,\n  dismissed, timed-out, or failed prompts deny the connection. Project config\n  cannot enable the capability, and lockdown disables it (#206).\n\n## Fixed\n\n- Restored the `(jail)` marker after mise activation so mise-managed launchers\n  continue to detect that they are running inside ai-jail (#207).\n\n## Security\n\n- Sanitized command labels shown in host-approval notifications so untrusted\n  project command names cannot inject markup or control characters into the\n  authorization UI (#206).\n\nBackward compatible: every pre-2.14.0 `.ai-jail` keeps working. Interactive\nhost approval is off by default.\n\n## Checksums (SHA256)\n```\n307fc486b8cad0138b8d8835dad5a522403dd7085d09665d0f619b34c42cafb3  ai-jail-linux-x86_64.tar.gz\na01ab8e1e9686f511f19e5c8da24b711caace2a219e4603fe2ec5b106ddf9671  ai-jail-macos-aarch64.tar.gz\n```\n\n## Install\n```bash\nbrew tap akitaonrails/tap && brew install ai-jail\nyay -S ai-jail-bin\ncargo install --locked ai-jail\n```\n",
       "assets": [
         {
           "name": "ai-jail-linux-x86_64.tar.gz",
-          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v2.4.0/ai-jail-linux-x86_64.tar.gz",
-          "size": 1583590,
+          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v2.14.0/ai-jail-linux-x86_64.tar.gz",
+          "size": 1666360,
+          "downloads": 208
+        },
+        {
+          "name": "ai-jail-linux-x86_64.tar.gz.sha256",
+          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v2.14.0/ai-jail-linux-x86_64.tar.gz.sha256",
+          "size": 94,
+          "downloads": 22
+        },
+        {
+          "name": "ai-jail-macos-aarch64.tar.gz",
+          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v2.14.0/ai-jail-macos-aarch64.tar.gz",
+          "size": 1391952,
+          "downloads": 74
+        },
+        {
+          "name": "ai-jail-macos-aarch64.tar.gz.sha256",
+          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v2.14.0/ai-jail-macos-aarch64.tar.gz.sha256",
+          "size": 95,
+          "downloads": 3
+        }
+      ]
+    },
+    {
+      "tag": "v2.13.1",
+      "name": "v2.13.1",
+      "date": "2026-10-29T21:32:54Z",
+      "url": "https://github.com/akitaonrails/ai-jail/releases/tag/v2.13.1",
+      "prerelease": false,
+      "body": "# v2.13.1\n\nA maintenance release fixing command selection, environment precedence,\nmount ordering, concurrent audit logging, and HTTP request framing.\n\nBackward compatible: every pre-2.13.1 `.ai-jail` keeps working.\n\n## Fixed\n\n- Preserved an explicit CLI command when a trusted project config also defines\n  `command`, keeping the documented CLI → project → global precedence (#199).\n- Made repeated environment overrides consistently use the last effective\n  value, including phantom-secret resolution and absent host variables (#200).\n- Preserved nested same-path maps when an alternate-source ancestor would\n  otherwise replace their contents (#201).\n- Resolved relative command paths, relative `PATH` entries, and empty `PATH`\n  components against the project working directory (#202).\n- Discovered command installation paths using the child's effective `PATH`,\n  including `--env` and `--env-from-file`, without weakening lockdown (#203).\n- Serialized audit-log tail refresh and append operations across concurrent\n  processes so the hash chain and sequence numbers remain intact (#204).\n- Limited phantom-credential HTTP framing inspection to the request headers,\n  ignoring binary or header-like body bytes read in the same socket chunk\n  (#205).\n\n## Internal\n\n- Bumped `rustls` 0.23.45 → 0.23.46 (Dependabot, #198). Transitive dependency\n  of the filtered-egress proxy's TLS stack; version + checksum only, no API or\n  behavior change.\n\n## Checksums (SHA256)\n```\nbc9776c644cd9d08ada0cf2a407d27cefc6bf9a5c83ddfa3886d4e3cec74f813  ai-jail-linux-x86_64.tar.gz\n10d74d4aa58a386a6e93ce2ff2448302fc1555644a00f91a7c081af3084dab1b  ai-jail-macos-aarch64.tar.gz\n```\n\n## Install\n```bash\nbrew tap akitaonrails/tap && brew install ai-jail\nyay -S ai-jail-bin\ncargo install --locked ai-jail\n```\n",
+      "assets": [
+        {
+          "name": "ai-jail-linux-x86_64.tar.gz",
+          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v2.13.1/ai-jail-linux-x86_64.tar.gz",
+          "size": 1658182,
+          "downloads": 102
+        },
+        {
+          "name": "ai-jail-linux-x86_64.tar.gz.sha256",
+          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v2.13.1/ai-jail-linux-x86_64.tar.gz.sha256",
+          "size": 94,
+          "downloads": 9
+        },
+        {
+          "name": "ai-jail-macos-aarch64.tar.gz",
+          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v2.13.1/ai-jail-macos-aarch64.tar.gz",
+          "size": 1384184,
+          "downloads": 24
+        },
+        {
+          "name": "ai-jail-macos-aarch64.tar.gz.sha256",
+          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v2.13.1/ai-jail-macos-aarch64.tar.gz.sha256",
+          "size": 95,
+          "downloads": 3
+        }
+      ]
+    },
+    {
+      "tag": "v2.13.0",
+      "name": "v2.13.0",
+      "date": "2026-10-28T04:48:45Z",
+      "url": "https://github.com/akitaonrails/ai-jail/releases/tag/v2.13.0",
+      "prerelease": false,
+      "body": "# v2.13.0\n\n## Added\n\n- **`--publish-port PORT` — the reverse of `--forward-port`, on Linux.** A web\n  UI or dev server started inside the jail listens on the sandbox's own\n  loopback, which the host cannot reach, and `--network` would turn off the\n  whole network fence just to open one port. `--publish-port 4096`\n  (repeatable, or `publish_ports = [...]` in the global config) has the\n  supervisor listen on the host's `127.0.0.1:4096` (never `0.0.0.0`) and\n  relay each connection, over a per-launch Unix socket and a non-dumpable\n  in-sandbox bridge, to the sandbox's own `127.0.0.1:4096` (falling back to\n  `[::1]`). The private network namespace stays in place: filtered egress,\n  `--allow-private-host` and `--audit-log` keep applying to everything else.\n  Under `--lockdown` the jailed service may bind the published port and no\n  other. Trusted capability, exactly like forwards: CLI or global config\n  only (project `.ai-jail` can only shrink the list), ports below 1024\n  refused, cannot combine with `--network` or a forward of the same port,\n  never written by auto-save or `--init`, refused on macOS. Thanks to\n  @ohmer1 (#197, closes #195).\n\n## Fixed\n\n- **A file map for a symlinked path no longer fails the launch** (#196).\n  Since v2.11.0's parent-first mount ordering, a map like\n  `~/.local/bin/claude` (a versioned-installer symlink) landed after the\n  auto-mapped `~/.local/bin` and bwrap refused to \"mount on symlink\n  destination\", failing the whole launch — a regression from 2.10.x. A\n  same-path map already covered by an ancestor's same-kind bind is now\n  recognized as redundant and dropped, restoring the 2.10 behavior while\n  keeping the nested-map fix from #183.\n\n- **UTF-8-encoded C1 controls are dropped like their raw 8-bit forms**\n  (remaining hardening note from GHSA-v2fr-83mr-f9cg). The terminal output\n  filter passed `c2 80..=c2 9f` (U+0080..=U+009F) through as multi-byte\n  character data, which a terminal that honours UTF-8 C1 would act on. The\n  lead byte is now held back until its continuation decides: C1 pairs are\n  dropped, legitimate characters and the banner block glyphs forward\n  intact, truncated sequences emit the held lead as lone data.\n\n## Security\n\n- **An untrusted project `.ai-jail` that selects a known harness command now\n  triggers a launch-time security warning** (answer to GHSA-v2fr-83mr-f9cg,\n  open question A). A repository-supplied `command = [\"claude\"]` still gets\n  the harness defaults — state dir mounted read-write, API key forwarded,\n  API host allowed — because saved-command resume relies on it, but the\n  launch now says so explicitly and names both ways to take the choice back\n  (remove `command` from the project config, or list the directory in the\n  global `trust_project_config`). Documented in docs/SECURITY.md.\n\nBackward compatible: every pre-2.13.0 `.ai-jail` keeps working. Security\nadvisories GHSA-v2fr-83mr-f9cg and GHSA-2gq6-9rhj-xrg4 are published with\nthis release.\n\n## Checksums (SHA256)\n```\n49f5b40c1ea8be8f31db251dbde94625ca6a8c74ebbe37f3a5895ea0491b0cf2  ai-jail-linux-x86_64.tar.gz\nea463f17c81caf530dcf780df833039c5914f33bf74b2abc6985cb2f8f6a3309  ai-jail-macos-aarch64.tar.gz\n```\n\n## Install\n```bash\nbrew tap akitaonrails/tap && brew install ai-jail\nyay -S ai-jail-bin\ncargo install --locked ai-jail\n```\n",
+      "assets": [
+        {
+          "name": "ai-jail-linux-x86_64.tar.gz",
+          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v2.13.0/ai-jail-linux-x86_64.tar.gz",
+          "size": 1655378,
+          "downloads": 165
+        },
+        {
+          "name": "ai-jail-linux-x86_64.tar.gz.sha256",
+          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v2.13.0/ai-jail-linux-x86_64.tar.gz.sha256",
+          "size": 94,
+          "downloads": 12
+        },
+        {
+          "name": "ai-jail-macos-aarch64.tar.gz",
+          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v2.13.0/ai-jail-macos-aarch64.tar.gz",
+          "size": 1380913,
+          "downloads": 55
+        },
+        {
+          "name": "ai-jail-macos-aarch64.tar.gz.sha256",
+          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v2.13.0/ai-jail-macos-aarch64.tar.gz.sha256",
+          "size": 95,
+          "downloads": 4
+        }
+      ]
+    },
+    {
+      "tag": "v2.12.0",
+      "name": "v2.12.0",
+      "date": "2026-10-25T15:44:44Z",
+      "url": "https://github.com/akitaonrails/ai-jail/releases/tag/v2.12.0",
+      "prerelease": false,
+      "body": "# v2.12.0\n\nA feature release for macOS: headless Chromium — and with it Playwright — can\nrun inside the jail.\n\nBackward compatible: every pre-2.12.0 `.ai-jail` keeps working.\n\n## Added\n\n- **`--macos-chromium` lets headless Chromium start on macOS (#194, closes\n  #193).** Chromium's browser process registers a bootstrap service named\n  `<bundle id>.MachPortRendezvousServer.<pid>` and its child processes look\n  it up to receive their ports; the default profile denies the registration,\n  so the browser died with SIGTRAP right at startup, and Playwright with it.\n  `--macos-host-ipc` could not help: it grants every lookup but no\n  `mach-register`. The new opt-in adds exactly two rules — `mach-register`\n  and `mach-lookup`, both scoped to the `*.MachPortRendezvousServer.<pid>`\n  name pattern — and nothing else. Every other host service stays denied:\n  the reporter verified rule by rule that launchservicesd, pasteboard,\n  windowserver, dock, tccd and the rest are not needed. Off by default,\n  trusted-only (an untrusted project `.ai-jail` cannot enable it), dropped\n  under `--lockdown`, and covered by a `sandbox-exec` profile-compilation\n  test so a malformed regex can never take every launch down. Thanks\n  @zanlucathiago, who traced the denial through `log show` and landed the\n  minimal fix.\n\n## Notes\n\n- `--publish-port` (#195) — the mirror of `--forward-port`, exposing a\n  jailed web UI on the host's loopback without `--network` — has been\n  design-endorsed with the full invariant list; a contributor PR is the\n  agreed path, like `--forward-port` before it.\n\n## Checksums (SHA256)\n```\n6448139214f75dc43584ba439a887f7fd0e53ddab31b0bb475a1d84e079aa754  ai-jail-linux-x86_64.tar.gz\n45d94f6a768d9b60484e24771cc76f07a22b9f0ac655bb4f79b9e4b789b18c59  ai-jail-macos-aarch64.tar.gz\n```\n\n## Install\n```bash\nbrew tap akitaonrails/tap && brew install ai-jail\nyay -S ai-jail-bin\ncargo install --locked ai-jail\n```\n",
+      "assets": [
+        {
+          "name": "ai-jail-linux-x86_64.tar.gz",
+          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v2.12.0/ai-jail-linux-x86_64.tar.gz",
+          "size": 1643958,
+          "downloads": 214
+        },
+        {
+          "name": "ai-jail-linux-x86_64.tar.gz.sha256",
+          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v2.12.0/ai-jail-linux-x86_64.tar.gz.sha256",
+          "size": 94,
+          "downloads": 22
+        },
+        {
+          "name": "ai-jail-macos-aarch64.tar.gz",
+          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v2.12.0/ai-jail-macos-aarch64.tar.gz",
+          "size": 1376626,
+          "downloads": 75
+        },
+        {
+          "name": "ai-jail-macos-aarch64.tar.gz.sha256",
+          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v2.12.0/ai-jail-macos-aarch64.tar.gz.sha256",
+          "size": 95,
+          "downloads": 6
+        }
+      ]
+    },
+    {
+      "tag": "v2.11.2",
+      "name": "v2.11.2",
+      "date": "2026-10-22T20:18:09Z",
+      "url": "https://github.com/akitaonrails/ai-jail/releases/tag/v2.11.2",
+      "prerelease": false,
+      "body": "# v2.11.2\n\nA compatibility fix release for macOS credential and browser launches,\nAntigravity conversation resume, and side-effect-free dry runs.\n\nBackward compatible: every pre-2.11.2 `.ai-jail` keeps working.\n\n## Fixed\n\n- **macOS credential flags now outrank built-in private-home denies (#187).**\n  `--aws`, `--kube`, `--gcloud`, and the other read-only credential grants are\n  readable again while remaining read-only. Nested grants such as\n  `--docker-config` are emitted after their parent-directory deny so the\n  selected file wins without exposing the rest of `~/.docker`.\n\n- **Direct Antigravity aliases resume existing conversations (#189).** `agy`\n  and `antigravity-cli` now resolve to the same command scope as\n  `antigravity`, so direct launches receive Antigravity's complete\n  `~/.gemini` state. Mapping only the conversation's `brain/` directory was\n  insufficient because the CLI also needs its databases and metadata.\n\n- **Native browser profiles start correctly on macOS (#191).** Hard Chromium\n  and Firefox profiles now live inside the validated per-launch scratch\n  directory instead of inaccessible `/tmp`, are removed when the browser\n  exits, and the selected native `.app` bundle is readable so its packaged\n  libraries and resources can load. Other applications remain hidden.\n\n- **Dry runs no longer create audit or macOS session storage (#190).**\n  `--dry-run --audit-log` does not create history, and rendering a macOS\n  profile no longer creates its session directory or browser state. Real\n  launches still prepare the required storage before starting the child.\n\n## Testing\n\n- Made proxy-sensitive tests hermetic when the invoking shell exports\n  `http_proxy`, `https_proxy`, `all_proxy`, or `no_proxy` (PR #188).\n\n## Checksums (SHA256)\n```\n7deebaef0bf195485ed3b8b93a23deea50edc1d34989b0e2960be4f88b3f9fc6  ai-jail-linux-x86_64.tar.gz\n9c02a4570a34c35a9c9ff75d895b71ed99e0e3ce567a6c2cac1d64b17ffa68f0  ai-jail-macos-aarch64.tar.gz\n```\n\n## Install\n```bash\nbrew tap akitaonrails/tap && brew install ai-jail\nyay -S ai-jail-bin\ncargo install --locked ai-jail\n```\n",
+      "assets": [
+        {
+          "name": "ai-jail-linux-x86_64.tar.gz",
+          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v2.11.2/ai-jail-linux-x86_64.tar.gz",
+          "size": 1641785,
+          "downloads": 218
+        },
+        {
+          "name": "ai-jail-linux-x86_64.tar.gz.sha256",
+          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v2.11.2/ai-jail-linux-x86_64.tar.gz.sha256",
+          "size": 94,
           "downloads": 16
         },
         {
-          "name": "ai-jail-linux-x86_64.tar.gz.sha256",
-          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v2.4.0/ai-jail-linux-x86_64.tar.gz.sha256",
-          "size": 94,
-          "downloads": 1
-        },
-        {
           "name": "ai-jail-macos-aarch64.tar.gz",
-          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v2.4.0/ai-jail-macos-aarch64.tar.gz",
-          "size": 1333682,
-          "downloads": 4
+          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v2.11.2/ai-jail-macos-aarch64.tar.gz",
+          "size": 1375357,
+          "downloads": 55
         },
         {
           "name": "ai-jail-macos-aarch64.tar.gz.sha256",
-          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v2.4.0/ai-jail-macos-aarch64.tar.gz.sha256",
+          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v2.11.2/ai-jail-macos-aarch64.tar.gz.sha256",
           "size": 95,
-          "downloads": 1
+          "downloads": 4
+        }
+      ]
+    },
+    {
+      "tag": "v2.11.1",
+      "name": "v2.11.1",
+      "date": "2026-10-21T04:40:50Z",
+      "url": "https://github.com/akitaonrails/ai-jail/releases/tag/v2.11.1",
+      "prerelease": false,
+      "body": "# v2.11.1\n\nA fix release: jailed programs can set the window title again, and `--dry-run`\nno longer writes to the host.\n\nBackward compatible: every pre-2.11.1 `.ai-jail` keeps working.\n\n## Fixed\n\n- **Window titles work without `--terminal-passthrough` (#184).** Since the\n  OSC allowlist moved behind that opt-in, a jailed program could not set the\n  window title at all: `ai-jail claude` kept the launch title instead of\n  \"✳ Claude Code\", and opencode's tab never updated. Titles (OSC 0/1/2) now\n  pass by default on both screens — rebuilt by ai-jail from printable text\n  only: valid UTF-8, at most 1024 bytes, no control characters, emitted as a\n  fresh `ESC ] N ; text BEL`. The child's raw sequence bytes never reach the\n  terminal. Everything else stays behind the opt-in exactly as before:\n  clipboard read and write (OSC 52), the color and capability queries, and\n  the title _report_ (`CSI 21 t`), so a title cannot be read back into the\n  child's input. Thanks @diogochaves.\n\n- **`--dry-run` no longer creates host directories (#185).** A dry run ran\n  the same mount discovery as a launch, and discovery created what some\n  mounts needed: `--browser=soft` created\n  `~/.local/share/ai-jail/browsers/<browser>`, and `--overlay-map` created\n  the project's `.ai-jail-overlays/<name>/{upper,work}` plus its\n  `.gitignore`. Discovery now distinguishes a launch from a dry run: the\n  printed command is unchanged, existing overlay storage is still validated\n  (including the symlink refusals), and a real launch creates everything as\n  before. Thanks @diogochaves.\n\n## Documentation\n\n- **The capability table now has a Browser profile row (#186).** Chromium,\n  Chrome and Brave run with `--no-sandbox` under `--browser`, so ai-jail is\n  the only boundary between a web page and what the browser can reach: the\n  profile (`soft` keeps cookies and logins), the project directory, and the\n  network when `--network` is on. ai-jail passes no such flag to Firefox or\n  LibreWolf. Thanks @diogochaves.\n\n## Checksums (SHA256)\n```\ne4702b646765e1ad1c18c0b7bb333946b74c0909378c78977e1375cf3b8f95eb  ai-jail-linux-x86_64.tar.gz\n73e4b7c73b815eb51d3970a2146304705d96959355f14026261763731cb772a6  ai-jail-macos-aarch64.tar.gz\n```\n\n## Install\n```bash\nbrew tap akitaonrails/tap && brew install ai-jail\nyay -S ai-jail-bin\ncargo install --locked ai-jail\n```\n",
+      "assets": [
+        {
+          "name": "ai-jail-linux-x86_64.tar.gz",
+          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v2.11.1/ai-jail-linux-x86_64.tar.gz",
+          "size": 1640237,
+          "downloads": 163
+        },
+        {
+          "name": "ai-jail-linux-x86_64.tar.gz.sha256",
+          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v2.11.1/ai-jail-linux-x86_64.tar.gz.sha256",
+          "size": 94,
+          "downloads": 15
+        },
+        {
+          "name": "ai-jail-macos-aarch64.tar.gz",
+          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v2.11.1/ai-jail-macos-aarch64.tar.gz",
+          "size": 1372363,
+          "downloads": 52
+        },
+        {
+          "name": "ai-jail-macos-aarch64.tar.gz.sha256",
+          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v2.11.1/ai-jail-macos-aarch64.tar.gz.sha256",
+          "size": 95,
+          "downloads": 4
+        }
+      ]
+    },
+    {
+      "tag": "v2.11.0",
+      "name": "v2.11.0",
+      "date": "2026-10-20T16:38:16Z",
+      "url": "https://github.com/akitaonrails/ai-jail/releases/tag/v2.11.0",
+      "prerelease": false,
+      "body": "# v2.11.0\n\nA network-focused release: filtered egress can now reach a self-hosted service\non a private network, plus fixes for shadowed nested mounts and Antigravity\nharness recognition.\n\nBackward compatible: every pre-2.11.0 `.ai-jail` keeps working.\n\n## Added\n\n- **`--allow-private-host HOST` reaches a self-hosted service on a private\n  network.** Like `--allow-host`, but the named host (and its subdomains) may\n  also resolve to RFC1918, ULA, or carrier-grade NAT addresses — a\n  self-hosted GitLab, a internal registry, a LAN-only CI endpoint. Loopback,\n  link-local, multicast, unspecified, and cloud-metadata addresses stay\n  denied for everyone, and the grant is trusted-only: CLI and global config\n  (`allow_private_hosts = [...]`, including `[commands.<name>]` tables). An\n  untrusted project `.ai-jail` cannot add entries, and auto-save and `--init`\n  never write them. Entries count as filtered egress on their own, compose\n  with `--lockdown`, and appear in the audit log like any allowed host.\n\n## Fixed\n\n- **Nested extra maps are no longer shadowed by their own ancestor (#183).**\n  bwrap gives the later mount precedence, and user maps were emitted in list\n  order: a `--rw-map ~/.cache/deno` listed ahead of the auto-injected\n  toolchain cache map for `~/.cache` was silently mounted _under_ it — never\n  visible inside the sandbox, with Landlock then skipping its path as not\n  found. Extra mounts are now ordered parents-first by destination depth, so\n  a nested child always wins regardless of insertion order. Thanks @wtf9880.\n\n- **`ai-memory run agy` recognizes Antigravity (#182).** The `agy`,\n  `antigravity`, and `antigravity-cli` names now map to the existing\n  `antigravity` agent entry, so `~/.gemini` (its OAuth home) is mounted and\n  the `agy` executable in `~/.local/bin` is discovered under private home.\n  Previously the effective harness fell back to `ai-memory`: re-login on\n  every launch, and no executable discovery. Thanks @JrRenato.\n\n- **Filtered egress handles local and private-network services correctly.**\n  `no_proxy` now names loopback whenever the sandbox's loopback is isolated\n  from the host's (or a `--forward-port` deliberately exposes it), so local\n  clients that honor the variable stop sending loopback traffic into the\n  proxy, where it was refused; on macOS, where the network stack is shared,\n  an inherited exclusion must not route around the proxy, and loopback stays\n  named only when a forward is active.\n\n## Documentation\n\n- **Linux masks and denies pin the file's inode** (GHSA-2gq6-9rhj-xrg4):\n  replacing a masked path on the host while the sandbox runs — `mv` of a temp\n  file over it, which is what `sed -i` and many editors' saves do, or\n  delete-and-recreate — drops the rule for the running sandbox. Writing in\n  place keeps it, and the jailed process cannot trigger the replacement\n  itself. Keep a secret you will edit inside a masked directory, or restart\n  the sandbox after saving. macOS matches by path and is not affected.\n\n- Test suites now share `tests/common` helpers (PR #178), and the docs\n  received a repository-wide formatting pass.\n\n## Checksums (SHA256)\n```\n5676895c1eb921fafa22fcb9736ab3e8fbe1e9c0e4d321639a2a26e48b64a4fd  ai-jail-linux-x86_64.tar.gz\nb093c17271f3826c6088ed438a1217811a2af3391b53435d3199df953119b135  ai-jail-macos-aarch64.tar.gz\n```\n\n## Install\n```bash\nbrew tap akitaonrails/tap && brew install ai-jail\nyay -S ai-jail-bin\ncargo install --locked ai-jail\n```\n",
+      "assets": [
+        {
+          "name": "ai-jail-linux-x86_64.tar.gz",
+          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v2.11.0/ai-jail-linux-x86_64.tar.gz",
+          "size": 1640575,
+          "downloads": 74
+        },
+        {
+          "name": "ai-jail-linux-x86_64.tar.gz.sha256",
+          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v2.11.0/ai-jail-linux-x86_64.tar.gz.sha256",
+          "size": 94,
+          "downloads": 9
+        },
+        {
+          "name": "ai-jail-macos-aarch64.tar.gz",
+          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v2.11.0/ai-jail-macos-aarch64.tar.gz",
+          "size": 1373128,
+          "downloads": 27
+        },
+        {
+          "name": "ai-jail-macos-aarch64.tar.gz.sha256",
+          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v2.11.0/ai-jail-macos-aarch64.tar.gz.sha256",
+          "size": 95,
+          "downloads": 3
         }
       ]
     }

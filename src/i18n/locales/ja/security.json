@@ -20,10 +20,10 @@
         "text": "ホームディレクトリと、その中の認証情報。エージェントには新しい空のホームが渡されるので、<code>~/.ssh</code>も<code>~/.aws</code>も中には存在しません。"
       },
       {
-        "text": "シェルにある秘密情報。環境変数は小さな許可リストに絞られるので、exportしたトークンは外に残ります。唯一の例外は起動したハーネス自身のAPIキー、たとえばClaudeの<code>ANTHROPIC_API_KEY</code>で、ログイン情報と一緒にデフォルトでコピーされます。<code>--no-agent-state</code>で止められます。"
+        "text": "シェルにある秘密情報。環境変数は小さな許可リストに絞られるので、exportしたトークンは外に残ります。開発者向けプリセット（または<code>--agent-state</code>）では、起動したハーネス自身のAPIキーがログイン情報と一緒にコピーされ、<code>--no-agent-state</code>で止められます。<code>ai-jail configure</code>で承認した変数名はディスク上に名前だけを保存し、秘密の値は決して保存しません。"
       },
       {
-        "text": "ネットワーク。閉じていますが、フィルタ付きプロキシを通る例外が2つあります。ツールチェーンが有効なとき（Linuxのデフォルト）の短いパッケージレジストリ一覧と、<a class=\"link\" href=\"/install/#first\">既知のエージェント</a>自身のAPIホスト（両プラットフォーム）です。テレメトリのホストは閉じたままです。<code>--no-network</code>は両方を閉じます。"
+        "text": "ネットワーク。閉じていますが、フィルタ付きプロキシを通る例外が2つあります。Linuxでツールチェーンが有効なときの短いパッケージレジストリ一覧と、<a class=\"link\" href=\"/install/#first\">既知のエージェント</a>自身のAPIホスト（両プラットフォーム）です。テレメトリのホストは閉じたままです。<code>--no-network</code>は両方を閉じます。"
       },
       {
         "text": "ホストの共有メモリ、ディスプレイサーバー、クリップボード。エージェントの出力はフィルターを通り、クリップボード操作やターミナルへの問い合わせのシーケンスはそこで落とされます。"
@@ -32,7 +32,7 @@
         "text": "ターミナルへの入力。Linuxでは、キー入力を偽装する<code>TIOCSTI</code>の呼び出しをブロックします。macOSでは、ターミナルの制御を、ai-jailがその実行用に作ったターミナル1つに限定します。"
       },
       {
-        "text": "ジェイル自身のルール。リポジトリ内の<code>.ai-jail</code>ファイルは信頼されず、サンドボックスを厳しくはできても、緩めることはできません。"
+        "text": "ジェイル自身のルール。保存されたポリシーはチェックアウト外の<code>~/.config/ai-jail</code>配下に置かれ、所有者のみアクセス可能でサンドボックスからは隠されているため、ジェイル内のプロセスが次回の実行に向けて自分の権限を書き換えることはできません。リポジトリ内の従来の<code>.ai-jail</code>ファイルはサンドボックスを厳しくはできても、開けることはできません。"
       }
     ],
     "link": "各層がどう実現しているか"
@@ -46,10 +46,10 @@
       "title": "あなたのデータにとっての意味",
       "items": [
         "プロジェクト内の秘密情報。リポジトリ内の<code>.env</code>ファイルは、マスクしない限り読めます。<a class=\"link\" href=\"/configure/#secrets\">ファイルをマスクする方法を見る</a>。",
-        "マスクの対象は、サンドボックスの起動時に存在するパスだけです。セッション中に後から作られた秘密情報のファイルは隠されません。",
-        "許可したホストは丸ごと信頼されます。<code>--allow-host</code>で<code>github.com</code>を許可すると、エージェントはそこにある、あなたのもの以外のリポジトリにもpushできます。",
+        "マスクの対象はサンドボックスの起動時に存在するパスだけで、Linuxではファイルのマスクは書き込み可能なチェックアウト内の既存のinodeに対してバインドされます。ジェイル内のプロセスがそのパスをunlinkまたはrenameで置き換えた場合、元のホストの秘密情報は隠されたままですが、チェックアウト内の置き換え後のパスはマスクされません。本物の秘密情報はチェックアウトの外に置き、<code>--env-from-file</code>または<code>--secret</code>で注入してください。",
+        "許可したホストは丸ごと信頼されます。<code>--allow-host</code>で<code>github.com</code>を許可すると、エージェントはあなたの認証情報が許すどのリポジトリにもpushできます。リポジトリ限定のアクセス権にするには、<code>ai-jail forge setup</code>を使ってください。",
         "<code>--network</code>はネットワーク全体を開けるので、エージェントが読めるものは、プロジェクトも含めて何でも外へ送れます。",
-        "ai-jailはエージェント自身のログイン情報をデフォルトで読み書き可能でマウントするので、騙されたエージェントは起動中ずっとそれを使えます。プロジェクトはこれを利便性とのトレードオフとして明記しています。<code>--no-agent-state</code>を付けるとログアウト状態での実行になります。",
+        "開発者向けプリセット（または<code>--agent-state</code>）では、ai-jailはエージェント自身のログイン情報を読み書き可能でマウントするので、騙されたエージェントは起動中ずっとそれを使えます。<code>--no-agent-state</code>または<code>Fully closed</code>プリセットならログアウト状態での実行になります。",
         "ホスト側のgitは、書き込み可能なプロジェクトの<code>.git/</code>を信頼します。<code>.git/config</code>に書かれたプログラム（<code>core.fsmonitor</code>や<code>core.pager</code>など）や<code>.git/hooks/</code>に置かれたプログラムは、次にホストで該当するgitコマンドが動いたとき、サンドボックスの外であなたとして実行されます。<code>core.fsmonitor</code>なら素の<code>git status</code>で十分で、エディタがバックグラウンドで実行するものでも起き、<code>git diff</code>には何も出ません。<code>--lockdown</code>はプロジェクトを読み取り専用にしてこれを閉じ、<code>--map .git</code>は通常の実行でもリポジトリを読み取り専用に保ちますが、中からコミットはできなくなります。様子のおかしかったセッションのあとは、ホストでgitを動かす前に、普通のファイル操作ツールで<code>.git/config</code>を読み、<code>.git/hooks</code>の中身を確かめてください。<code>git config --list</code>自体が設定されたページャーを起動します。",
         "<code>--mask</code>と<code>--deny-path</code>が変えるのは、サンドボックスから見えるものだけです。サンドボックスの外でエージェントの代わりに動くものは本物のファイルを読みます。<code>--docker</code>下のDockerデーモン、マップしたソケット経由で届くMCPサーバー、<code>--forward-port</code>の先のサービスがそれです。"
       ]
@@ -65,8 +65,8 @@
         "フィルタ付き外向き通信はTCPのみです。UDPはないので、UDPが必要なプログラムは動きませんし、UDP経由で漏れることもありません。",
         "<code>--allow-host</code>使用時のDNS。Linuxではサンドボックス内の名前解決が失敗するので、DNSによる外への経路はありません。macOSではシステムのリゾルバに柵がかからないので、低帯域のDNSチャネルが残ります。Anthropicが自社のsandbox-runtimeについて記載しているのと同じ隙間です。",
         "プロキシには、各接続のホスト、ポート、タイミングが見えます。その中を流れるものは両端の間にとどまります。<a class=\"link\" href=\"/how-it-works/#network\">フィルタ付き外向き通信の仕組み</a>。",
-        "ファントム認証情報は、信頼の置き場所をai-jail自身に移します。<code>--secret</code>を使うと、結び付けたホストへのリクエストは、本物の鍵を入れるためにai-jailを平文で通り、出ていくときに再び暗号化されます。ほかのすべてのホストへのトンネルは不透明なままです。対象は、そのホストに向けてプロキシへ平文のHTTPを送れるクライアントだけです。",
-        "<code>--github</code>、<code>--aws</code>、<code>--kube</code>、<code>--gcloud</code>、<code>--docker-config</code>で渡した認証情報。読み取り専用はファイルの変更を防ぐだけで、認証情報の使用は防げません。サンドボックス内の何でも、その認証情報が有効な限り、あなたとしてそのサービスを操作できます。",
+        "ファントム認証情報は、信頼の置き場所をai-jail自身に移します。<code>--secret</code>を使うと、結び付けた公開ホストまたは承認済みプライベートホストへのリクエストは、本物の鍵を入れるためにai-jailを平文で通り、出ていくときに再び暗号化されます。ほかのすべてのホストへのトンネルは不透明なままです。対象は、そのホストに向けてプロキシへ平文のHTTPを送れるクライアントだけです。",
+        "<code>--github</code>、<code>--aws</code>、<code>--kube</code>、<code>--gcloud</code>、<code>--docker-config</code>で渡した認証情報。読み取り専用はファイルの変更を防ぐだけで、認証情報の使用は防げません。サンドボックス内の何でも、その認証情報が有効な限り、あなたとしてそのサービスを操作できます。GitHubでは、ホストのトークンをさらす代わりに、<code>ai-jail forge setup github-app</code>で起動ごとに短命なリポジトリ限定インストレーショントークンを発行できます。",
         "macOSの<code>sandbox-exec</code>はAppleが非推奨にしており、Linuxの隔離と同等ではありません。<a class=\"link\" href=\"/how-it-works/\">macOSでの違いを見る</a>。"
       ]
     },
@@ -78,7 +78,7 @@
   "switches": {
     "title": "壁に穴を開けるスイッチ",
     "expand": "すべてのスイッチと影響を表示",
-    "lede": "以下はすべて、有効にするまでは無効です。例外はデフォルトで有効な2つのスイッチ、Linuxでの<code>--toolchains</code>と、全環境での<code>--agent-state</code>です。ほとんどは、エージェントに実際のアクセスを与えます。<a class=\"link\" href=\"/configure/#switches\">設定方法は設定のページにあります</a>。",
+    "lede": "以下はすべて、未設定の非対話実行では無効ですが、Linuxでの<code>--toolchains</code>と<code>--agent-state</code>は対話型の<code>For developers</code>プリセットで最初から選ばれています。広い権限はTUIで<code>OPEN</code>と表示され、確認を求めます。<a class=\"link\" href=\"/configure/#switches\">設定方法は設定のページにあります</a>。",
     "head": {
       "flag": "スイッチ",
       "gives": "サンドボックス内のものにできるようになること"
@@ -86,17 +86,17 @@
     "rows": [
       "読めるものをすべて、どこへでも送れる。通信に制限はありません。デフォルトは既知のエージェント自身のAPIホストと、Linuxではパッケージレジストリだけを許可し、<code>--allow-host</code>がより厳密な代替です。",
       "指定したホストとそのサブドメインだけに、組み込みのプロキシ経由のTCPで届く。指定した各ホストは丸ごと信頼されます。あなたのリストはエージェント自身のAPIホストに足されます。リストと一緒に<code>--no-network</code>を渡すと、そのリストだけになります。",
-      "ホストのループバックにあるサービス1つを丸ごと使える。そのポートのMCPサーバー、エディタのソケット、データベースが受け付けるものなら何でもエージェントは要求でき、許可リストも検査も監査の記録もありません。ホストのほかのポートはすべて閉じたままです。Linuxのみで、<code>--network</code>との併用は拒否されます。",
-      "Linuxではデフォルトで有効。ツールチェーンを動かします。<code>~/.cargo/bin</code>と<code>~/.rustup</code>を読み取り専用で見せ、ジェイル専用の依存キャッシュを<code>~/.local/share/ai-jail/cache/</code>に置いて実行をまたいで保持し、パッケージレジストリへのフィルタ付き外向き通信を許可します。ホスト自身のキャッシュは決してマウントしません。<code>--lockdown</code>下と<code>--no-toolchains</code>で無効になります。",
+      "LinuxとmacOSで、ホストのループバックにあるサービス1つを丸ごと使える。そのポートのMCPサーバー、エディタのソケット、データベースが受け付けるものなら何でもエージェントは要求でき、許可リストも検査も監査の記録もありません。ホストのほかのポートはすべて閉じたままです。<code>--network</code>との併用は拒否されます。",
+      "Linuxの開発者向けプリセットで選択済み。ツールチェーンを動かします。<code>~/.cargo/bin</code>と<code>~/.rustup</code>を読み取り専用で見せ、ジェイル専用の依存キャッシュを<code>~/.local/share/ai-jail/cache/</code>に置いて実行をまたいで保持し、パッケージレジストリへのフィルタ付き外向き通信を許可します。ホスト自身のキャッシュは決してマウントしません。<code>--lockdown</code>下と<code>--no-toolchains</code>で無効になります。",
       "何も増えません。そのキーの本物の値はサンドボックスに入りません。エージェントにはプレースホルダーが見え、プロキシは本物の値を、結び付けた1つのホストへの平文HTTPのリクエストにだけ差し替えます。ai-jail自身のプロセスには、そのリクエストが平文で見えます。",
       "何も増えません。このスイッチは何も弱めず、起動ごとに1行を、サンドボックスの外にあるモード0600のファイルに書くだけです。エージェントがそれを見ることはありません。",
-      "Dockerデーモンを通じて、ホストのrootとして振る舞う。",
+      "DockerまたはPodmanデーモンを通じて、ホストのrootとして振る舞う。",
       "カーネルの仮想化インターフェース<code>/dev/kvm</code>を開き、QEMU、Firecracker、Androidエミュレータをハードウェアの速度で動かします。Linuxのみ。ゲストはサンドボックスのネットワークしか使えず、<code>/dev/net/tun</code>は渡しません。",
       "ほかのX11ウィンドウのキー入力を記録し、スクリーンショットを撮る。",
       "systemdのユーザーマネージャーに、ホスト上でサービスを動かすよう依頼する。",
-      "シェルの環境全体を、秘密情報も含めて読む。APIキーなら、<a class=\"link\" href=\"/configure/#secrets\"><code>--env-from-file</code></a>で代わりにファイル1つを渡せます。",
-      "デフォルトで有効。エージェントの保存済みのログイン情報、たとえばClaudeの<code>~/.claude</code>やDevinの<code>~/.local/share/devin</code>と<code>~/.config/devin</code>を読み書き可能でマウントし、シェルに設定されていればそのAPIキーもコピーするので、ログイン済みで起動します。サンドボックス内のものは何でも、起動中ずっとその認証情報を使えます。<code>--no-agent-state</code>なら隔離されたログアウト状態での実行になり、<code>--lockdown</code>では無効です。",
-      "GitHubであなたとして振る舞う。<code>gh</code>の設定ディレクトリは読み取り専用でマウントされ、有効なgithub.comのトークンはホスト側のキーリングから読まれて、その起動の間だけ<code>GH_TOKEN</code>として転送されます。コマンドラインにもディスクにも載りません。読み取り専用が守るのはファイルで、トークンは有効な間ずっと使えます。",
+      "シェルの環境全体を、秘密情報も含めて読む。<code>ai-jail configure</code>で特定の変数名だけを承認するか、<a class=\"link\" href=\"/configure/#secrets\"><code>--env-from-file</code></a>でファイル1つを渡す方法を優先してください。",
+      "開発者向けプリセットで選択済み。エージェントの保存済みのログイン情報、たとえばClaudeの<code>~/.claude</code>やDevinの<code>~/.local/share/devin</code>と<code>~/.config/devin</code>を読み書き可能でマウントし、シェルに設定されていればそのAPIキーもコピーするので、ログイン済みで起動します。サンドボックス内のものは何でも、起動中ずっとその認証情報を使えます。<code>--no-agent-state</code>なら隔離されたログアウト状態での実行になり、<code>--lockdown</code>では無効です。",
+      "すべてのGitHubリポジトリと組織にまたがってあなたとして振る舞う。<code>gh</code>の設定ディレクトリは読み取り専用でマウントされ、有効なgithub.comのトークンはメモリ上のファイルを通じて<code>GH_TOKEN</code>として転送されます。単一リポジトリへのアクセスには、代わりに<code>ai-jail forge setup github-app</code>を使ってください。",
       "<code>~/.aws</code>で、あなたとしてAWSを操作します。マウントは読み取り専用です。",
       "<code>~/.kube</code>にあるすべてのクラスタを、あなたとして操作します。マウントは読み取り専用です。",
       "<code>~/.config/gcloud</code>で、あなたとしてGoogle Cloudを操作します。マウントは読み取り専用です。",
@@ -110,14 +110,14 @@
     "lede": "指定より弱い状態で黙って起動するサンドボックスは、エラーで止まるサンドボックスより危険です。次の場合、ai-jailは停止します。",
     "items": [
       "設定ファイルが存在するのに、不正であるか読めない場合。",
-      "プロジェクトの<code>.ai-jail</code>がシンボリックリンクである場合。グローバルの<code>~/.ai-jail</code>がシンボリックリンクなら、リンク先が、あなたが所有し、ほかの誰も書き込めず、プロジェクトの外にある通常ファイルのときだけたどります。",
+      "リポジトリの<code>.ai-jail</code>がシンボリックリンクである場合、または外部の設定ファイルやラッパーの要求ファイルがシンボリックリンク、ハードリンク、他人の所有、あるいはグループ・全体書き込み可能である場合。",
       "<code>--lockdown</code>の指定時に、カーネル側のファイルシステムルールであるLandlockがない、部分的にしか使えない、または適用に失敗した場合。<code>--lockdown --no-landlock</code>も拒否されます。",
       "<code>--allow-tcp-port</code>を指定した場合。このインターフェースではUDPを制限できないため、フラグは互換性のために受け付けますが、起動は失敗し、エラーは<code>--allow-host</code>を案内します。",
       "<code>--network</code>と<code>--allow-host</code>、または<code>--browser</code>と<code>--allow-host</code>を同時に指定した場合。両者は矛盾するので、ai-jailは起動を拒否します。",
-      "<code>--forward-port</code>と<code>--network</code>を同時に指定した場合（ホストのループバックにはすでに届きます）、Linux以外、ポート0や1024未満のポート（サンドボックスの中でバインドできません）。グローバルファイルのベーステーブルに<code>forward_ports</code>があると、ブラウザ起動とmacOSでの起動のたびに最初の2つに当たります。",
+      "ホストのループバックがすでに共有されている<code>--network</code>と一緒に<code>--forward-port</code>または<code>--publish-port</code>を指定した場合、およびサンドボックスがバインドできないポート0や1024未満のポートを指定した場合。",
       "<code>--env-from-file</code>のファイルが、シンボリックリンクである、グループや全員に読める、ほかの人の所有である、またはプロジェクトの中にある場合。",
       "<code>BWRAP_BIN</code>が、root以外の誰かが差し替えられたかもしれないbubblewrapバイナリを指している場合。警告を出して無視し、信頼できるbubblewrapがなければ起動は失敗します。",
-      "オーバーレイを用意できない場合。ソースがない、宛先が別のマップと重なる、ストレージの作成に失敗する、のいずれかです。2.4からは、実ファイルをそのまま読み書きでバインドする形に落とさず、起動を中止します。"
+      "保存されたディレクトリマウント、SSH鍵、またはforgeバインディングのファイルシステムinodeやリポジトリ識別情報が承認時から変化している場合、あるいは承認済みの環境変数が起動時に未設定である場合。"
     ],
     "counter": {
       "title": "警告だけで済ませる場合",
@@ -140,27 +140,22 @@
     ],
     "audit": {
       "title": "公開の場での監査",
-      "text": "1.0の前に、プロジェクトは<a class=\"link\" href=\"https://github.com/akitaonrails/ai-jail/blob/master/docs/AUDIT_1.0_SECURITY.md\">自分で監査</a>し、報告書を公開しました。{date}には、2.3.0に対する独立した2つのソースコード監査が、比較と修正計画とともにリポジトリで公開されました。<a class=\"link\" href=\"https://github.com/akitaonrails/ai-jail/blob/master/docs/SECURITY_AUDIT_2026-09-30.md\">監査A</a>はヘッダーに記載のとおりAIモデルが実施したもので、もう1つが<a class=\"link\" href=\"https://github.com/akitaonrails/ai-jail/blob/master/docs/SECURITY_AUDIT_2026-09-30_B.md\">監査B</a>です。この2つからGitHubのアドバイザリ<a class=\"link\" href=\"https://github.com/akitaonrails/ai-jail/security/advisories/GHSA-w976-gw52-hvx2\">GHSA-w976-gw52-hvx2</a>と<a class=\"link\" href=\"https://github.com/akitaonrails/ai-jail/security/advisories/GHSA-frgp-q3qc-g78p\">GHSA-frgp-q3qc-g78p</a>が生まれ、どちらも2.4.0で回帰テスト付きで解決済みです。第三者機関がai-jailを監査したことはありません。これがあなたにとって意味すること：ai-jailは実行から何かを取り去るだけで、あなたが有効にしていないものは何も足しません。ai-jailにバグがあれば壁に隙間ができますが、その隙間の向こうにいるエージェントが持てるのは、せいぜいai-jailなしで持っていたものまでです。"
+      "text": "1.0の前に、プロジェクトは<a class=\"link\" href=\"https://github.com/akitaonrails/ai-jail/blob/master/docs/AUDIT_1.0_SECURITY.md\">自分で監査</a>し、報告書を公開しました。{date}には、2.3.0に対する独立した2つのソースコード監査が、比較と修正計画とともにリポジトリで公開されました。<a class=\"link\" href=\"https://github.com/akitaonrails/ai-jail/blob/master/docs/SECURITY_AUDIT_2026-09-30.md\">監査A</a>はヘッダーに記載のとおりAIモデルが実施したもので、もう1つが<a class=\"link\" href=\"https://github.com/akitaonrails/ai-jail/blob/master/docs/SECURITY_AUDIT_2026-09-30_B.md\">監査B</a>です。この2つからGitHubのアドバイザリ<a class=\"link\" href=\"https://github.com/akitaonrails/ai-jail/security/advisories/GHSA-w976-gw52-hvx2\">GHSA-w976-gw52-hvx2</a>と<a class=\"link\" href=\"https://github.com/akitaonrails/ai-jail/security/advisories/GHSA-frgp-q3qc-g78p\">GHSA-frgp-q3qc-g78p</a>が生まれ、どちらも2.4.0で回帰テスト付きで解決済みです。さらに2件のアドバイザリ、<a class=\"link\" href=\"https://github.com/akitaonrails/ai-jail/security/advisories/GHSA-v2fr-83mr-f9cg\">GHSA-v2fr-83mr-f9cg</a>と<a class=\"link\" href=\"https://github.com/akitaonrails/ai-jail/security/advisories/GHSA-2gq6-9rhj-xrg4\">GHSA-2gq6-9rhj-xrg4</a>が2.11.0と2.13.0で解決されました。第三者機関がai-jailを監査したことはありません。"
     },
     "fixes": {
       "title": "最近のセキュリティ修正",
       "items": [
-        "2.9.0：<code>--x11</code>だけでX11を通します。以前は<code>--display</code>なしでは黙って何もしませんでした。",
-        "2.9.0：自動保存は、信頼されない読み込みが拒否するオプトインをプロジェクトファイルに書かなくなり、保存したファイルが次の実行で警告を出すことはなくなりました。",
-        "2.9.0：macOSで、CodexがSeatbelt下で再び起動します。setuidのホストの<code>ps</code>の代わりに専用の<code>ps</code>シムを使います。",
-        "2.8.0：macOSで、seatbeltプロファイルがClaude CodeのKeychainログインを保ち、Codexの制御ソケットを許可するので、どちらもログイン済みで起動します。",
-        "2.8.0：ランチャーからのカーソル位置の問い合わせに仮想ターミナルが応答するので、ランチャーが止まらなくなりました。",
-        "2.6.2：<code>--lockdown</code>は、<code>--network</code>を付けても常にネットワーク名前空間を隔離します。以前は、この矛盾した組み合わせで名前空間が共有のままでした。",
-        "2.6.2：<code>--env</code>と<code>--env-from-file</code>の値は、あなたの権限で動くどのプロセスからも読めるランチャーのコマンドラインに置かれなくなりました。メモリ上のファイル経由で渡されます。",
-        "2.4.0：リポジトリのworktreeメタデータで、ホストの任意のディレクトリを読み書きでバインドできなくなりました。",
-        "2.4.0：環境変数の重複エントリで、<code>--secret</code>のキーの実際の値がサンドボックスに入ることはなくなりました。",
-        "2.4.0：信頼されていないプロジェクトの<code>.ai-jail</code>にあるブラウザコマンドで、ロックダウンが解除されることはなくなりました。",
-        "2.4.0：<code>TIOCSTI</code>をカーネルと同じ32ビットで比較するので、上位ビットを立てた変種がseccompを通らなくなりました。",
-        "2.4.0：カーネル6.12以降では、Landlockが抽象Unixソケットとシグナルを囲います。",
-        "2.4.0：macOS：ターミナルへのアクセスを、この実行自身のターミナルだけに絞りました。<code>/dev/ttys*</code>全体ではありません。",
-        "2.4.0：macOS：<code>--mask</code>したパスは、読み取りに加えて書き込みも拒否されます。",
-        "2.4.0：出力フィルタが二重のESCで崩れなくなりました。崩れると、クリップボードへの書き込みをすり抜けさせることができました。",
-        "2.4.0：プロキシのテスト用の抜け道は、リリースビルドから取り除かれています。"
+        "3.2.0：対話型TUIがアクセス一覧から直接保存するようになり、確認内容と保存されるポリシーのずれをなくすとともに、<code>OPEN</code>権限でのCancel優先の確認ダイアログと起動直前のforgeバインディング検証を維持しました。",
+        "3.1.0：モノクロでも判別できる<code>ALLOWED</code>、<code>CLOSED</code>、<code>OPEN</code>ラベルを備えた永続化対応のRatatuiオンボーディングおよび<code>configure</code> UI、値を表示・保存しない環境変数名ピッカー、inode検証付きのディレクトリブラウザ、明示的なDocker/Podmanソケット検出を追加しました。",
+        "3.0.1：<code>ai-memory</code>などのラッパーが権限自体を付与せずにアクセス権を要求できるよう、フェイルクローズなラッパー連携規約（<code>--harness</code>、<code>--request-file</code>、<code>capabilities --json</code>、<code>status --json</code>）を追加しました。",
+        "3.0.0：信頼されるポリシーをチェックアウト外の<code>~/.config/ai-jail</code>に移しました。リポジトリ内の<code>.ai-jail</code>ファイルは移行時に単調な制限のみを追加します。リポジトリ限定の<code>ai-jail forge</code>トークンと接続先制限付きの選択鍵SSHを追加しました。",
+        "2.15.0：範囲を絞ったmacOSのオプトイン（<code>--macos-trustd</code>、<code>--allow-pty</code>、<code>--allow-loopback-listen</code>）を追加し、起動時に存在しないマップ対象パスに対するSeatbeltルールを保持するようにしました。",
+        "2.14.0：DNS応答のピン留めとサニタイズされた通知ラベルを備えた、オプトインのLinuxデスクトップ承認プロンプト（<code>--prompt-hosts</code>）を追加しました。",
+        "2.13.0：Linuxで<code>--publish-port</code>を追加し、ターミナル出力フィルタでUTF-8エンコードされたC1制御シーケンスを除去し、信頼されないプロジェクトファイルが既知のハーネスを選択したときに警告を出すようにしました（<a class=\"link\" href=\"https://github.com/akitaonrails/ai-jail/security/advisories/GHSA-v2fr-83mr-f9cg\">GHSA-v2fr-83mr-f9cg</a>）。",
+        "2.11.0：ターミナルの制御シーケンスフィルタリング、親優先のマウント順序、監査ログのロックを強化し、マスクされたパスに対するLinuxのinodeバインド動作を文書化しました（<a class=\"link\" href=\"https://github.com/akitaonrails/ai-jail/security/advisories/GHSA-2gq6-9rhj-xrg4\">GHSA-2gq6-9rhj-xrg4</a>）。",
+        "2.9.0：<code>--x11</code>単独でX11を通し、自動保存が信頼されないオプトインをプロジェクトファイルに書かないようにし、macOSのCodexで専用の<code>ps</code>シムを使うようにしました。",
+        "2.6.2：<code>--lockdown</code>は<code>--network</code>と併用しても常にネットワーク名前空間を隔離し、<code>--env</code>の値はランチャーのコマンドラインではなくメモリ上のファイル経由で渡すようにしました。",
+        "2.4.0：worktreeのマウント、ファントムシークレットの優先順位、32ビットの<code>TIOCSTI</code>判定、Landlock V6の抽象ソケット制限にまたがる<a class=\"link\" href=\"https://github.com/akitaonrails/ai-jail/security/advisories/GHSA-w976-gw52-hvx2\">GHSA-w976-gw52-hvx2</a>と<a class=\"link\" href=\"https://github.com/akitaonrails/ai-jail/security/advisories/GHSA-frgp-q3qc-g78p\">GHSA-frgp-q3qc-g78p</a>を修正しました。"
       ]
     },
     "release": {
@@ -170,7 +165,7 @@
         "GitHub ActionはすべてコミットSHAで固定され、使えるactionは許可リストで制限されています。",
         "ビルドには、固定したRustツールチェーンと<code>--locked</code>の依存を使います。",
         "macOSのバイナリは署名され、Appleの公証を受けています。",
-        "各アーカイブにはSHA-256のチェックサムが付き、公開ジョブがそれをもう一度確認します。"
+        "各アーカイブと<code>.deb</code>パッケージにはSHA-256のチェックサムが付き、公開ジョブがそれをもう一度確認します。"
       ]
     },
     "missing": {
@@ -207,7 +202,7 @@
       },
       {
         "q": "監査は受けていますか？",
-        "a": "公開の場で行われています。1.0の前にはプロジェクト自身が監査し、2026年9月には2.3.0に対する独立した2つのソースコード監査がリポジトリで公開されました。そこから出た2件のアドバイザリは2.4.0で解決済みです。第三者機関による監査は受けていません。コードはGPL 3.0で公開されており、脆弱性の非公開での報告を歓迎します。"
+        "a": "公開の場で行われています。1.0の前にはプロジェクト自身が監査し、2026年9月には2.3.0に対する独立した2つのソースコード監査がリポジトリで公開されました。公開されたアドバイザリは2.4.0、2.11.0、2.13.0で回帰テスト付きで解決済みです。第三者機関による監査は受けていません。コードはGPL 3.0で公開されており、脆弱性の非公開での報告を歓迎します。"
       }
     ]
   },

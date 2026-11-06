@@ -64,6 +64,70 @@
     "blocked": "Fora de alcance",
     "optin": "Desligado até você pedir"
   },
+  "tui": {
+    "title": "Configuração guiada no terminal, zero flags para decorar",
+    "lede": "Rode um agente conhecido no terminal e o ai-jail abre uma tela única de configuração na primeira execução. Você revisa os presets, escolhe nomes de variáveis de ambiente ou diretórios visualmente e salva direto da visão geral. Reabra quando quiser com ai-jail configure.",
+    "ctaInstall": "Veja o passo a passo da primeira execução",
+    "ctaConfigure": "Navegue por todas as opções",
+    "keysLabel": "Atalhos de teclado",
+    "compare": {
+      "visual": {
+        "badge": "TUI interativa",
+        "title": "Revise e alterne acessos visualmente",
+        "text": "A primeira execução interativa de <code>ai-jail claude</code> abre a tela de configuração com o preset <code>For developers</code> pré-selecionado. Cada item é rotulado como <code>ALLOWED</code>, <code>CLOSED</code> ou <code>OPEN</code>, com notas diretas sobre o que libera e o que continua bloqueado. Rode <code>ai-jail configure claude</code> quando quiser para ajustar.",
+        "cmd": "ai-jail claude  # ou: ai-jail configure claude"
+      },
+      "cli": {
+        "badge": "Prévia ao vivo da CLI",
+        "title": "Não decore flags, ou copie tudo com uma tecla",
+        "text": "Você não precisa procurar combinações longas de flags na mão. Conforme alterna as escolhas na TUI, a barra <code>CLI from defaults</code> na parte inferior monta o menor comando seguro para o shell em relação aos padrões embutidos. Aperte <code>y</code> na tela principal para copiar para scripts ou CI.",
+        "cmd": "ai-jail --map /data --env AWS_REGION -- claude"
+      }
+    },
+    "keys": [
+      { "key": "←/→", "label": "presets" },
+      { "key": "Space", "label": "alternar" },
+      { "key": "e", "label": "vars de ambiente" },
+      { "key": "d", "label": "diretórios" },
+      { "key": "y", "label": "copiar CLI" },
+      { "key": "s", "label": "salvar" }
+    ],
+    "screens": [
+      {
+        "tab": "1. Visão geral de acesso",
+        "title": "Uma tela só para presets, escolhas de acesso e salvamento",
+        "alt": "A tela interativa de configuração no terminal do ai-jail para o Claude Code mostrando os presets no topo, escolhas de acesso com selos ALLOWED, OPEN e CLOSED à esquerda, detalhes de segurança em linguagem simples à direita e a barra CLI from defaults ao vivo na parte inferior.",
+        "caption": "Visualize <code>Fully closed</code>, <code>For developers</code> ou <code>Mostly open</code> com as setas antes de aplicar. <code>Save configuration</code> grava suas escolhas direto dessa visão geral em <code>~/.config/ai-jail/projects/</code>, fora do repositório.",
+        "points": [
+          "<strong>Rótulos francos de autoridade:</strong> Liberações restritas dizem <code>ALLOWED</code>, fronteiras preservadas dizem <code>✓ CLOSED</code> e autoridade ampla no host diz <code>! OPEN</code> com uma confirmação que começa em Cancel.",
+          "<strong>Painel sempre ativo:</strong> Mostra as proteções de base que permanecem ativas em toda execução, incluindo a montagem de leitura e escrita do projeto, os segredos mascarados e o diretório home oculto.",
+          "<strong>Barra de CLI ao vivo:</strong> Mostra o equivalente exato em flags enquanto você navega e copia para o clipboard quando você aperta <code>y</code>."
+        ]
+      },
+      {
+        "tab": "2. Seletor de ambiente",
+        "title": "Nomes de variáveis pesquisáveis, valores secretos nunca exibidos nem salvos",
+        "alt": "A tela seletora de variáveis de ambiente do ai-jail mostrando um filtro de busca ao vivo, nomes de variáveis do shell do host à esquerda, nomes aprovados à direita e uma prévia de segurança explicando que apenas os nomes são gravados.",
+        "caption": "Aperte <code>e</code> ou selecione <code>Environment variables</code> para abrir o seletor pesquisável. Você pode filtrar as variáveis do seu shell pelo nome ou digitar um nome novo para repassar nas próximas inicializações.",
+        "points": [
+          "<strong>Só os nomes em disco:</strong> Os perfis salvos registram os nomes das variáveis aprovadas e leem o valor atual a cada inicialização. Valores secretos nunca aparecem na interface nem vão parar em arquivos de configuração.",
+          "<strong>Aprovação explícita:</strong> Cada variável fora da base é marcada como <code>OPEN</code> e pede confirmação antes de salvar.",
+          "<strong>Falha fechando se faltar:</strong> Se uma variável aprovada não estiver definida numa execução futura, o ai-jail para e avisa em vez de iniciar configurado pela metade."
+        ]
+      },
+      {
+        "tab": "3. Navegador de diretórios",
+        "title": "Navegue por pastas extras e alterne entre somente leitura ou leitura e escrita com uma tecla",
+        "alt": "O navegador de acesso a diretórios do ai-jail mostrando um filtro de caminho ao vivo, diretórios navegáveis do host à esquerda, diretórios selecionados com selos READ-ONLY e READ-WRITE à direita e uma prévia de segurança.",
+        "caption": "Aperte <code>d</code> ou selecione <code>Directory access</code> para expor bibliotecas compartilhadas, datasets ou repositórios vizinhos fora do projeto sem escrever flags de montagem na mão.",
+        "points": [
+          "<strong>Troca de modo em uma tecla:</strong> Aperte <code>Space</code> para adicionar um diretório e <code>m</code> para alternar entre <code>READ-ONLY</code> e <code>READ-WRITE</code>.",
+          "<strong>Montagens fixadas por inode:</strong> As permissões salvas registram o caminho canônico e a identidade no sistema de arquivos. Se o alvo for movido ou trocado depois, a inicialização recusa o acesso.",
+          "<strong>Raízes protegidas continuam bloqueadas:</strong> Diretórios de credenciais como <code>~/.ssh</code>, <code>~/.aws</code> e o próprio store de políticas não podem ser adicionados pelo navegador genérico."
+        ]
+      }
+    ]
+  },
   "next": {
     "title": "Continue lendo"
   },
