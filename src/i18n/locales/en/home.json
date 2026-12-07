@@ -42,7 +42,7 @@
       },
       {
         "title": "Open what the task needs",
-        "text": "On the first interactive run, ai-jail opens a visual terminal setup with the <code>For developers</code> preset preselected so Claude Code, Codex, Gemini, Grok and Devin start logged in and reach their API host. Reopen <code>ai-jail configure</code> anytime, or pass flags such as <code>--allow-host</code> and <code>--network</code> directly."
+        "text": "On the first interactive run, ai-jail opens a visual terminal setup with the <code>For developers</code> preset preselected so Claude Code, Codex, Gemini, Antigravity, Grok and Devin start logged in and reach their API host. Reopen <code>ai-jail configure</code> anytime, or pass flags such as <code>--allow-host</code> and <code>--network</code> directly."
       }
     ]
   },

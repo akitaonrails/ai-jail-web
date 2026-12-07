@@ -22,7 +22,7 @@
       },
       {
         "title": "信頼されるストア<code>~/.config/ai-jail</code>",
-        "text": "リポジトリの外に置かれ、所有者のみアクセス可能（0700/0600）でジェイルからは隠されているため、サンドボックス内のプロセスが次回の実行に向けて自分の権限を書き換えることはできません。<code>config.toml</code>にはグローバルのデフォルトと<code>[commands.&lt;name&gt;]</code>テーブルが入り、<code>projects/&lt;id&gt;.toml</code>にはTUIで保存したプロジェクト別の選択が入ります。"
+        "text": "リポジトリの外に置かれ、所有者のみアクセス可能（0700/0600）でジェイルからは隠されているため、サンドボックス内のプロセスが次回の実行に向けて自分の権限を書き換えることはできません。<code>config.toml</code>にはグローバルのデフォルト、<code>[commands.&lt;name&gt;]</code>テーブル、再利用可能な<code>[profiles.&lt;name&gt;]</code>テーブルが入り、<code>projects/&lt;id&gt;.toml</code>にはTUIで保存したプロジェクト別の選択が入ります。"
       },
       {
         "title": "コマンドラインのフラグ",
@@ -61,7 +61,7 @@
             "text": "ネットワーク全体。エージェントが読めるものは何でも外に送れます。必要なホストが少数なら、<code>--allow-host</code>のほうが厳密です。どちらのフラグもなければ、サンドボックスが届くのは<a class=\"link\" href=\"/install/#first\">既知のエージェント自身のAPIホスト</a>と、Linuxではツールチェーンがプロキシ経由で開ける<a class=\"link\" href=\"#toolchains\">パッケージレジストリ</a>だけです。<code>--no-network</code>はその両方を閉じます。"
           },
           {
-            "text": "サンドボックスは、指定した公開ホストとそのサブドメインにだけ、ai-jail組み込みのプロキシ経由のTCPで届きます。繰り返し指定できます。リストはデフォルトに足されるので、既知のエージェントは自身のAPIホストを保ちます。<code>--network</code>や<code>--browser</code>とは併用できず、信頼されないプロジェクトファイルはリストを縮めることしかできません。"
+            "text": "サンドボックスは、指定した公開ホストとそのサブドメインにだけ、ai-jail組み込みのプロキシ経由のTCPで届きます。ホスト名だけを指定するとポート<code>443</code>と<code>80</code>が開き、<code>HOST:PORT</code>（例：<code>github.com:22</code>）と書くとそのポート1つだけが開きます。繰り返し指定できます。リストはデフォルトに足されるので、既知のエージェントは自身のAPIホストを保ちます。<code>--network</code>や<code>--browser</code>とは併用できず、信頼されないプロジェクトファイルはリストを縮めることしかできません。"
           },
           {
             "text": "<code>--allow-host</code>と同様ですが、セルフホスト型のGitLab、Gitea、社内レジストリ向けに、指定したホストがプライベート、内部、またはtailnetのアドレス（RFC 1918、RFC 4193ユニークローカル、RFC 6598キャリアグレードNAT）に解決されることも許可します。ループバック、リンクローカル、クラウドメタデータのアドレスはブロックされたままです。"
@@ -175,10 +175,16 @@
             "text": "独立したブラウザプロファイル。<code>hard</code>（デフォルト）は検証済みの起動別スクラッチディレクトリを使って実行をまたいで何も残さず、<code>soft</code>は<code>~/.local/share/ai-jail/browsers</code>の下にプロファイルを残します。"
           },
           {
+            "text": "対話型PTY内のテーマ対応プログラムが、背景色（OSC 11）、DA1のターミナル識別、Mode 2031のライト/ダークライブ通知を問い合わせられるようにします。クリップボードへのアクセスと無関係なターミナルへの問い合わせはブロックされたままです。デフォルトでは無効で、生のターミナルパススルーとは別個に機能します。"
+          },
+          {
             "text": "範囲を絞った<code>*.MachPortRendezvousServer.&lt;pid&gt;</code>のMach登録・検索ルールだけを追加することで、macOS上でヘッドレスのChromiumやPlaywrightを起動できるようにします。ほかのすべてのホストデスクトップサービスは拒否されたままです。<code>--lockdown</code>下では無効です。"
           },
           {
             "text": "macOSで<code>com.apple.trustd.agent</code>のMach検索のみを許可し、広範な<code>--macos-host-ipc</code>スイッチを使わずに<code>gh</code>などのGoおよびSecurity.frameworkのTLSクライアントが証明書を検証できるようにします。<code>--lockdown</code>下では無効です。"
+          },
+          {
+            "text": "macOSで広範なホストIPCを開けずにネイティブのテキストや画像のコピー＆ペースト（<code>pbcopy</code>を含む）を行うため、<code>com.apple.pasteboard.1</code>と<code>com.apple.lsd.mapdb</code>のMach検索だけを許可します。クリップボードの中身はコピーしたパスワードやトークンを含むホストのデータであるため、ジェイルの中のものは何でも読み取りや書き換えができます。<code>--lockdown</code>下では無効です。"
           },
           {
             "text": "<code>expect</code>、ターミナルマルチプレクサ、iOSシミュレータを動かす<code>xcodebuild</code>など、自前で擬似ターミナルを生成するツール向けに、macOSでサンドボックス内のプロセスが実行時のPTYスレーブノード（<code>/dev/ttys*</code>）を開けるようにします。<code>--lockdown</code>下では無効です。"
@@ -189,7 +195,7 @@
         "title": "ファイル",
         "rows": [
           {
-            "text": "パスを1つ、読み取り専用で追加マウントします。別の場所にマウントするには<code>SOURCE:DEST</code>と書きます。繰り返し指定できます。<code>ai-jail configure</code>では、ディレクトリブラウザが対象のファイルシステムinode識別情報をピン留めするため、移動や差し替えが起きた対象はフェイルクローズで拒否されます。"
+            "text": "パスを1つ、読み取り専用で追加マウントします。別の場所にマウントするには<code>SOURCE:DEST</code>と書きます。繰り返し指定できます。存在しない<code>ro_maps</code>と<code>rw_maps</code>のソースは警告を出してスキップされ、<code>overlay_maps</code>は拒否します。<code>ai-jail configure</code>では、ディレクトリブラウザが対象のinodeとファイルシステムIDをピン留めするため、移動や差し替えが起きた対象はフェイルクローズで拒否され、btrfsやtmpfs上の許可は再起動をまたいでも維持されます。"
           },
           {
             "text": "パスを1つ、読み書き可能で追加マウントします。繰り返し指定できます。"
@@ -199,6 +205,26 @@
           },
           {
             "text": "指定したドットディレクトリ（例：<code>.my_secrets</code>）を決してマウントしません。繰り返し指定できます。"
+          },
+          {
+            "text": "書き込み可能なプロジェクト内の<code>.git/hooks</code>、<code>.git/config</code>、<code>config.worktree</code>、<code>.gitmodules</code>への書き込みを拒否しつつ、コミットが機能し続けるよう<code>.git/objects</code>、<code>.git/refs</code>、<code>index</code>は書き込み可能のままにします。信頼されないプロジェクトポリシーはこれを有効にできても、無効にはできません。"
+          }
+        ]
+      },
+      {
+        "title": "プロファイルとリソース制限",
+        "rows": [
+          {
+            "text": "1回の起動に対して、<code>~/.config/ai-jail/config.toml</code>から名前付きの<code>[profiles.NAME]</code>テーブルを適用します。ベースラインを超えてプロファイルが広げるアクセス（認証情報、マウント、制限、CPU）はすべて起動前に表示され、監査ログに記録されます。"
+          },
+          {
+            "text": "メインリポジトリをキーとして、リンクされたGit worktreeルート間で1つの保存済みプロジェクトポリシーを共有するグローバル専用の設定です。マウントされるプロジェクトはworktree自体のままで、ポリシーを選ぶ前にリポジトリのメタデータが構造検証を通ります。"
+          },
+          {
+            "text": "Linuxのプロセスごとのリソース制限を1つ設定します（<code>nproc</code>、<code>nofile</code>、<code>core</code>、<code>cpu</code>、<code>fsize</code>、<code>data</code>、または<code>as</code>。整数、<code>K</code>/<code>M</code>/<code>G</code>/<code>T</code>、または<code>unlimited</code>を指定可能）。繰り返し指定できます。プロジェクトの制約は制限を厳しくすることしかできず、スーパーバイザーの制限は子プロセスの制限と分離されたままです。"
+          },
+          {
+            "text": "rootもsystemdも使わずにサンドボックスを明示的なLinuxのCPUセット（<code>0-3</code>や<code>8,24</code>など）に固定し、サンドボックス側で広げられないようseccompでロックします。プロジェクトポリシーはセットを狭めることしかできません。"
           }
         ]
       },
@@ -230,6 +256,15 @@
           },
           {
             "text": "監査ログのハッシュチェーンをたどって終了します。終了コードは、チェーンが無傷なら0、最初に壊れた箇所が見つかれば1、ログがなければ2です。2.2より前に書かれたレコードはlegacyとして報告されますが、エラーではありません。"
+          },
+          {
+            "text": "フィルタ付き外向き通信の接続ごとに、モード0600のJSON行を1行追記します（ホスト、ポート、判定、理由、バイト数、所要時間。リクエスト本文や秘密情報は一切記録しません）。CLI専用・Linux限定で、ネットワークが無効または全開のときは拒否されます。"
+          },
+          {
+            "text": "実行後に、終了ステータス、Linuxの終了処理で残存したプロセス、子プロセスのリソース使用量、実行ID、フィルタ付き外向き通信の件数をまとめた、バージョニング済みの非公開モード0600 JSONレポートを1つ書き出します。コマンドの終了コードは変えません。"
+          },
+          {
+            "text": "LinuxのPID名前空間内で、ジェイル内のコマンドより長く生き残ったバックグラウンドプロセスを回収し（SIGTERMを送り、2秒後にSIGKILL）、残存プロセスがあればstderrに名前を出力します。"
           }
         ]
       },
@@ -319,7 +354,7 @@
     "points": [
       {
         "title": "ツールは読み取り専用",
-        "text": "2.4.1から、ai-jailはmiseでインストールしたものと設定を読み取り専用でマップします。Rustでは<code>~/.cargo/bin</code>と<code>~/.rustup</code>も同じ方法でマップするので、<code>cargo</code>と<code>rustc</code>が解決できます。Cargoの認証情報と<code>config.toml</code>は入れません。miseは読み取り専用のマップには何もインストールできないので、ai-jailは中で<code>MISE_NOT_FOUND_AUTO_INSTALL=false</code>を設定し、足りないツールは一度だけ失敗し、呼び出しのたびに失敗することはありません。"
+        "text": "2.4.1から、ai-jailはmiseでインストールしたものと設定を読み取り専用でマップします。さらにLinuxでは、ホストに触れずにコマンドラッパーが動き続けるよう、miseのコマンドラッパーのロックにジェイル専用の空のロックファイルをバインドします。Rustでは<code>~/.cargo/bin</code>と<code>~/.rustup</code>を読み取り専用でマップするので、Cargoの認証情報と<code>config.toml</code>を外に置いたまま<code>cargo</code>と<code>rustc</code>が解決できます。miseは読み取り専用のマップにはインストールできないので、ai-jailは中で<code>MISE_NOT_FOUND_AUTO_INSTALL=false</code>を設定し、足りないツールは一度だけ失敗し、呼び出しのたびに失敗することはありません。"
       },
       {
         "title": "ジェイル専用のキャッシュ",
@@ -362,7 +397,7 @@
         "text": "<code>--no-toolchains</code>：依存キャッシュもパッケージレジストリもなし。"
       },
       {
-        "text": "<code>--mask</code>、<code>--deny-path</code>、<code>--hide-dotdir</code>は個別のパスを取り除き、狭い<code>--map</code>や<code>--rw-map</code>は広い許可の代わりになります。これらが変えるのはサンドボックスから見えるものだけで、Dockerデーモンや<code>--forward-port</code>の先のサービスなど、ホスト側のヘルパーは本物のファイルを読みます。"
+        "text": "<code>--protect-git-metadata</code>、<code>--mask</code>、<code>--deny-path</code>、<code>--hide-dotdir</code>は<code>.git</code>のhooksやconfigを保護したり個別のパスを取り除いたりし、狭い<code>--map</code>や<code>--rw-map</code>は広い許可の代わりになります。これらが変えるのはサンドボックスから見えるものだけで、Dockerデーモンや<code>--forward-port</code>の先のサービスなど、ホスト側のヘルパーは本物のファイルを読みます。"
       },
       {
         "text": "<code>--lockdown</code>：プロジェクトは読み取り専用、ログインもツールチェーンもレジストリもなし、Landlockとseccompは厳格。それでもVMではありません。"
@@ -424,7 +459,7 @@
       },
       {
         "title": "ai-jailが知らないエージェント",
-        "text": "ai-jailが自らAPIホストを許可するのは<a class=\"link\" href=\"/install/#first\">5つのエージェント</a>です。それ以外のエージェントのホストは<code>--allow-host</code>であなたが指定します。リストにホストがなければ、起動時の警告がその名前を示します。"
+        "text": "ai-jailが自らAPIホストを許可するのは<a class=\"link\" href=\"/install/#first\">6つのエージェント</a>です。それ以外のエージェントのホストは<code>--allow-host</code>であなたが指定します。リストにホストがなければ、起動時の警告がその名前を示します。"
       },
       {
         "title": "ログアウト状態での実行",

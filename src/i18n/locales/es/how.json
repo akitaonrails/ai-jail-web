@@ -65,9 +65,9 @@
       },
       {
         "name": "Límites de recursos",
-        "tag": "rlimits",
-        "is": "Topes que el kernel impone a cuánto puede usar un árbol de procesos: 4096 procesos y 65 536 archivos abiertos, con los core dumps desactivados. El modo lockdown los baja a 1024 y 4096.",
-        "stops": "Una fork bomb o un script desbocado chocan con el techo dentro de la jaula en lugar de congelar tu máquina. El agente no puede volver a subir los límites."
+        "tag": "rlimits y CPUs",
+        "is": "Topes que el kernel impone a cada proceso: 4096 procesos y 65 536 archivos abiertos por defecto, con los core dumps desactivados, y 1024 y 4096 en lockdown. En Linux, <code>--rlimit NAME=VALUE</code> ajusta límites individuales por proceso (<code>nproc</code>, <code>nofile</code>, <code>core</code>, <code>cpu</code>, <code>fsize</code>, <code>data</code>, <code>as</code>), y <code>--cpus LIST</code> fija el sandbox a un conjunto explícito de CPUs.",
+        "stops": "Una fork bomb o un script desbocado chocan con el techo dentro de la jaula en lugar de congelar tu máquina. El agente no puede volver a subir sus límites ni ampliar su conjunto de CPUs (bloqueado por seccomp), y las ejecuciones que terminan por un límite o una señal imprimen un diagnóstico conciso de salida."
       },
       {
         "name": "Lista de permitidos del entorno",
@@ -79,7 +79,7 @@
         "name": "Proxy de terminal",
         "tag": "lo que sale",
         "is": "El agente corre detrás de su propia pseudoterminal, y lo que imprime pasa por un parser de terminal antes de llegar a tu pantalla. El mismo proxy dibuja la barra de estado de ai-jail en la última fila.",
-        "stops": "El proxy filtra las secuencias de escape que tocan tu portapapeles o consultan tu terminal, incluidas las secuencias de control C1 codificadas en UTF-8. Dentro de tmux o zellij se desactiva solo, porque las terminales anidadas se pelean por el redimensionado."
+        "stops": "El proxy filtra las secuencias de escape que tocan tu portapapeles o consultan tu terminal, incluidas las secuencias de control C1 codificadas en UTF-8. El opt-in <code>--terminal-appearance</code> permite solo consultar el color de fondo (OSC 11), la identidad DA1 y los cambios de tema en vivo (Mode 2031), manteniendo bloqueados el portapapeles y las demás consultas. Dentro de tmux o zellij el proxy se desactiva solo, porque las terminales anidadas se pelean por el redimensionado."
       }
     ]
   },
@@ -95,7 +95,7 @@
       },
       {
         "title": "Filtrada",
-        "text": "<code>--allow-host HOST</code> (o <code>--allow-private-host HOST</code> para servicios propios en IPs privadas), repetible. El namespace sigue cerrado; un puente pequeño dentro reenvía el tráfico a un proxy CONNECT fuera, que se conecta solo a los hosts de la lista y sus subdominios. En Linux, <code>--prompt-hosts</code> también puede preguntar mediante una notificación de escritorio cuando el sandbox intenta conectar con un host fuera de la lista. El proxy resuelve cada nombre una sola vez, fuera, y se conecta a la dirección que comprobó."
+        "text": "<code>--allow-host HOST[:PORT]</code> (o <code>--allow-private-host HOST[:PORT]</code> para servicios propios en IPs privadas), repetible. Un host sin puerto abre los puertos 443 y 80; indicar <code>:PORT</code> abre solo ese puerto. El namespace sigue cerrado; un puente pequeño dentro reenvía el tráfico a un proxy CONNECT fuera, que se conecta solo a los hosts, subdominios y puertos de la lista. En Linux, <code>--prompt-hosts</code> también puede preguntar mediante una notificación de escritorio cuando el sandbox intenta conectar con un destino fuera de la lista. El proxy resuelve cada nombre una sola vez, fuera, y se conecta a la dirección que comprobó."
       },
       {
         "title": "Abierta",
@@ -158,7 +158,7 @@
       {
         "what": "Otros programas",
         "linux": "Invisibles: lista de procesos propia, sin IPC del host",
-        "macos": "Mach, IOKit y el IPC del host están denegados por defecto. Opt-ins específicos (<code>--macos-chromium</code>, <code>--macos-trustd</code>, <code>--allow-pty</code>) abren servicios concretos sin necesidad del amplio <code>--macos-host-ipc</code>."
+        "macos": "Mach, IOKit y el IPC del host están denegados por defecto. Opt-ins específicos (<code>--macos-chromium</code>, <code>--macos-trustd</code>, <code>--macos-pasteboard</code>, <code>--allow-pty</code>) abren servicios concretos sin necesidad del amplio <code>--macos-host-ipc</code>."
       }
     ],
     "windows": {

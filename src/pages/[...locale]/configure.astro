@@ -34,7 +34,7 @@ type Risk = 'optin' | 'weakens' | 'default' | undefined;
 const rows: { flag: string; key?: string; risk?: Risk }[][] = [
   [
     { flag: '--network', key: 'network = true', risk: 'weakens' },
-    { flag: '--allow-host <HOST>', key: 'allow_hosts = [...]', risk: 'optin' },
+    { flag: '--allow-host <HOST[:PORT]>', key: 'allow_hosts = [...]', risk: 'optin' },
     { flag: '--allow-private-host <HOST>', key: 'allow_private_hosts = [...]', risk: 'optin' },
     { flag: '--prompt-hosts', key: 'prompt_hosts = true', risk: 'optin' },
     { flag: '--forward-port <PORT>', key: 'forward_ports = [...]', risk: 'weakens' },
@@ -73,8 +73,10 @@ const rows: { flag: string; key?: string; risk?: Risk }[][] = [
     { flag: '--host-shm', key: 'host_shm = true', risk: 'optin' },
     { flag: '--pictures', key: 'pictures = true', risk: 'optin' },
     { flag: '--browser[=hard|soft]', key: 'browser_profile = "hard"', risk: 'optin' },
+    { flag: '--terminal-appearance', key: 'terminal_appearance = true', risk: 'optin' },
     { flag: '--macos-chromium', key: 'macos_chromium = true', risk: 'optin' },
     { flag: '--macos-trustd', key: 'macos_trustd = true', risk: 'optin' },
+    { flag: '--macos-pasteboard', key: 'macos_pasteboard = true', risk: 'weakens' },
     { flag: '--allow-pty', key: 'allow_pty = true', risk: 'optin' },
   ],
   [
@@ -82,6 +84,13 @@ const rows: { flag: string; key?: string; risk?: Risk }[][] = [
     { flag: '--rw-map <PATH|SOURCE:DEST>', key: 'rw_maps = [...]', risk: 'optin' },
     { flag: '--overlay-map <PATH>', key: 'overlay_maps = [...]', risk: 'optin' },
     { flag: '--hide-dotdir <NAME>', key: 'hide_dotdirs = [...]' },
+    { flag: '--protect-git-metadata', key: 'protect_git_metadata = true' },
+  ],
+  [
+    { flag: '--profile <NAME>', key: '[profiles.NAME]', risk: 'optin' },
+    { flag: '', key: 'project_strategy = "repo-root"', risk: 'optin' },
+    { flag: '--rlimit <NAME=VALUE>', key: '[rlimit]', risk: 'optin' },
+    { flag: '--cpus <LIST>', key: 'cpus = "0-3"', risk: 'optin' },
   ],
   [
     { flag: '--no-landlock', key: 'no_landlock = true', risk: 'weakens' },
@@ -93,6 +102,9 @@ const rows: { flag: string; key?: string; risk?: Risk }[][] = [
     { flag: '--audit-log', key: 'audit_log = true', risk: 'optin' },
     { flag: '--audit-show' },
     { flag: '--audit-verify' },
+    { flag: '--egress-log <PATH>' },
+    { flag: '--run-summary <PATH>' },
+    { flag: '--teardown-report' },
   ],
   [
     { flag: 'configure <HARNESS>' },
@@ -114,7 +126,7 @@ const groups = raw<{ title: string; rows: { text: string }[] }[]>('switches.grou
 }));
 const riskHue = { optin: 'mustard', weakens: 'red', default: 'teal' } as const;
 const utility = rows.length - 1; // the last group has no config keys and no risk column
-const layers = 5;
+const layers = 6;
 
 const maskPoints = withText([{ hue: 'mustard' }, { hue: 'red' }, { hue: 'clay' }] as const, raw<Text[]>('secrets.points'));
 const maskFlags = [

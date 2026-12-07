@@ -26,7 +26,7 @@
       "The first package is a prebuilt binary for Linux x86_64. The second builds from source.",
       "Needs a Rust toolchain. <code>--locked</code> builds with the dependency versions the release was tested with.",
       "The first line runs an agent without installing anything. The second installs for your user. The flake points ai-jail at its own copy of bubblewrap.",
-      "Includes prebuilt tarballs for Linux x86_64 and macOS Apple Silicon, plus a <code>.deb</code> package for Debian 12+ and Ubuntu 22.04+, each with a <code>.sha256</code> checksum file. How to check the signature is on the <a class=\"link\" href=\"/security/\">Security page</a>.",
+      "Includes prebuilt tarballs for Linux x86_64, Linux ARM64, and macOS Apple Silicon, plus a <code>.deb</code> package for Debian 12+ and Ubuntu 22.04+, each with a <code>.sha256</code> checksum file. How to check the signature is on the <a class=\"link\" href=\"/security/\">Security page</a>.",
       "Needs Rust {rust}."
     ],
     "platforms": {
@@ -63,7 +63,7 @@
       },
       {
         "title": "Run the agent and confirm in the TUI",
-        "text": "In a terminal, the first run of a known agent opens the interactive setup screen with the <code>For developers</code> preset preselected. It mounts the agent's state folder and lets its API host through the filtered proxy: <code>api.anthropic.com</code> for Claude Code, <code>api.openai.com</code> and <code>chatgpt.com</code> for Codex, <code>generativelanguage.googleapis.com</code> for Gemini, <code>api.x.ai</code> for Grok, <code>server.codeium.com</code> for Devin, on Linux and macOS. Telemetry hosts stay shut. Press <code>s</code> on <code>Save configuration</code> to save and launch, or run <code>ai-jail configure claude</code> later to adjust."
+        "text": "In a terminal, the first run of a known agent opens the interactive setup screen with the <code>For developers</code> preset preselected. It mounts the agent's state folder and lets its API host through the filtered proxy: <code>api.anthropic.com</code> for Claude Code, <code>api.openai.com</code> and <code>chatgpt.com</code> for Codex, <code>generativelanguage.googleapis.com</code> for Gemini, Google Cloud Code and OAuth hosts for Antigravity (<code>agy</code>), <code>api.x.ai</code> for Grok, <code>server.codeium.com</code> for Devin, on Linux and macOS. Telemetry hosts stay shut. Press <code>s</code> on <code>Save configuration</code> to save and launch, or run <code>ai-jail configure claude</code> later to adjust."
       },
       {
         "title": "When you need more",
@@ -168,9 +168,9 @@
     ],
     "notes": {
       "claude": "For a second Claude profile, point <code>--claude-dir</code> at its directory.",
-      "codex": "After you resize the window, ai-jail sends Codex a redraw key so the screen repaints. On macOS, non-lockdown Codex gets a private <code>ps</code> shim; with agent state on, it also gets the scoped system services its app server needs. <code>--no-agent-state</code> removes those service grants, not the shim.",
+      "codex": "After you resize the window, ai-jail sends Codex a redraw key so the screen repaints. On macOS outside lockdown, Codex gets a private <code>ps</code> shim and the named system services it needs to start even with <code>--no-agent-state</code>; its Keychain lookup and host control socket still require agent state.",
       "opencode": "Use <code>--standalone</code>, or run <code>opencode serve --service</code> and <code>opencode pair</code> inside ai-jail. See troubleshooting above.",
-      "antigravity": "Shares its Google login with Gemini. Direct <code>agy</code> and <code>antigravity-cli</code> aliases get the same state; pass <code>--network</code> when resuming a conversation with <code>--conversation &lt;id&gt;</code>.",
+      "antigravity": "Shares its Google login with Gemini. Direct <code>agy</code> and <code>antigravity-cli</code> aliases get the same state and default Cloud Code and OAuth API hosts while telemetry stays excluded.",
       "kimi": "<code>~/.kimi-code</code>, the older location, is mounted too when it exists.",
       "aimemory": "Through the wrapper contract (<code>--harness</code> and <code>--request-file</code>), <a class=\"link\" href=\"https://aimemory.sh\">ai-memory</a> declares the target agent and requested access, and ai-jail reviews both in one TUI session.",
       "kiro": "On macOS the second folder is <code>~/Library/Application Support/kiro-cli</code> instead.",
@@ -178,7 +178,7 @@
       "devin": "The CLI's own installation under <code>devin/cli/_versions</code> stays read only. Update Devin on the host, then start a new session."
     },
     "aimemoryState": "The launched agent's folders",
-    "more": "The same works for <code>crush</code>, <code>grok</code>, <code>jcode</code>, <code>pi</code>, <code>aider</code>, <code>soulforge</code> and <code>omp</code>. If you run under Herdr, invoke <code>HERDR_AGENT=claude ai-jail claude</code> and never mount <code>herdr.sock</code> inside the jail. ai-jail opens the API host by default for <a class=\"link\" href=\"#first\">the five agents in step 03</a>; other agents need <code>--allow-host</code> or <code>--network</code>."
+    "more": "The same works for <code>crush</code>, <code>grok</code>, <code>jcode</code>, <code>pi</code>, <code>aider</code>, <code>soulforge</code> and <code>omp</code>. If you run under Herdr, invoke <code>HERDR_AGENT=claude ai-jail claude</code> and never mount <code>herdr.sock</code> inside the jail. ai-jail opens the API host by default for <a class=\"link\" href=\"#first\">the six agents in step 03</a>; other agents need <code>--allow-host</code> or <code>--network</code>."
   },
   "next": {
     "items": [

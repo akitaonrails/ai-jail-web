@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Download ai-jail for Linux, Debian/Ubuntu, and macOS",
-    "description": "Download the latest ai-jail release: prebuilt archives for Linux x86_64, Debian/Ubuntu .deb package, and macOS Apple Silicon with SHA-256 checksums, package manager options, and release notes."
+    "description": "Download the latest ai-jail release: prebuilt archives for Linux x86_64, Linux ARM64, Debian/Ubuntu .deb package, and macOS Apple Silicon with SHA-256 checksums, package managers, and release notes."
   },
   "hero": {
     "title": "Download ai-jail {tag}",
@@ -21,6 +21,10 @@
       {
         "title": "Linux x86_64",
         "text": "Needs bubblewrap, the small program ai-jail uses to build the sandbox. Most distributions package it as <code>bubblewrap</code>."
+      },
+      {
+        "title": "Linux ARM64",
+        "text": "Prebuilt archive for 64-bit ARM Linux (<code>aarch64</code>). Needs <code>bubblewrap</code> from your distribution."
       },
       {
         "title": "Debian and Ubuntu (.deb)",

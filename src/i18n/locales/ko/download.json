@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Linux, Debian/Ubuntu, macOS용 ai-jail 다운로드",
-    "description": "최신 ai-jail 릴리스 다운로드. Linux x86_64 압축 파일, Debian/Ubuntu .deb 패키지, macOS Apple Silicon 빌드와 SHA-256 체크섬, 패키지 관리자 설치 옵션, 릴리스 노트를 제공합니다."
+    "description": "최신 ai-jail 릴리스 다운로드. Linux x86_64, Linux ARM64 압축 파일, Debian/Ubuntu .deb 패키지, macOS Apple Silicon 빌드와 SHA-256 체크섬, 패키지 관리자, 릴리스 노트를 제공합니다."
   },
   "hero": {
     "title": "ai-jail {tag} 다운로드",
@@ -21,6 +21,10 @@
       {
         "title": "Linux x86_64",
         "text": "ai-jail이 샌드박스를 만들 때 쓰는 작은 프로그램인 bubblewrap이 필요합니다. 대부분의 배포판이 <code>bubblewrap</code>이라는 이름으로 패키징합니다."
+      },
+      {
+        "title": "Linux ARM64",
+        "text": "64비트 ARM Linux(<code>aarch64</code>)용 빌드 압축 파일입니다. 배포판의 <code>bubblewrap</code>이 필요합니다."
       },
       {
         "title": "Debian 및 Ubuntu (.deb)",

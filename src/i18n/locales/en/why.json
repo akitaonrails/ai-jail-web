@@ -113,7 +113,7 @@
       "The exposure: an agent on a developer's machine can reach the server keys, cloud credentials with production access, other clients' code under NDA and the browser sessions on that machine.",
       "The boundary and cost: ai-jail fences each run to one project by default, after a one-time install and one word before the command.",
       "The rollout: installation alone enforces nothing. Name an owner, run every agent through it, keep permission prompts on, review exceptions, and audit a one-week pilot.",
-      "The residual risk: <code>.git/</code> stays writable. Use <code>--map .git</code> when practical, and inspect its config and hooks after a surprising run.",
+      "The residual risk: <code>.git/</code> stays writable by default. Enable <code>--protect-git-metadata</code> (or <code>--map .git</code> when you do not commit inside), and inspect its config and hooks after a surprising run.",
       "What it does not cover: code you believe is hostile. That belongs in a disposable VM."
     ]
   },

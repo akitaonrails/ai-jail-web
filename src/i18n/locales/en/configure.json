@@ -22,7 +22,7 @@
       },
       {
         "title": "Trusted store <code>~/.config/ai-jail</code>",
-        "text": "Lives outside the repository, owner-only (0700/0600) and hidden from the jail so a sandboxed process cannot edit its own grants for the next run. <code>config.toml</code> holds global defaults and <code>[commands.&lt;name&gt;]</code> tables; <code>projects/&lt;id&gt;.toml</code> holds per-project choices saved by the TUI."
+        "text": "Lives outside the repository, owner-only (0700/0600) and hidden from the jail so a sandboxed process cannot edit its own grants for the next run. <code>config.toml</code> holds global defaults, <code>[commands.&lt;name&gt;]</code> tables, and reusable <code>[profiles.&lt;name&gt;]</code> tables; <code>projects/&lt;id&gt;.toml</code> holds per-project choices saved by the TUI."
       },
       {
         "title": "Command-line flags",
@@ -61,7 +61,7 @@
             "text": "The whole network. Anything the agent can read, it can send out. If the agent needs only a few hosts, <code>--allow-host</code> is tighter. Without either flag, the sandbox reaches only <a class=\"link\" href=\"/install/#first\">a known agent's own API host</a> and, on Linux, the <a class=\"link\" href=\"#toolchains\">package registries</a> that toolchains open through the proxy; <code>--no-network</code> closes both."
           },
           {
-            "text": "The sandbox reaches only the listed public host and its subdomains, over TCP through ai-jail's built-in proxy. Repeatable. The list adds to the default, so a known agent keeps its own API host. Refused with <code>--network</code> or <code>--browser</code>, and an untrusted project file may only shrink the list."
+            "text": "The sandbox reaches only the listed public host and its subdomains, over TCP through ai-jail's built-in proxy. A bare host opens ports <code>443</code> and <code>80</code>; write <code>HOST:PORT</code> (such as <code>github.com:22</code>) to open that single port alone. Repeatable. The list adds to the default, so a known agent keeps its own API host. Refused with <code>--network</code> or <code>--browser</code>, and an untrusted project file may only shrink the list."
           },
           {
             "text": "Like <code>--allow-host</code>, and also permits the named host to resolve to private, internal, or tailnet addresses (RFC 1918, RFC 4193 unique-local, and RFC 6598 carrier-grade NAT) for self-hosted GitLab, Gitea, or internal registries. Loopback, link-local, and cloud metadata addresses stay blocked."
@@ -175,10 +175,16 @@
             "text": "A separate browser profile. <code>hard</code> (the default) keeps nothing between runs in a validated per-launch scratch directory; <code>soft</code> keeps a profile under <code>~/.local/share/ai-jail/browsers</code>."
           },
           {
+            "text": "Allows theme-aware programs in the interactive PTY to query background color (OSC 11), DA1 terminal identity, and Mode 2031 live light/dark notifications. Clipboard access and unrelated terminal queries stay blocked. Off by default and separate from raw terminal passthrough."
+          },
+          {
             "text": "Allows headless Chromium and Playwright to start on macOS by adding only the scoped <code>*.MachPortRendezvousServer.&lt;pid&gt;</code> Mach register and lookup rules. Every other host desktop service stays denied. Off under <code>--lockdown</code>."
           },
           {
             "text": "Grants only the <code>com.apple.trustd.agent</code> Mach lookup on macOS so Go and Security.framework TLS clients such as <code>gh</code> can verify certificates without the broad <code>--macos-host-ipc</code> switch. Off under <code>--lockdown</code>."
+          },
+          {
+            "text": "Permits only the <code>com.apple.pasteboard.1</code> and <code>com.apple.lsd.mapdb</code> Mach lookups on macOS for native text and image copy/paste (including <code>pbcopy</code>) without broad host IPC. Clipboard contents are host data (including copied passwords and tokens), so anything inside the jail can read or replace them. Off under <code>--lockdown</code>."
           },
           {
             "text": "Lets a sandboxed process on macOS open runtime PTY slave nodes (<code>/dev/ttys*</code>) for tools that spawn their own pseudo-terminals such as <code>expect</code>, terminal multiplexers, and <code>xcodebuild</code> driving an iOS Simulator. Off under <code>--lockdown</code>."
@@ -189,7 +195,7 @@
         "title": "Files",
         "rows": [
           {
-            "text": "Mounts one more path read only. Write <code>SOURCE:DEST</code> to mount it somewhere else. Repeatable. In <code>ai-jail configure</code>, the directory browser pins the target's filesystem inode identity so moved or replaced targets fail closed."
+            "text": "Mounts one more path read only. Write <code>SOURCE:DEST</code> to mount it somewhere else. Repeatable. Missing <code>ro_maps</code> and <code>rw_maps</code> sources are skipped with a warning, while <code>overlay_maps</code> refuse them. In <code>ai-jail configure</code>, the directory browser pins the target's inode and filesystem ID so moved or replaced targets fail closed while btrfs and tmpfs grants survive reboots."
           },
           {
             "text": "Mounts one more path read and write. Repeatable."
@@ -199,6 +205,26 @@
           },
           {
             "text": "Never mounts the named dot-directory, for example <code>.my_secrets</code>. Repeatable."
+          },
+          {
+            "text": "Denies writes to <code>.git/hooks</code>, <code>.git/config</code>, <code>config.worktree</code>, and <code>.gitmodules</code> inside the writable project while keeping <code>.git/objects</code>, <code>.git/refs</code>, and <code>index</code> writable so commits keep working. Untrusted project policy can enable it and never turn it off."
+          }
+        ]
+      },
+      {
+        "title": "Profiles and resource limits",
+        "rows": [
+          {
+            "text": "Applies a named <code>[profiles.NAME]</code> table from <code>~/.config/ai-jail/config.toml</code> for one launch. Every access the profile widens beyond the baseline (credentials, mounts, limits, and CPUs) is printed before launch and recorded in the audit log."
+          },
+          {
+            "text": "Global-only setting that shares one saved project policy across linked Git worktree roots, keyed to the main repository. The mounted project stays the worktree itself, and repository metadata passes structural validation before selecting a policy."
+          },
+          {
+            "text": "Sets one Linux per-process resource limit (<code>nproc</code>, <code>nofile</code>, <code>core</code>, <code>cpu</code>, <code>fsize</code>, <code>data</code>, or <code>as</code>; accepts integers, <code>K</code>/<code>M</code>/<code>G</code>/<code>T</code>, or <code>unlimited</code>). Repeatable. Project constraints can only tighten limits, and supervisor limits stay separate from child limits."
+          },
+          {
+            "text": "Pins the sandbox to an explicit Linux CPU set (such as <code>0-3</code> or <code>8,24</code>) without root or systemd, locked by seccomp so the sandbox cannot widen it. Project policies may only narrow the set."
           }
         ]
       },
@@ -230,6 +256,15 @@
           },
           {
             "text": "Walks the audit log's hash chain and exits: 0 when it is intact, 1 at the first broken link, 2 when there is no log. Records written before 2.2 are reported as legacy, which is not an error."
+          },
+          {
+            "text": "Appends one mode-0600 JSON line per filtered-egress connection (host, port, verdict, reason, bytes, and duration, never request content or secrets). CLI-only, Linux only, and refused when the network is off or open."
+          },
+          {
+            "text": "Writes a single private, versioned mode-0600 JSON report after the run combining exit status, Linux teardown survivors, child resource usage, run ID, and filtered-egress counts without changing the command's exit code."
+          },
+          {
+            "text": "Reaps background processes that outlive the jailed command inside the Linux PID namespace (SIGTERM, then SIGKILL after 2 seconds) and names any survivors on stderr."
           }
         ]
       },
@@ -319,7 +354,7 @@
     "points": [
       {
         "title": "Tools, read only",
-        "text": "Since 2.4.1, ai-jail maps mise installs and config read only. For Rust it maps <code>~/.cargo/bin</code> and <code>~/.rustup</code> the same way, so <code>cargo</code> and <code>rustc</code> resolve. Cargo's credentials and <code>config.toml</code> stay out. Because mise cannot install anything into a read-only map, ai-jail sets <code>MISE_NOT_FOUND_AUTO_INSTALL=false</code> inside, so a missing tool fails once instead of on every call."
+        "text": "Since 2.4.1, ai-jail maps mise installs and config read only, and on Linux binds a jail-owned empty lock file over mise's command-wrapper lock so wrappers keep working without touching the host. For Rust it maps <code>~/.cargo/bin</code> and <code>~/.rustup</code> read only, so <code>cargo</code> and <code>rustc</code> resolve while Cargo's credentials and <code>config.toml</code> stay out. Because mise cannot install into a read-only map, ai-jail sets <code>MISE_NOT_FOUND_AUTO_INSTALL=false</code> inside, so a missing tool fails once instead of on every call."
       },
       {
         "title": "A cache the jail owns",
@@ -362,7 +397,7 @@
         "text": "<code>--no-toolchains</code>: no dependency caches and no package registries."
       },
       {
-        "text": "<code>--mask</code>, <code>--deny-path</code> and <code>--hide-dotdir</code> take single paths away, and a narrow <code>--map</code> or <code>--rw-map</code> replaces a broad grant. They change what the sandbox sees; a helper on the host, such as the Docker daemon or a service behind <code>--forward-port</code>, still reads the real files."
+        "text": "<code>--protect-git-metadata</code>, <code>--mask</code>, <code>--deny-path</code> and <code>--hide-dotdir</code> lock down <code>.git</code> hooks/config or take single paths away, and a narrow <code>--map</code> or <code>--rw-map</code> replaces a broad grant. They change what the sandbox sees; a helper on the host, such as the Docker daemon or a service behind <code>--forward-port</code>, still reads the real files."
       },
       {
         "text": "<code>--lockdown</code>: the project read only, no login, no toolchains, no registries, strict Landlock and seccomp, and still not a VM."
@@ -424,7 +459,7 @@
       },
       {
         "title": "An agent ai-jail does not know",
-        "text": "ai-jail allows the API host on its own for <a class=\"link\" href=\"/install/#first\">five agents</a>. Any other agent gets its host from you with <code>--allow-host</code>. If the host is missing from the list, the launch warning names it."
+        "text": "ai-jail allows the API host on its own for <a class=\"link\" href=\"/install/#first\">six agents</a>. Any other agent gets its host from you with <code>--allow-host</code>. If the host is missing from the list, the launch warning names it."
       },
       {
         "title": "A logged-out run",

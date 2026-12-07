@@ -180,7 +180,7 @@
           "כן. <code>.git/hooks</code>, <code>.git/config</code>, הגדרות <code>.claude</code>, <code>.mcp.json</code>, קובצי rc של ה-shell ועוד נשארים לקריאה בלבד.",
           "כן. <code>.git</code>, <code>.agents</code> ו-<code>.codex</code> שנמצאים תחת שורשים פתוחים לכתיבה הם לקריאה בלבד.",
           "",
-          "אין הגנה מובנית. הפרויקט כולו פתוח לכתיבה, כולל <code>.git/</code>, ו-git בצד המארח סומך על מה שהוא מוצא שם. ממסכים או חוסמים נתיבים בעצמכם עם <code>--mask</code> ועם <code>deny_paths</code>. <a class=\"link\" href=\"/security/#limits\">למה <code>.git/</code> חשוב</a>."
+          "כבוי כברירת מחדל; הפעלה יזומה עם <code>--protect-git-metadata</code> (‏<code>protect_git_metadata = true</code>), שמונעת כתיבה אל <code>.git/hooks</code>,‏ <code>.git/config</code>,‏ <code>config.worktree</code> ו-<code>.gitmodules</code> בזמן ש-commits ממשיכים לעבוד. אפשר גם למסך או לחסום נתיבים עם <code>--mask</code> ועם <code>deny_paths</code>. <a class=\"link\" href=\"/security/#limits\">למה <code>.git/</code> חשוב</a>."
         ]
       },
       {
@@ -240,7 +240,7 @@
       }
     ],
     "nestedTitle": "השאירו את בקשות האישור, אבל אל תבנו על sandbox בתוך sandbox",
-    "nestedText": "ב-Linux, הכלי ai-jail חוסם את קריאות המערכת שיוצרות namespaces ועיגונים חדשים, כמו <code>unshare</code> ו-<code>mount</code>, כי דרכן תהליך בורח. כשהסוכן מפעיל בתוך הכלא sandbox של bubblewrap, הוא צריך את הקריאות האלה, והתיעוד של ai-jail לא אומר שהשילוב הזה עובד. התיעוד של Claude Code, נכון לזמן הכתיבה, מציע את <code>enableWeakerNestedSandbox</code> לתצורות מקוננות ואומר שההגדרה <a class=\"link\" href=\"https://code.claude.com/docs/en/sandboxing\">מחלישה את האבטחה במידה ניכרת</a>."
+    "nestedText": "ב-Linux, הכלי ai-jail חוסם את קריאות המערכת שיוצרות namespaces ועיגונים חדשים, כמו <code>unshare</code> ו-<code>mount</code>, כי דרכן תהליך בורח. ב-macOS אי אפשר לקנן פרופילי Seatbelt, ו-ai-jail יוצא מיד אם הוא מופעל בתוך אחד כזה. לכן sandbox של bubblewrap או Seatbelt שהסוכן מפעיל בתוך הכלא לא יתקנן בצורה נקייה. התיעוד של Claude Code, נכון לזמן הכתיבה, מציע את <code>enableWeakerNestedSandbox</code> לתצורות מקוננות ואומר שההגדרה <a class=\"link\" href=\"https://code.claude.com/docs/en/sandboxing\">מחלישה את האבטחה במידה ניכרת</a>."
   },
   "heavy": {
     "title": "קונטיינרים של Docker, dev containers ומכונות וירטואליות",

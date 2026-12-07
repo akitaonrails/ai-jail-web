@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "ai-jailのダウンロード（Linux、Debian/Ubuntu、macOS）",
-    "description": "ai-jailの最新リリースをダウンロード。Linux x86_64、Debian/Ubuntu向け.debパッケージ、macOS Apple Silicon向けのビルド済みアーカイブとSHA-256チェックサム、パッケージマネージャー、リリースノート。"
+    "description": "ai-jailの最新リリースをダウンロード。Linux x86_64、Linux ARM64、Debian/Ubuntu向け.debパッケージ、macOS Apple Silicon向けのビルド済みアーカイブとSHA-256チェックサム、パッケージマネージャー、リリースノート。"
   },
   "hero": {
     "title": "ai-jail {tag}をダウンロード",
@@ -21,6 +21,10 @@
       {
         "title": "Linux x86_64",
         "text": "bubblewrapが必要です。ai-jailがサンドボックスの構築に使う小さなプログラムで、ほとんどのディストリビューションでは<code>bubblewrap</code>という名前でパッケージになっています。"
+      },
+      {
+        "title": "Linux ARM64",
+        "text": "64ビットARM Linux（<code>aarch64</code>）向けのビルド済みアーカイブです。お使いのディストリビューションの<code>bubblewrap</code>が必要です。"
       },
       {
         "title": "DebianとUbuntu（.deb）",

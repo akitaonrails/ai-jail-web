@@ -22,7 +22,7 @@
       },
       {
         "title": "Almacén de confianza <code>~/.config/ai-jail</code>",
-        "text": "Vive fuera del repositorio, accesible solo para tu usuario (0700/0600) y oculto para la jaula de modo que un proceso aislado no pueda editar sus propios permisos para la siguiente ejecución. <code>config.toml</code> guarda los valores globales por defecto y las tablas <code>[commands.&lt;name&gt;]</code>; <code>projects/&lt;id&gt;.toml</code> guarda las opciones por proyecto guardadas desde la TUI."
+        "text": "Vive fuera del repositorio, accesible solo para tu usuario (0700/0600) y oculto para la jaula de modo que un proceso aislado no pueda editar sus propios permisos para la siguiente ejecución. <code>config.toml</code> guarda los valores globales por defecto, las tablas <code>[commands.&lt;name&gt;]</code> y tablas reutilizables <code>[profiles.&lt;name&gt;]</code>; <code>projects/&lt;id&gt;.toml</code> guarda las opciones por proyecto guardadas desde la TUI."
       },
       {
         "title": "Flags del comando",
@@ -61,7 +61,7 @@
             "text": "Toda la red. Todo lo que el agente pueda leer, puede enviarlo fuera. Si el agente solo necesita unos pocos hosts, <code>--allow-host</code> es más estricto. Sin ninguno de los dos flags, el sandbox alcanza solo <a class=\"link\" href=\"/install/#first\">el host de la API de un agente conocido</a> y, en Linux, los <a class=\"link\" href=\"#toolchains\">registries de paquetes</a> que las toolchains abren a través del proxy; <code>--no-network</code> cierra ambas cosas."
           },
           {
-            "text": "El sandbox alcanza solo el host público de la lista y sus subdominios, por TCP a través del proxy integrado de ai-jail. Repetible. La lista se suma al valor por defecto, así que un agente conocido conserva el host de su propia API. Se rechaza con <code>--network</code> o con <code>--browser</code>, y un archivo de proyecto no confiable solo puede recortar la lista."
+            "text": "El sandbox alcanza solo el host público de la lista y sus subdominios, por TCP a través del proxy integrado de ai-jail. Un host sin puerto abre los puertos <code>443</code> y <code>80</code>; escribe <code>HOST:PORT</code> (como <code>github.com:22</code>) para abrir solo ese puerto. Repetible. La lista se suma al valor por defecto, así que un agente conocido conserva el host de su propia API. Se rechaza con <code>--network</code> o con <code>--browser</code>, y un archivo de proyecto no confiable solo puede recortar la lista."
           },
           {
             "text": "Como <code>--allow-host</code>, y además permite que el host indicado resuelva a direcciones privadas, internas o de tailnet (RFC 1918, RFC 4193 unique-local y RFC 6598 carrier-grade NAT) para instancias propias de GitLab, Gitea o registries internos. Las direcciones de loopback, link-local y metadatos de la nube siguen bloqueadas."
@@ -175,10 +175,16 @@
             "text": "Un perfil de navegador aparte. <code>hard</code> (el valor por defecto) no conserva nada entre ejecuciones en un directorio temporal validado por arranque; <code>soft</code> conserva un perfil en <code>~/.local/share/ai-jail/browsers</code>."
           },
           {
+            "text": "Permite que los programas con soporte de temas en la PTY interactiva consulten el color de fondo (OSC 11), la identidad de terminal DA1 y las notificaciones en vivo de modo claro/oscuro (Mode 2031). El acceso al portapapeles y las demás consultas de terminal siguen bloqueados. Apagado por defecto y separado del passthrough directo de terminal."
+          },
+          {
             "text": "Permite que Chromium en modo headless y Playwright arranquen en macOS añadiendo solo las reglas Mach acotadas de registro y búsqueda <code>*.MachPortRendezvousServer.&lt;pid&gt;</code>. Todos los demás servicios de escritorio del host siguen denegados. Apagado bajo <code>--lockdown</code>."
           },
           {
             "text": "Concede solo la búsqueda Mach <code>com.apple.trustd.agent</code> en macOS para que los clientes TLS de Go y Security.framework como <code>gh</code> puedan verificar certificados sin el interruptor amplio <code>--macos-host-ipc</code>. Apagado bajo <code>--lockdown</code>."
+          },
+          {
+            "text": "Permite solo las búsquedas Mach <code>com.apple.pasteboard.1</code> y <code>com.apple.lsd.mapdb</code> en macOS para copiar y pegar texto e imágenes de forma nativa (incluido <code>pbcopy</code>) sin abrir el IPC amplio del host. El contenido del portapapeles son datos del host (incluidas contraseñas y tokens copiados), así que cualquier cosa dentro de la jaula puede leerlo o reemplazarlo. Apagado bajo <code>--lockdown</code>."
           },
           {
             "text": "Permite que un proceso aislado en macOS abra nodos esclavos PTY en tiempo de ejecución (<code>/dev/ttys*</code>) para herramientas que crean sus propias pseudoterminales como <code>expect</code>, multiplexores de terminal y <code>xcodebuild</code> controlando un simulador de iOS. Apagado bajo <code>--lockdown</code>."
@@ -189,7 +195,7 @@
         "title": "Archivos",
         "rows": [
           {
-            "text": "Monta una ruta más en solo lectura. Escribe <code>SOURCE:DEST</code> para montarla en otro lugar. Se puede repetir. En <code>ai-jail configure</code>, el explorador de directorios fija la identidad de inodo del destino en el sistema de archivos para que los destinos movidos o reemplazados fallen en cerrado."
+            "text": "Monta una ruta más en solo lectura. Escribe <code>SOURCE:DEST</code> para montarla en otro lugar. Se puede repetir. Los orígenes que falten en <code>ro_maps</code> y <code>rw_maps</code> se omiten con una advertencia, mientras que <code>overlay_maps</code> los rechaza. En <code>ai-jail configure</code>, el explorador de directorios fija el inodo y el ID del sistema de archivos del destino para que los destinos movidos o reemplazados fallen en cerrado mientras los permisos en btrfs y tmpfs sobreviven a los reinicios."
           },
           {
             "text": "Monta una ruta más en lectura y escritura. Se puede repetir."
@@ -199,6 +205,26 @@
           },
           {
             "text": "Nunca monta el directorio oculto indicado, por ejemplo <code>.my_secrets</code>. Se puede repetir."
+          },
+          {
+            "text": "Deniega escrituras en <code>.git/hooks</code>, <code>.git/config</code>, <code>config.worktree</code> y <code>.gitmodules</code> dentro del proyecto escribible, manteniendo escribibles <code>.git/objects</code>, <code>.git/refs</code> e <code>index</code> para que los commits sigan funcionando. Una política de proyecto no confiable puede activarlo y nunca apagarlo."
+          }
+        ]
+      },
+      {
+        "title": "Perfiles y límites de recursos",
+        "rows": [
+          {
+            "text": "Aplica una tabla <code>[profiles.NAME]</code> de <code>~/.config/ai-jail/config.toml</code> para un solo arranque. Cada acceso que el perfil amplía sobre la base (credenciales, montajes, límites y CPUs) se imprime antes de arrancar y se guarda en el registro de auditoría."
+          },
+          {
+            "text": "Ajuste solo global que comparte una única política de proyecto guardada entre las raíces de worktrees de Git enlazados, asociada al repositorio principal. El proyecto montado sigue siendo el propio worktree, y los metadatos del repositorio pasan una validación estructural antes de elegir una política."
+          },
+          {
+            "text": "Define un límite de recursos por proceso en Linux (<code>nproc</code>, <code>nofile</code>, <code>core</code>, <code>cpu</code>, <code>fsize</code>, <code>data</code> o <code>as</code>; acepta enteros, <code>K</code>/<code>M</code>/<code>G</code>/<code>T</code> o <code>unlimited</code>). Se puede repetir. Las restricciones de proyecto solo pueden endurecer límites, y los límites del supervisor se mantienen separados de los del proceso hijo."
+          },
+          {
+            "text": "Fija el sandbox a un conjunto explícito de CPUs en Linux (como <code>0-3</code> o <code>8,24</code>) sin root ni systemd, bloqueado por seccomp para que el sandbox no pueda ampliarlo. Las políticas de proyecto solo pueden reducir el conjunto."
           }
         ]
       },
@@ -230,6 +256,15 @@
           },
           {
             "text": "Recorre la cadena de hashes del registro de auditoría y termina: 0 si está intacta, 1 en el primer eslabón roto, 2 si no hay registro. Los registros escritos antes de la 2.2 se reportan como legacy, lo cual no es un error."
+          },
+          {
+            "text": "Añade una línea JSON con modo 0600 por cada conexión de salida filtrada (host, puerto, veredicto, motivo, bytes y duración; nunca el contenido de la petición ni secretos). Solo por CLI, solo Linux, y se rechaza cuando la red está apagada o abierta."
+          },
+          {
+            "text": "Escribe un único informe JSON privado y versionado con modo 0600 al terminar la ejecución, combinando el código de salida, los procesos supervivientes al cierre en Linux, el uso de recursos del hijo, el ID de ejecución y los recuentos de salida filtrada, sin cambiar el código de salida del comando."
+          },
+          {
+            "text": "Recoge los procesos en segundo plano que sobreviven al comando enjaulado dentro del namespace de PID de Linux (SIGTERM y luego SIGKILL tras 2 segundos) e imprime cualquier superviviente en stderr."
           }
         ]
       },
@@ -319,7 +354,7 @@
     "points": [
       {
         "title": "Herramientas, en solo lectura",
-        "text": "Desde la 2.4.1, ai-jail mapea las instalaciones y la configuración de mise en solo lectura. Para Rust mapea <code>~/.cargo/bin</code> y <code>~/.rustup</code> del mismo modo, para que <code>cargo</code> y <code>rustc</code> se resuelvan. Las credenciales de Cargo y su <code>config.toml</code> se quedan fuera. Como mise no puede instalar nada en un mapeo de solo lectura, ai-jail define <code>MISE_NOT_FOUND_AUTO_INSTALL=false</code> dentro, así que una herramienta que falta falla una sola vez y no en cada llamada."
+        "text": "Desde la 2.4.1, ai-jail mapea las instalaciones y la configuración de mise en solo lectura, y en Linux enlaza un archivo de bloqueo vacío propio de la jaula sobre el bloqueo de los command wrappers de mise para que sigan funcionando sin tocar el host. Para Rust mapea <code>~/.cargo/bin</code> y <code>~/.rustup</code> en solo lectura, para que <code>cargo</code> y <code>rustc</code> se resuelvan mientras las credenciales de Cargo y su <code>config.toml</code> se quedan fuera. Como mise no puede instalar nada en un mapeo de solo lectura, ai-jail define <code>MISE_NOT_FOUND_AUTO_INSTALL=false</code> dentro, así que una herramienta que falta falla una sola vez y no en cada llamada."
       },
       {
         "title": "Una caché propia de la jaula",
@@ -362,7 +397,7 @@
         "text": "<code>--no-toolchains</code>: sin cachés de dependencias y sin registries de paquetes."
       },
       {
-        "text": "<code>--mask</code>, <code>--deny-path</code> y <code>--hide-dotdir</code> quitan rutas sueltas, y un <code>--map</code> o <code>--rw-map</code> estrecho sustituye a un permiso amplio. Cambian lo que ve el sandbox; un ayudante en el host, como el daemon de Docker o un servicio detrás de <code>--forward-port</code>, sigue leyendo los archivos reales."
+        "text": "<code>--protect-git-metadata</code>, <code>--mask</code>, <code>--deny-path</code> y <code>--hide-dotdir</code> bloquean los hooks y la configuración de <code>.git</code> o quitan rutas sueltas, y un <code>--map</code> o <code>--rw-map</code> estrecho sustituye a un permiso amplio. Cambian lo que ve el sandbox; un ayudante en el host, como el daemon de Docker o un servicio detrás de <code>--forward-port</code>, sigue leyendo los archivos reales."
       },
       {
         "text": "<code>--lockdown</code>: el proyecto en solo lectura, sin login, sin toolchains, sin registries, Landlock y seccomp estrictos, y sigue sin ser una VM."
@@ -424,7 +459,7 @@
       },
       {
         "title": "Un agente que ai-jail no conoce",
-        "text": "ai-jail permite el host de la API por sí solo para <a class=\"link\" href=\"/install/#first\">cinco agentes</a>. Cualquier otro agente recibe su host de ti con <code>--allow-host</code>. Si el host falta en la lista, el aviso de arranque lo nombra."
+        "text": "ai-jail permite el host de la API por sí solo para <a class=\"link\" href=\"/install/#first\">seis agentes</a>. Cualquier otro agente recibe su host de ti con <code>--allow-host</code>. Si el host falta en la lista, el aviso de arranque lo nombra."
       },
       {
         "title": "Una ejecución sin sesión",

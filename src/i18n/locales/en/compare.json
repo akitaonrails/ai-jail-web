@@ -180,7 +180,7 @@
           "Yes. <code>.git/hooks</code>, <code>.git/config</code>, <code>.claude</code> settings, <code>.mcp.json</code>, shell rc files and more stay read only.",
           "Yes. <code>.git</code>, <code>.agents</code> and <code>.codex</code> under writable roots are read only.",
           "",
-          "None built in. The whole project is writable, <code>.git/</code> included, and host-side git trusts what it finds there. You mask or deny paths yourself with <code>--mask</code> and <code>deny_paths</code>. <a class=\"link\" href=\"/security/#limits\">Why <code>.git/</code> matters</a>."
+          "Off by default; opt-in with <code>--protect-git-metadata</code> (<code>protect_git_metadata = true</code>), which denies writes to <code>.git/hooks</code>, <code>.git/config</code>, <code>config.worktree</code> and <code>.gitmodules</code> while keeping commits working. You can also mask or deny paths with <code>--mask</code> and <code>deny_paths</code>. <a class=\"link\" href=\"/security/#limits\">Why <code>.git/</code> matters</a>."
         ]
       },
       {
@@ -240,7 +240,7 @@
       }
     ],
     "nestedTitle": "Keep the prompts, but do not count on a sandbox inside a sandbox",
-    "nestedText": "On Linux, ai-jail blocks the system calls that create new namespaces and mounts, such as <code>unshare</code> and <code>mount</code>, because they are how a process escapes. A bubblewrap sandbox started by the agent inside the jail needs those calls, and the ai-jail documentation does not say that this combination works. Claude Code's documentation, at the time of writing, offers <code>enableWeakerNestedSandbox</code> for nested setups and says it <a class=\"link\" href=\"https://code.claude.com/docs/en/sandboxing\">considerably weakens security</a>."
+    "nestedText": "On Linux, ai-jail blocks the system calls that create new namespaces and mounts, such as <code>unshare</code> and <code>mount</code>, because they are how a process escapes. On macOS, Seatbelt profiles cannot be nested and ai-jail exits fast if started inside one. A bubblewrap or Seatbelt sandbox started by the agent inside the jail therefore will not nest cleanly. Claude Code's documentation, at the time of writing, offers <code>enableWeakerNestedSandbox</code> for nested setups and says it <a class=\"link\" href=\"https://code.claude.com/docs/en/sandboxing\">considerably weakens security</a>."
   },
   "heavy": {
     "title": "Docker, dev containers and virtual machines",

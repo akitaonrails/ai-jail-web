@@ -65,9 +65,9 @@
       },
       {
         "name": "리소스 제한",
-        "tag": "rlimits",
-        "is": "프로세스 트리가 쓸 수 있는 양에 커널이 강제하는 상한입니다. 프로세스 4,096개, 열린 파일 65,536개이고 코어 덤프는 꺼져 있습니다. 락다운 모드에서는 각각 1,024와 4,096으로 낮아집니다.",
-        "stops": "포크 폭탄이나 폭주하는 스크립트는 내 컴퓨터를 멈추기 전에 감옥 안에서 상한에 걸립니다. 에이전트는 이 제한을 다시 올릴 수 없습니다."
+        "tag": "rlimits 및 CPU",
+        "is": "각 프로세스에 커널이 강제하는 상한입니다. 기본값은 프로세스 4,096개, 열린 파일 65,536개이고 코어 덤프는 꺼져 있으며, 락다운에서는 각각 1,024와 4,096으로 낮아집니다. Linux에서는 <code>--rlimit NAME=VALUE</code>로 개별 프로세스 제한(<code>nproc</code>, <code>nofile</code>, <code>core</code>, <code>cpu</code>, <code>fsize</code>, <code>data</code>, <code>as</code>)을 조정하고, <code>--cpus LIST</code>로 샌드박스를 지정한 CPU 집합에 고정할 수 있습니다.",
+        "stops": "포크 폭탄이나 폭주하는 스크립트는 내 컴퓨터를 멈추기 전에 감옥 안에서 상한에 걸립니다. 에이전트는 이 제한을 다시 올리거나 seccomp로 잠긴 CPU 집합을 넓힐 수 없으며, 제한이나 시그널로 종료된 실행은 간결한 종료 진단 메시지를 출력합니다."
       },
       {
         "name": "환경 변수 허용 목록",
@@ -79,7 +79,7 @@
         "name": "터미널 프록시",
         "tag": "나오는 것",
         "is": "에이전트는 전용 의사 터미널(PTY) 뒤에서 실행되고, 에이전트가 출력한 내용은 터미널 파서를 거친 다음 화면에 나옵니다. 맨 아래 줄의 ai-jail 상태 표시줄도 이 프록시가 그립니다.",
-        "stops": "프록시는 UTF-8로 인코딩된 C1 제어 시퀀스를 포함해 클립보드를 건드리거나 터미널에 질의하는 이스케이프 시퀀스를 걸러 냅니다. tmux나 zellij 안에서는 스스로 꺼집니다. 중첩된 터미널끼리 크기 조정을 두고 충돌하기 때문입니다."
+        "stops": "프록시는 UTF-8로 인코딩된 C1 제어 시퀀스를 포함해 클립보드를 건드리거나 터미널에 질의하는 이스케이프 시퀀스를 걸러 냅니다. 옵트인 <code>--terminal-appearance</code>를 켜면 클립보드와 무관한 질의는 계속 막은 채 배경색 조회(OSC 11), DA1 터미널 식별, Mode 2031 실시간 테마 전환만 허용합니다. tmux나 zellij 안에서는 프록시가 스스로 꺼집니다. 중첩된 터미널끼리 크기 조정을 두고 충돌하기 때문입니다."
       }
     ]
   },
@@ -95,7 +95,7 @@
       },
       {
         "title": "필터링",
-        "text": "<code>--allow-host HOST</code>(사설 IP의 자체 호스팅 서비스에는 <code>--allow-private-host HOST</code>), 여러 번 쓸 수 있습니다. 네임스페이스는 닫힌 채로 두고, 안에 있는 작은 브리지가 트래픽을 바깥의 CONNECT 프록시로 전달합니다. 프록시는 나열한 호스트와 그 서브도메인에만 연결합니다. Linux에서는 <code>--prompt-hosts</code>로 샌드박스가 목록에 없는 호스트에 연결할 때 데스크톱 알림으로 물어보게 할 수도 있습니다. 프록시는 각 이름을 바깥에서 한 번만 해석하고, 검사한 주소로만 연결합니다."
+        "text": "<code>--allow-host HOST[:PORT]</code>(사설 IP의 자체 호스팅 서비스에는 <code>--allow-private-host HOST[:PORT]</code>), 여러 번 쓸 수 있습니다. 포트 없이 호스트만 적으면 443과 80 포트가 열리고, <code>:PORT</code>를 지정하면 그 포트 하나만 열립니다. 네임스페이스는 닫힌 채로 두고, 안에 있는 작은 브리지가 트래픽을 바깥의 CONNECT 프록시로 전달합니다. 프록시는 나열한 호스트, 서브도메인, 포트에만 연결합니다. Linux에서는 <code>--prompt-hosts</code>로 샌드박스가 목록에 없는 대상에 연결할 때 데스크톱 알림으로 물어보게 할 수도 있습니다. 프록시는 각 이름을 바깥에서 한 번만 해석하고, 검사한 주소로만 연결합니다."
       },
       {
         "title": "열림",
@@ -158,7 +158,7 @@
       {
         "what": "다른 프로그램",
         "linux": "보이지 않음. 전용 프로세스 목록, 호스트 IPC 없음",
-        "macos": "Mach, IOKit, 호스트 IPC는 기본으로 거부됩니다. 대상 지정 옵트인(<code>--macos-chromium</code>, <code>--macos-trustd</code>, <code>--allow-pty</code>)을 쓰면 넓은 <code>--macos-host-ipc</code>를 열지 않고도 개별 서비스만 열 수 있습니다."
+        "macos": "Mach, IOKit, 호스트 IPC는 기본으로 거부됩니다. 대상 지정 옵트인(<code>--macos-chromium</code>, <code>--macos-trustd</code>, <code>--macos-pasteboard</code>, <code>--allow-pty</code>)을 쓰면 넓은 <code>--macos-host-ipc</code>를 열지 않고도 개별 서비스만 열 수 있습니다."
       }
     ],
     "windows": {

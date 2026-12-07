@@ -26,7 +26,7 @@
       "1つ目のパッケージはLinux x86_64向けのビルド済みバイナリです。2つ目はソースからビルドします。",
       "Rustのツールチェーンが必要です。<code>--locked</code>を付けると、リリースのテストに使われたバージョンの依存でビルドします。",
       "1行目は、何もインストールせずにエージェントを実行します。2行目は、あなたのユーザー向けにインストールします。このflakeは、ai-jailが同梱のbubblewrapを使うよう設定します。",
-      "Linux x86_64とmacOS Apple Silicon向けのビルド済みtarballに加え、Debian 12以降およびUbuntu 22.04以降向けの<code>.deb</code>パッケージが含まれ、それぞれに<code>.sha256</code>チェックサムファイルが付いています。署名の確認方法は<a class=\"link\" href=\"/security/\">セキュリティのページ</a>にあります。",
+      "Linux x86_64、Linux ARM64、macOS Apple Silicon向けのビルド済みtarballに加え、Debian 12以降およびUbuntu 22.04以降向けの<code>.deb</code>パッケージが含まれ、それぞれに<code>.sha256</code>チェックサムファイルが付いています。署名の確認方法は<a class=\"link\" href=\"/security/\">セキュリティのページ</a>にあります。",
       "Rust {rust}が必要です。"
     ],
     "platforms": {
@@ -63,7 +63,7 @@
       },
       {
         "title": "エージェントを実行し、TUIで確認する",
-        "text": "ターミナルで既知のエージェントを初めて実行すると、<code>For developers</code>プリセットが選ばれた状態で対話型の設定画面が開きます。エージェントの状態フォルダをマウントし、フィルタ付きプロキシでそのAPIホストを通します。Claude Codeなら<code>api.anthropic.com</code>、Codexなら<code>api.openai.com</code>と<code>chatgpt.com</code>、Geminiなら<code>generativelanguage.googleapis.com</code>、Grokなら<code>api.x.ai</code>、Devinなら<code>server.codeium.com</code>で、LinuxでもmacOSでも同じです。テレメトリのホストは閉じたままです。<code>Save configuration</code>の上で<code>s</code>を押して保存・起動するか、あとで<code>ai-jail configure claude</code>を実行して調整してください。"
+        "text": "ターミナルで既知のエージェントを初めて実行すると、<code>For developers</code>プリセットが選ばれた状態で対話型の設定画面が開きます。エージェントの状態フォルダをマウントし、フィルタ付きプロキシでそのAPIホストを通します。Claude Codeなら<code>api.anthropic.com</code>、Codexなら<code>api.openai.com</code>と<code>chatgpt.com</code>、Geminiなら<code>generativelanguage.googleapis.com</code>、Antigravity（<code>agy</code>）ならGoogle Cloud CodeとOAuthのホスト、Grokなら<code>api.x.ai</code>、Devinなら<code>server.codeium.com</code>で、LinuxでもmacOSでも同じです。テレメトリのホストは閉じたままです。<code>Save configuration</code>の上で<code>s</code>を押して保存・起動するか、あとで<code>ai-jail configure claude</code>を実行して調整してください。"
       },
       {
         "title": "もっと必要なとき",
@@ -168,9 +168,9 @@
     ],
     "notes": {
       "claude": "2つ目のClaudeプロファイルを使うには、<code>--claude-dir</code>でそのディレクトリを指定します。",
-      "codex": "ウィンドウをリサイズすると、ai-jailがCodexに再描画キーを送ります。macOSではlockdown外のCodexに専用<code>ps</code>シムを渡し、agent stateが有効ならapp serverに必要な限定システムサービスも渡します。<code>--no-agent-state</code>で外れるのはサービス権限で、シムではありません。",
+      "codex": "ウィンドウをリサイズすると、ai-jailがCodexに再描画キーを送ります。macOSのロックダウン外では、<code>--no-agent-state</code>を指定していても、Codexに専用の<code>ps</code>シムと起動に必要な特定のシステムサービスが渡されます。Keychainの検索とホストの制御ソケットには、引き続きエージェントの状態が必要です。",
       "opencode": "<code>--standalone</code>を使うか、<code>opencode serve --service</code>と<code>opencode pair</code>をai-jailの中で実行してください。上のトラブルシューティングを見てください。",
-      "antigravity": "GoogleのログインをGeminiと共有します。直接の<code>agy</code>と<code>antigravity-cli</code>エイリアスも同じ状態を受け取ります。<code>--conversation &lt;id&gt;</code>で会話を再開するときは<code>--network</code>を渡してください。",
+      "antigravity": "GoogleのログインをGeminiと共有します。直接の<code>agy</code>と<code>antigravity-cli</code>エイリアスも同じ状態とデフォルトのCloud CodeおよびOAuth APIホストを受け取り、テレメトリは引き続き除外されます。",
       "kimi": "以前の場所である<code>~/.kimi-code</code>も、存在すればマウントされます。",
       "aimemory": "ラッパー規約（<code>--harness</code>と<code>--request-file</code>）を通じて、<a class=\"link\" href=\"https://aimemory.sh\">ai-memory</a>は対象のエージェントと必要なアクセス権を宣言し、ai-jailは1回のTUIセッションで両方を確認します。",
       "kiro": "macOSでは2つ目のフォルダは代わりに<code>~/Library/Application Support/kiro-cli</code>です。",
@@ -178,7 +178,7 @@
       "devin": "<code>devin/cli/_versions</code>にあるCLI自身のインストールは読み取り専用のままです。Devinの更新はホストで行い、そのあと新しいセッションを始めてください。"
     },
     "aimemoryState": "起動されるエージェントのフォルダ",
-    "more": "<code>crush</code>、<code>grok</code>、<code>jcode</code>、<code>pi</code>、<code>aider</code>、<code>soulforge</code>、<code>omp</code>でも同じです。Herdr配下で動かす場合は<code>HERDR_AGENT=claude ai-jail claude</code>を実行し、ジェイルの中に<code>herdr.sock</code>を決してマウントしないでください。ai-jailがAPIホストをデフォルトで開けるのは<a class=\"link\" href=\"#first\">ステップ03の5つのエージェント</a>で、ほかのエージェントには<code>--allow-host</code>か<code>--network</code>が必要です。"
+    "more": "<code>crush</code>、<code>grok</code>、<code>jcode</code>、<code>pi</code>、<code>aider</code>、<code>soulforge</code>、<code>omp</code>でも同じです。Herdr配下で動かす場合は<code>HERDR_AGENT=claude ai-jail claude</code>を実行し、ジェイルの中に<code>herdr.sock</code>を決してマウントしないでください。ai-jailがAPIホストをデフォルトで開けるのは<a class=\"link\" href=\"#first\">ステップ03の6つのエージェント</a>で、ほかのエージェントには<code>--allow-host</code>か<code>--network</code>が必要です。"
   },
   "next": {
     "items": [

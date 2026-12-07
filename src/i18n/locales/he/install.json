@@ -26,7 +26,7 @@
       "החבילה הראשונה היא קובץ בינארי מוכן עבור Linux x86_64. השנייה נבנית מקוד המקור.",
       "דורש toolchain של Rust. הדגל <code>--locked</code> בונה עם גרסאות התלויות שאיתן הגרסה נבדקה.",
       "השורה הראשונה מריצה סוכן בלי להתקין שום דבר. השנייה מתקינה למשתמש שלכם. ה-flake מפנה את ai-jail לעותק של bubblewrap שמגיע איתו.",
-      "כולל ארכיונים מוכנים עבור Linux x86_64 ו-macOS Apple Silicon, בתוספת חבילת <code>.deb</code> עבור Debian 12+‎ ו-Ubuntu 22.04+‎, ולצד כל אחד קובץ checksum עם סיומת <code>.sha256</code>. ההסבר על בדיקת החתימה נמצא ב<a class=\"link\" href=\"/security/\">עמוד האבטחה</a>.",
+      "כולל ארכיונים מוכנים עבור Linux x86_64,‏ Linux ARM64 ו-macOS Apple Silicon, בתוספת חבילת <code>.deb</code> עבור Debian 12+‎ ו-Ubuntu 22.04+‎, ולצד כל אחד קובץ checksum עם סיומת <code>.sha256</code>. ההסבר על בדיקת החתימה נמצא ב<a class=\"link\" href=\"/security/\">עמוד האבטחה</a>.",
       "דורש Rust {rust}."
     ],
     "platforms": {
@@ -63,7 +63,7 @@
       },
       {
         "title": "מריצים את הסוכן ומאשרים ב-TUI",
-        "text": "בטרמינל, ההרצה הראשונה של סוכן מוכר פותחת את מסך ההגדרה האינטראקטיבי עם ה-preset <code>For developers</code> מסומן מראש. הוא מעגן את תיקיית המצב של הסוכן ומעביר דרך הפרוקסי המסנן את ה-host של ה-API שלו: <code>api.anthropic.com</code> עבור Claude Code, <code>api.openai.com</code> ו-<code>chatgpt.com</code> עבור Codex, <code>generativelanguage.googleapis.com</code> עבור Gemini, <code>api.x.ai</code> עבור Grok, <code>server.codeium.com</code> עבור Devin, ב-Linux וב-macOS. hosts של טלמטריה נשארים סגורים. לחצו על <code>s</code> בשורה <code>Save configuration</code> כדי לשמור ולהפעיל, או הריצו <code>ai-jail configure claude</code> בהמשך כדי לעדכן."
+        "text": "בטרמינל, ההרצה הראשונה של סוכן מוכר פותחת את מסך ההגדרה האינטראקטיבי עם ה-preset <code>For developers</code> מסומן מראש. הוא מעגן את תיקיית המצב של הסוכן ומעביר דרך הפרוקסי המסנן את ה-host של ה-API שלו: <code>api.anthropic.com</code> עבור Claude Code,‏ <code>api.openai.com</code> ו-<code>chatgpt.com</code> עבור Codex,‏ <code>generativelanguage.googleapis.com</code> עבור Gemini, ה-hosts של Google Cloud Code ו-OAuth עבור Antigravity (<code>agy</code>),‏ <code>api.x.ai</code> עבור Grok,‏ <code>server.codeium.com</code> עבור Devin, ב-Linux וב-macOS. hosts של טלמטריה נשארים סגורים. לחצו על <code>s</code> בשורה <code>Save configuration</code> כדי לשמור ולהפעיל, או הריצו <code>ai-jail configure claude</code> בהמשך כדי לעדכן."
       },
       {
         "title": "כשצריך יותר",
@@ -168,9 +168,9 @@
     ],
     "notes": {
       "claude": "לפרופיל שני של Claude, הפנו את <code>--claude-dir</code> לתיקייה שלו.",
-      "codex": "אחרי שינוי גודל החלון, ai-jail שולח אל Codex מקש redraw. ב-macOS, מחוץ ל-lockdown, Codex מקבל shim פרטי של <code>ps</code>; כשמצב הסוכן דלוק הוא מקבל גם את שירותי המערכת המוגבלים שה-app server צריך. <code>--no-agent-state</code> מסיר את השירותים האלה, לא את ה-shim.",
+      "codex": "אחרי שינוי גודל החלון, ai-jail שולח אל Codex מקש redraw. ב-macOS מחוץ ל-lockdown,‏ Codex מקבל shim פרטי של <code>ps</code> ואת שירותי המערכת המוגדרים שהוא צריך כדי לעלות גם עם <code>--no-agent-state</code>; החיפוש שלו ב-Keychain וה-socket של בקרת המארח עדיין דורשים מצב סוכן.",
       "opencode": "השתמשו ב-<code>--standalone</code>, או הריצו את <code>opencode serve --service</code> ואת <code>opencode pair</code> בתוך ai-jail. ראו פתרון תקלות למעלה.",
-      "antigravity": "חולק את ההתחברות ל-Google עם Gemini. גם הקיצורים הישירים <code>agy</code> ו-<code>antigravity-cli</code> מקבלים את אותו מצב; העבירו <code>--network</code> כשממשיכים שיחה עם <code>--conversation &lt;id&gt;</code>.",
+      "antigravity": "חולק את ההתחברות ל-Google עם Gemini. גם הקיצורים הישירים <code>agy</code> ו-<code>antigravity-cli</code> מקבלים את אותו מצב ואת ה-hosts ברירת המחדל של ה-API עבור Cloud Code ו-OAuth, בזמן שהטלמטריה נשארת בחוץ.",
       "kimi": "גם <code>~/.kimi-code</code>, המיקום הישן יותר, מעוגן כשהוא קיים.",
       "aimemory": "דרך חוזה העטיפה (<code>--harness</code> ו-<code>--request-file</code>),‏ <a class=\"link\" href=\"https://aimemory.sh\">ai-memory</a> מצהיר על סוכן היעד ועל הגישה המבוקשת, ו-ai-jail מציג את שניהם לבדיקה בסשן TUI אחד.",
       "kiro": "ב-macOS התיקייה השנייה היא <code>~/Library/Application Support/kiro-cli</code>.",
@@ -178,7 +178,7 @@
       "devin": "ההתקנה של ה-CLI עצמו תחת <code>devin/cli/_versions</code> נשארת לקריאה בלבד. עדכנו את Devin במארח, ואז פתחו סשן חדש."
     },
     "aimemoryState": "התיקיות של הסוכן שהועלה",
-    "more": "אותו דבר עובד עבור <code>crush</code>, <code>grok</code>, <code>jcode</code>, <code>pi</code>, <code>aider</code>, <code>soulforge</code> ו-<code>omp</code>. אם מריצים תחת Herdr, הפעילו <code>HERDR_AGENT=claude ai-jail claude</code> ולעולם אל תעגנו את <code>herdr.sock</code> בתוך הכלא. ai-jail פותח כברירת מחדל את ה-host של ה-API עבור <a class=\"link\" href=\"#first\">חמשת הסוכנים שבשלב 03</a>; סוכנים אחרים צריכים <code>--allow-host</code> או <code>--network</code>."
+    "more": "אותו דבר עובד עבור <code>crush</code>, <code>grok</code>, <code>jcode</code>, <code>pi</code>, <code>aider</code>, <code>soulforge</code> ו-<code>omp</code>. אם מריצים תחת Herdr, הפעילו <code>HERDR_AGENT=claude ai-jail claude</code> ולעולם אל תעגנו את <code>herdr.sock</code> בתוך הכלא. ai-jail פותח כברירת מחדל את ה-host של ה-API עבור <a class=\"link\" href=\"#first\">ששת הסוכנים שבשלב 03</a>; סוכנים אחרים צריכים <code>--allow-host</code> או <code>--network</code>."
   },
   "next": {
     "items": [

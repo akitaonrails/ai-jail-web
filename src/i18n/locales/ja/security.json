@@ -50,7 +50,7 @@
         "許可したホストは丸ごと信頼されます。<code>--allow-host</code>で<code>github.com</code>を許可すると、エージェントはあなたの認証情報が許すどのリポジトリにもpushできます。リポジトリ限定のアクセス権にするには、<code>ai-jail forge setup</code>を使ってください。",
         "<code>--network</code>はネットワーク全体を開けるので、エージェントが読めるものは、プロジェクトも含めて何でも外へ送れます。",
         "開発者向けプリセット（または<code>--agent-state</code>）では、ai-jailはエージェント自身のログイン情報を読み書き可能でマウントするので、騙されたエージェントは起動中ずっとそれを使えます。<code>--no-agent-state</code>または<code>Fully closed</code>プリセットならログアウト状態での実行になります。",
-        "ホスト側のgitは、書き込み可能なプロジェクトの<code>.git/</code>を信頼します。<code>.git/config</code>に書かれたプログラム（<code>core.fsmonitor</code>や<code>core.pager</code>など）や<code>.git/hooks/</code>に置かれたプログラムは、次にホストで該当するgitコマンドが動いたとき、サンドボックスの外であなたとして実行されます。<code>core.fsmonitor</code>なら素の<code>git status</code>で十分で、エディタがバックグラウンドで実行するものでも起き、<code>git diff</code>には何も出ません。<code>--lockdown</code>はプロジェクトを読み取り専用にしてこれを閉じ、<code>--map .git</code>は通常の実行でもリポジトリを読み取り専用に保ちますが、中からコミットはできなくなります。様子のおかしかったセッションのあとは、ホストでgitを動かす前に、普通のファイル操作ツールで<code>.git/config</code>を読み、<code>.git/hooks</code>の中身を確かめてください。<code>git config --list</code>自体が設定されたページャーを起動します。",
+        "ホスト側のgitは、デフォルトで書き込み可能なプロジェクトの<code>.git/</code>を信頼します。<code>.git/config</code>に書かれたプログラム（<code>core.fsmonitor</code>や<code>core.pager</code>など）や<code>.git/hooks/</code>に置かれたプログラムは、次にホストで該当するgitコマンドが動いたとき、サンドボックスの外であなたとして実行されます。<code>core.fsmonitor</code>なら素の<code>git status</code>で十分で、エディタがバックグラウンドで実行するものでも起き、<code>git diff</code>には何も出ません。<code>--protect-git-metadata</code>（<code>protect_git_metadata = true</code>）を渡すと、コミットが機能する状態を保ったまま<code>.git/hooks</code>、<code>.git/config</code>、<code>config.worktree</code>、<code>.gitmodules</code>を書き込み保護できます（macOSではSeatbeltが<code>.git</code>ディレクトリの名前変更もブロックし、Linuxでは読み取り専用のバインドマウントがその場での編集を止めます。<code>--lockdown</code>や<code>--map .git</code>は中からコミットできなくなる代わりに名前変更も防ぎます）。様子のおかしかったセッションのあとは、ホストでgitを動かす前に、普通のファイル操作ツールで<code>.git/config</code>を読み、<code>.git/hooks</code>の中身を確かめてください。<code>git config --list</code>自体が設定されたページャーを起動します。",
         "<code>--mask</code>と<code>--deny-path</code>が変えるのは、サンドボックスから見えるものだけです。サンドボックスの外でエージェントの代わりに動くものは本物のファイルを読みます。<code>--docker</code>下のDockerデーモン、マップしたソケット経由で届くMCPサーバー、<code>--forward-port</code>の先のサービスがそれです。"
       ]
     },
@@ -85,7 +85,7 @@
     },
     "rows": [
       "読めるものをすべて、どこへでも送れる。通信に制限はありません。デフォルトは既知のエージェント自身のAPIホストと、Linuxではパッケージレジストリだけを許可し、<code>--allow-host</code>がより厳密な代替です。",
-      "指定したホストとそのサブドメインだけに、組み込みのプロキシ経由のTCPで届く。指定した各ホストは丸ごと信頼されます。あなたのリストはエージェント自身のAPIホストに足されます。リストと一緒に<code>--no-network</code>を渡すと、そのリストだけになります。",
+      "指定したホストとそのサブドメインだけに、組み込みのプロキシ経由のTCPで届く（デフォルトはポート443と80、または指定した<code>:PORT</code>1つだけ）。指定した各エンドポイントは丸ごと信頼されます。あなたのリストはエージェント自身のAPIホストに足されます。リストと一緒に<code>--no-network</code>を渡すと、そのリストだけになります。",
       "LinuxとmacOSで、ホストのループバックにあるサービス1つを丸ごと使える。そのポートのMCPサーバー、エディタのソケット、データベースが受け付けるものなら何でもエージェントは要求でき、許可リストも検査も監査の記録もありません。ホストのほかのポートはすべて閉じたままです。<code>--network</code>との併用は拒否されます。",
       "Linuxの開発者向けプリセットで選択済み。ツールチェーンを動かします。<code>~/.cargo/bin</code>と<code>~/.rustup</code>を読み取り専用で見せ、ジェイル専用の依存キャッシュを<code>~/.local/share/ai-jail/cache/</code>に置いて実行をまたいで保持し、パッケージレジストリへのフィルタ付き外向き通信を許可します。ホスト自身のキャッシュは決してマウントしません。<code>--lockdown</code>下と<code>--no-toolchains</code>で無効になります。",
       "何も増えません。そのキーの本物の値はサンドボックスに入りません。エージェントにはプレースホルダーが見え、プロキシは本物の値を、結び付けた1つのホストへの平文HTTPのリクエストにだけ差し替えます。ai-jail自身のプロセスには、そのリクエストが平文で見えます。",
@@ -102,6 +102,7 @@
       "<code>~/.config/gcloud</code>で、あなたとしてGoogle Cloudを操作します。マウントは読み取り専用です。",
       "<code>~/.docker/config.json</code>にあるコンテナレジストリのログイン情報を使います。マウントは読み取り専用です。",
       "有効な間、音声を録音、再生する。",
+      "広範なホストIPCを開けずに、<code>com.apple.pasteboard.1</code>と<code>com.apple.lsd.mapdb</code>を通じてmacOSのクリップボード（コピーしたパスワードやトークンを含む）を読み取り、書き換える。<code>--lockdown</code>下では無効です。",
       "本物のホームディレクトリを見る。これは広い例外です。必要なパス1つだけをマップするほうが安全です。"
     ]
   },
@@ -117,7 +118,9 @@
       "ホストのループバックがすでに共有されている<code>--network</code>と一緒に<code>--forward-port</code>または<code>--publish-port</code>を指定した場合、およびサンドボックスがバインドできないポート0や1024未満のポートを指定した場合。",
       "<code>--env-from-file</code>のファイルが、シンボリックリンクである、グループや全員に読める、ほかの人の所有である、またはプロジェクトの中にある場合。",
       "<code>BWRAP_BIN</code>が、root以外の誰かが差し替えられたかもしれないbubblewrapバイナリを指している場合。警告を出して無視し、信頼できるbubblewrapがなければ起動は失敗します。",
-      "保存されたディレクトリマウント、SSH鍵、またはforgeバインディングのファイルシステムinodeやリポジトリ識別情報が承認時から変化している場合、あるいは承認済みの環境変数が起動時に未設定である場合。"
+      "保存されたディレクトリマウント、SSH鍵、またはforgeバインディングのファイルシステムinodeやリポジトリ識別情報が承認時から変化している場合、あるいは承認済みの環境変数が起動時に未設定である場合。",
+      "<code>--egress-log</code>または<code>--run-summary</code>の出力先がシンボリックリンク、通常ファイル以外、他人の所有、または存在しないディレクトリ内にある場合、あるいは<code>--rlimit</code>や<code>--cpus</code>の値が不正である場合。",
+      "プロジェクトディレクトリが<code>/</code>、ホームディレクトリまたはその祖先ディレクトリ、あるいは保護されたシステムルート（<code>/etc</code>、<code>/usr</code>、<code>/tmp</code>、<code>/var</code>、macOSの<code>/System</code>、<code>/Library</code>など）に解決される場合、または外側のmacOS Seatbeltサンドボックス内から起動した場合。"
     ],
     "counter": {
       "title": "警告だけで済ませる場合",
@@ -140,11 +143,17 @@
     ],
     "audit": {
       "title": "公開の場での監査",
-      "text": "1.0の前に、プロジェクトは<a class=\"link\" href=\"https://github.com/akitaonrails/ai-jail/blob/master/docs/AUDIT_1.0_SECURITY.md\">自分で監査</a>し、報告書を公開しました。{date}には、2.3.0に対する独立した2つのソースコード監査が、比較と修正計画とともにリポジトリで公開されました。<a class=\"link\" href=\"https://github.com/akitaonrails/ai-jail/blob/master/docs/SECURITY_AUDIT_2026-09-30.md\">監査A</a>はヘッダーに記載のとおりAIモデルが実施したもので、もう1つが<a class=\"link\" href=\"https://github.com/akitaonrails/ai-jail/blob/master/docs/SECURITY_AUDIT_2026-09-30_B.md\">監査B</a>です。この2つからGitHubのアドバイザリ<a class=\"link\" href=\"https://github.com/akitaonrails/ai-jail/security/advisories/GHSA-w976-gw52-hvx2\">GHSA-w976-gw52-hvx2</a>と<a class=\"link\" href=\"https://github.com/akitaonrails/ai-jail/security/advisories/GHSA-frgp-q3qc-g78p\">GHSA-frgp-q3qc-g78p</a>が生まれ、どちらも2.4.0で回帰テスト付きで解決済みです。さらに2件のアドバイザリ、<a class=\"link\" href=\"https://github.com/akitaonrails/ai-jail/security/advisories/GHSA-v2fr-83mr-f9cg\">GHSA-v2fr-83mr-f9cg</a>と<a class=\"link\" href=\"https://github.com/akitaonrails/ai-jail/security/advisories/GHSA-2gq6-9rhj-xrg4\">GHSA-2gq6-9rhj-xrg4</a>が2.11.0と2.13.0で解決されました。第三者機関がai-jailを監査したことはありません。"
+      "text": "1.0の前に、プロジェクトは<a class=\"link\" href=\"https://github.com/akitaonrails/ai-jail/blob/master/docs/AUDIT_1.0_SECURITY.md\">自分で監査</a>し、報告書を公開しました。{date}には、2.3.0に対する独立した2つのソースコード監査が、比較と修正計画とともにリポジトリで公開されました。<a class=\"link\" href=\"https://github.com/akitaonrails/ai-jail/blob/master/docs/SECURITY_AUDIT_2026-09-30.md\">監査A</a>はヘッダーに記載のとおりAIモデルが実施したもので、もう1つが<a class=\"link\" href=\"https://github.com/akitaonrails/ai-jail/blob/master/docs/SECURITY_AUDIT_2026-09-30_B.md\">監査B</a>です。この2つからGitHubのアドバイザリ<a class=\"link\" href=\"https://github.com/akitaonrails/ai-jail/security/advisories/GHSA-w976-gw52-hvx2\">GHSA-w976-gw52-hvx2</a>と<a class=\"link\" href=\"https://github.com/akitaonrails/ai-jail/security/advisories/GHSA-frgp-q3qc-g78p\">GHSA-frgp-q3qc-g78p</a>が生まれ、どちらも2.4.0で回帰テスト付きで解決済みです。さらに4件のアドバイザリ（<a class=\"link\" href=\"https://github.com/akitaonrails/ai-jail/security/advisories/GHSA-v2fr-83mr-f9cg\">GHSA-v2fr-83mr-f9cg</a>、<a class=\"link\" href=\"https://github.com/akitaonrails/ai-jail/security/advisories/GHSA-2gq6-9rhj-xrg4\">GHSA-2gq6-9rhj-xrg4</a>、<a class=\"link\" href=\"https://github.com/akitaonrails/ai-jail/security/advisories/GHSA-x757-f885-jf96\">GHSA-x757-f885-jf96</a>、<a class=\"link\" href=\"https://github.com/akitaonrails/ai-jail/security/advisories/GHSA-vfpj-x5w3-3h4m\">GHSA-vfpj-x5w3-3h4m</a>）が2.11.0、2.13.0、3.7.1、3.8.0で解決されました。第三者機関がai-jailを監査したことはありません。"
     },
     "fixes": {
       "title": "最近のセキュリティ修正",
       "items": [
+        "3.8.0：ポート指定の<code>--allow-host HOST[:PORT]</code>外向き通信（ホスト名のみの場合はデフォルトでポート443と80）、<code>.git/hooks</code>・<code>.git/config</code>・<code>.gitmodules</code>を書き込み保護するオプトインの<code>--protect-git-metadata</code>、<code>/</code>やホームの祖先ディレクトリやシステムルートを拒否するプロジェクトルート検証、入れ子のmacOS Seatbeltを即座に失敗させる検出、存在しないSeatbeltパスのシンボリックリンク祖先の正規化を追加しました（<a class=\"link\" href=\"https://github.com/akitaonrails/ai-jail/security/advisories/GHSA-vfpj-x5w3-3h4m\">GHSA-vfpj-x5w3-3h4m</a>）。",
+        "3.7.0から3.7.1：Antigravity（<code>agy</code>）向けのデフォルトのフィルタ付き外向き通信APIホストを追加し、PTY出力フィルタにおけるUTF-8 C1の<code>0xc2</code>先頭バイト保持を修正し（<a class=\"link\" href=\"https://github.com/akitaonrails/ai-jail/security/advisories/GHSA-x757-f885-jf96\">GHSA-x757-f885-jf96</a>）、<code>--macos-pasteboard</code>下のmacOSの<code>pbcopy</code>向けに<code>com.apple.lsd.mapdb</code>を許可し、読み取り専用のプロジェクトファイルシステムを許容するようにしました。",
+        "3.6.0：権限拡大のレポートを表示する名前付き<code>[profiles.NAME]</code>テーブル、実行ごとの可観測性（<code>--run-summary</code>、<code>--teardown-report</code>、終了理由の診断）、調整可能なLinuxの<code>--rlimit</code>とseccompでロックされる<code>--cpus</code>、Linux ARM64リリースアーカイブ、eCryptfsの下位ディレクトリに対するLandlockの<code>ReadDir</code>処理を追加しました。",
+        "3.5.0：Linux向けのモード0600な<code>--egress-log</code>接続ログ（リクエスト本文や秘密情報は一切記録しません）と、広範なホストIPCを開けない限定的な<code>--macos-pasteboard</code>クリップボードアクセスを追加しました。",
+        "3.4.0から3.4.2：オプトインの<code>--terminal-appearance</code>フィルタリングを追加し、代替画面のターミナルモードリセットを修正し、btrfs/tmpfsの再起動をまたぐよう保存済みディレクトリ許可をファイルシステムIDに紐付け、<code>forge setup github-app</code>のリポジトリトークン要求を修正しました。",
+        "3.3.0から3.3.1：パースエラー、<code>--dry-run</code>、<code>status</code>から<code>env_pass</code>の秘密情報の値をマスクし、execをまたいでスーパービジョンゲートの書き込みディスクリプタを閉じ、リンクされたworktree向けに<code>project_strategy = \"repo-root\"</code>を追加し、Linuxでmiseコマンドラッパーに対応し、未応答の<code>--prompt-hosts</code>通知を閉じるようにしました。",
         "3.2.0：対話型TUIがアクセス一覧から直接保存するようになり、確認内容と保存されるポリシーのずれをなくすとともに、<code>OPEN</code>権限でのCancel優先の確認ダイアログと起動直前のforgeバインディング検証を維持しました。",
         "3.1.0：モノクロでも判別できる<code>ALLOWED</code>、<code>CLOSED</code>、<code>OPEN</code>ラベルを備えた永続化対応のRatatuiオンボーディングおよび<code>configure</code> UI、値を表示・保存しない環境変数名ピッカー、inode検証付きのディレクトリブラウザ、明示的なDocker/Podmanソケット検出を追加しました。",
         "3.0.1：<code>ai-memory</code>などのラッパーが権限自体を付与せずにアクセス権を要求できるよう、フェイルクローズなラッパー連携規約（<code>--harness</code>、<code>--request-file</code>、<code>capabilities --json</code>、<code>status --json</code>）を追加しました。",
@@ -202,7 +211,7 @@
       },
       {
         "q": "監査は受けていますか？",
-        "a": "公開の場で行われています。1.0の前にはプロジェクト自身が監査し、2026年9月には2.3.0に対する独立した2つのソースコード監査がリポジトリで公開されました。公開されたアドバイザリは2.4.0、2.11.0、2.13.0で回帰テスト付きで解決済みです。第三者機関による監査は受けていません。コードはGPL 3.0で公開されており、脆弱性の非公開での報告を歓迎します。"
+        "a": "公開の場で行われています。1.0の前にはプロジェクト自身が監査し、2026年9月には2.3.0に対する独立した2つのソースコード監査がリポジトリで公開されました。公開されたアドバイザリは2.4.0、2.11.0、2.13.0、3.7.1、3.8.0で回帰テスト付きで解決済みです。第三者機関による監査は受けていません。コードはGPL 3.0で公開されており、脆弱性の非公開での報告を歓迎します。"
       }
     ]
   },

@@ -50,7 +50,7 @@
         "허용된 호스트는 통째로 신뢰됩니다. <code>--allow-host</code>로 <code>github.com</code>을 허용하면 에이전트는 내 자격 증명이 허용하는 어느 저장소에든 푸시할 수 있습니다. 저장소 범위 접근에는 <code>ai-jail forge setup</code>을 쓰세요.",
         "<code>--network</code>는 네트워크 전체를 열기 때문에, 에이전트가 읽을 수 있는 것은 내 프로젝트를 포함해 무엇이든 밖으로 보낼 수 있습니다.",
         "개발자 프리셋(또는 <code>--agent-state</code>)에서는 ai-jail이 에이전트 자신의 로그인을 읽기·쓰기로 마운트하므로, 속아 넘어간 에이전트가 실행이 끝날 때까지 그 로그인을 쓸 수 있습니다. <code>--no-agent-state</code>나 <code>Fully closed</code> 프리셋을 쓰면 로그아웃 상태로 실행됩니다.",
-        "호스트 쪽 git은 프로젝트의 <code>.git/</code>을 신뢰하는데, 그곳은 쓸 수 있는 곳입니다. <code>.git/config</code>에 <code>core.fsmonitor</code>나 <code>core.pager</code>로 지정된 프로그램이나 <code>.git/hooks/</code>에 들어간 프로그램은, 다음에 호스트에서 해당 git 명령이 돌 때 샌드박스 밖에서 내 권한으로 실행됩니다. <code>core.fsmonitor</code>라면 평범한 <code>git status</code>만으로 충분하고, 에디터가 백그라운드에서 돌리는 것도 해당하며, <code>git diff</code>에는 아무것도 보이지 않습니다. <code>--lockdown</code>은 프로젝트를 읽기 전용으로 만들어 이를 막고, <code>--map .git</code>은 일반 실행에서도 저장소를 읽기 전용으로 유지하는 대신 안에서 커밋할 수 없게 됩니다. 뭔가 이상했던 세션 뒤에는 호스트에서 git을 돌리기 전에 일반 파일 도구로 <code>.git/config</code>를 읽고 <code>.git/hooks</code>를 살펴보세요. <code>git config --list</code> 자체가 설정된 페이저를 실행합니다.",
+        "호스트 쪽 git은 프로젝트의 <code>.git/</code>을 신뢰하는데, 기본으로 쓸 수 있는 곳입니다. <code>.git/config</code>에 <code>core.fsmonitor</code>나 <code>core.pager</code>로 지정된 프로그램이나 <code>.git/hooks/</code>에 들어간 프로그램은, 다음에 호스트에서 해당 git 명령이 돌 때 샌드박스 밖에서 내 권한으로 실행됩니다. <code>core.fsmonitor</code>라면 평범한 <code>git status</code>만으로 충분하고, 에디터가 백그라운드에서 돌리는 것도 해당하며, <code>git diff</code>에는 아무것도 보이지 않습니다. <code>--protect-git-metadata</code>(<code>protect_git_metadata = true</code>)를 넘기면 커밋은 계속 동작하면서 <code>.git/hooks</code>, <code>.git/config</code>, <code>config.worktree</code>, <code>.gitmodules</code>를 쓰기 보호합니다(macOS에서는 Seatbelt가 <code>.git</code> 디렉터리 이름 변경도 막고, Linux에서는 읽기 전용 바인드 마운트가 제자리 수정을 막으며, <code>--lockdown</code>이나 <code>--map .git</code>을 쓰면 안에서 커밋할 수 없는 대신 이름 변경까지 막습니다). 뭔가 이상했던 세션 뒤에는 호스트에서 git을 돌리기 전에 일반 파일 도구로 <code>.git/config</code>를 읽고 <code>.git/hooks</code>를 살펴보세요. <code>git config --list</code> 자체가 설정된 페이저를 실행합니다.",
         "<code>--mask</code>와 <code>--deny-path</code>는 샌드박스가 보는 것만 바꿉니다. 샌드박스 밖에서 에이전트를 대신해 움직이는 것은 여전히 실제 파일을 읽습니다. <code>--docker</code> 아래의 Docker 데몬, 매핑된 소켓으로 닿는 MCP 서버, <code>--forward-port</code> 뒤의 서비스가 그렇습니다."
       ]
     },
@@ -85,7 +85,7 @@
     },
     "rows": [
       "읽을 수 있는 것을 전부 어디로든 보냅니다. 트래픽에 제한이 없습니다. 기본값은 알려진 에이전트 자신의 API 호스트와, Linux에서는 패키지 레지스트리만 허용하고, <code>--allow-host</code>가 더 조이는 대안입니다.",
-      "나열한 호스트와 그 서브도메인에만, 내장 프록시를 거쳐 TCP로 닿습니다. 나열한 호스트는 각각 통째로 신뢰됩니다. 내 목록은 에이전트 자신의 API 호스트에 더해집니다. <code>--no-network</code>와 목록을 함께 쓰면 그 목록만 허용됩니다.",
+      "나열한 호스트와 그 서브도메인에만, 내장 프록시를 거쳐 TCP로 닿습니다(기본은 443과 80 포트, 또는 지정한 <code>:PORT</code> 하나만). 나열한 각 엔드포인트는 통째로 신뢰됩니다. 내 목록은 에이전트 자신의 API 호스트에 더해집니다. <code>--no-network</code>와 목록을 함께 쓰면 그 목록만 허용됩니다.",
       "Linux와 macOS에서 호스트 루프백의 서비스 하나를 통째로 씁니다. 그 포트의 MCP 서버, 에디터 소켓, 데이터베이스가 받아 주는 것이면 무엇이든 에이전트가 요청할 수 있고, 허용 목록도 검사도 감사 기록도 없습니다. 그 밖의 호스트 포트는 모두 닫힌 채입니다. <code>--network</code>와 함께 쓰면 거부됩니다.",
       "Linux의 개발자 프리셋에서 미리 선택됨. 내 툴체인을 실행합니다. <code>~/.cargo/bin</code>과 <code>~/.rustup</code>은 읽기 전용으로 마운트하고, 의존성 캐시는 실행 사이에 유지되는 감옥 전용 저장소 <code>~/.local/share/ai-jail/cache/</code>에 두며, 패키지 레지스트리로의 필터링된 외부 연결을 허용합니다. 호스트의 자체 캐시는 절대 바인드하지 않습니다. <code>--lockdown</code>과 <code>--no-toolchains</code>에서는 꺼집니다.",
       "새로 열리는 것은 없습니다. 그 키의 실제 값은 샌드박스에 들어가지 않습니다. 에이전트에는 플레이스홀더가 보이고, 프록시는 키를 묶어 둔 호스트 하나로 가는 평문 HTTP 요청에만 실제 값을 바꿔 넣습니다. ai-jail 자신의 프로세스는 그 요청을 평문으로 봅니다.",
@@ -102,6 +102,7 @@
       "<code>~/.config/gcloud</code>로 Google Cloud에서 나처럼 행동합니다. 읽기 전용으로 마운트됩니다.",
       "<code>~/.docker/config.json</code>에 있는 컨테이너 레지스트리 로그인을 사용합니다. 읽기 전용으로 마운트됩니다.",
       "켜져 있는 동안 오디오를 녹음하고 재생합니다.",
+      "넓은 호스트 IPC를 열지 않고 <code>com.apple.pasteboard.1</code>과 <code>com.apple.lsd.mapdb</code>를 통해 macOS 클립보드(복사해 둔 비밀번호와 토큰 포함)를 읽고 바꿉니다. <code>--lockdown</code>에서는 꺼집니다.",
       "실제 홈 디렉터리를 봅니다. 범위가 넓은 예외이니 필요한 경로 하나만 매핑하는 편이 낫습니다."
     ]
   },
@@ -117,7 +118,9 @@
       "호스트 루프백이 이미 공유되는 <code>--network</code>와 <code>--forward-port</code> 또는 <code>--publish-port</code>를 함께 쓰는 경우, 그리고 샌드박스가 바인드할 수 없는 포트 0이나 1024 미만 포트를 주는 경우.",
       "<code>--env-from-file</code> 파일이 심볼릭 링크이거나, 그룹이나 모두가 읽을 수 있거나, 다른 사람 소유이거나, 프로젝트 안에 있는 경우.",
       "<code>BWRAP_BIN</code>이 root가 아닌 누군가가 바꿔치기할 수 있었던 bubblewrap 바이너리를 가리키는 경우. 경고와 함께 무시되고, 신뢰할 수 있는 bubblewrap이 없으면 실행이 실패합니다.",
-      "저장된 디렉터리 마운트, SSH 키, 포지 바인딩의 파일시스템 inode나 저장소 식별자가 승인 이후 달라졌거나, 승인된 환경 변수가 실행 시 설정되어 있지 않은 경우."
+      "저장된 디렉터리 마운트, SSH 키, 포지 바인딩의 파일시스템 inode나 저장소 식별자가 승인 이후 달라졌거나, 승인된 환경 변수가 실행 시 설정되어 있지 않은 경우.",
+      "<code>--egress-log</code>나 <code>--run-summary</code> 대상이 심볼릭 링크이거나, 일반 파일이 아니거나, 타인 소유이거나, 존재하지 않는 디렉터리 안에 있는 경우, 또는 잘못된 <code>--rlimit</code>와 <code>--cpus</code> 값을 준 경우.",
+      "프로젝트 디렉터리가 <code>/</code>, 내 홈 디렉터리나 그 상위 디렉터리, 또는 보호된 시스템 루트(<code>/etc</code>, <code>/usr</code>, <code>/tmp</code>, <code>/var</code>, macOS <code>/System</code>, <code>/Library</code> 등)로 해석되는 경우, 또는 바깥 macOS Seatbelt 샌드박스 안에서 실행하는 경우."
     ],
     "counter": {
       "title": "경고만 하는 경우",
@@ -140,11 +143,17 @@
     ],
     "audit": {
       "title": "공개적으로 진행된 감사",
-      "text": "1.0 이전에 프로젝트는 <a class=\"link\" href=\"https://github.com/akitaonrails/ai-jail/blob/master/docs/AUDIT_1.0_SECURITY.md\">스스로 감사</a>하고 보고서를 공개했습니다. {date}에는 2.3.0을 대상으로 한 독립적인 소스 감사 두 건을 비교와 수정 계획과 함께 저장소에 공개했습니다. <a class=\"link\" href=\"https://github.com/akitaonrails/ai-jail/blob/master/docs/SECURITY_AUDIT_2026-09-30.md\">감사 A</a>는 헤더에 AI 모델이 수행했다고 밝히고 있고, 다른 하나가 <a class=\"link\" href=\"https://github.com/akitaonrails/ai-jail/blob/master/docs/SECURITY_AUDIT_2026-09-30_B.md\">감사 B</a>입니다. 여기서 GitHub 보안 권고 <a class=\"link\" href=\"https://github.com/akitaonrails/ai-jail/security/advisories/GHSA-w976-gw52-hvx2\">GHSA-w976-gw52-hvx2</a>와 <a class=\"link\" href=\"https://github.com/akitaonrails/ai-jail/security/advisories/GHSA-frgp-q3qc-g78p\">GHSA-frgp-q3qc-g78p</a> 두 건이 나왔고, 둘 다 2.4.0에서 회귀 테스트와 함께 해결되었습니다. 이후 두 건의 추가 보안 권고 <a class=\"link\" href=\"https://github.com/akitaonrails/ai-jail/security/advisories/GHSA-v2fr-83mr-f9cg\">GHSA-v2fr-83mr-f9cg</a>와 <a class=\"link\" href=\"https://github.com/akitaonrails/ai-jail/security/advisories/GHSA-2gq6-9rhj-xrg4\">GHSA-2gq6-9rhj-xrg4</a>는 2.11.0과 2.13.0에서 해결되었습니다. 제3자 업체가 ai-jail을 감사한 적은 없습니다."
+      "text": "1.0 이전에 프로젝트는 <a class=\"link\" href=\"https://github.com/akitaonrails/ai-jail/blob/master/docs/AUDIT_1.0_SECURITY.md\">스스로 감사</a>하고 보고서를 공개했습니다. {date}에는 2.3.0을 대상으로 한 독립적인 소스 감사 두 건을 비교와 수정 계획과 함께 저장소에 공개했습니다. <a class=\"link\" href=\"https://github.com/akitaonrails/ai-jail/blob/master/docs/SECURITY_AUDIT_2026-09-30.md\">감사 A</a>는 헤더에 AI 모델이 수행했다고 밝히고 있고, 다른 하나가 <a class=\"link\" href=\"https://github.com/akitaonrails/ai-jail/blob/master/docs/SECURITY_AUDIT_2026-09-30_B.md\">감사 B</a>입니다. 여기서 GitHub 보안 권고 <a class=\"link\" href=\"https://github.com/akitaonrails/ai-jail/security/advisories/GHSA-w976-gw52-hvx2\">GHSA-w976-gw52-hvx2</a>와 <a class=\"link\" href=\"https://github.com/akitaonrails/ai-jail/security/advisories/GHSA-frgp-q3qc-g78p\">GHSA-frgp-q3qc-g78p</a> 두 건이 나왔고, 둘 다 2.4.0에서 회귀 테스트와 함께 해결되었습니다. 이후 네 건의 추가 보안 권고(<a class=\"link\" href=\"https://github.com/akitaonrails/ai-jail/security/advisories/GHSA-v2fr-83mr-f9cg\">GHSA-v2fr-83mr-f9cg</a>, <a class=\"link\" href=\"https://github.com/akitaonrails/ai-jail/security/advisories/GHSA-2gq6-9rhj-xrg4\">GHSA-2gq6-9rhj-xrg4</a>, <a class=\"link\" href=\"https://github.com/akitaonrails/ai-jail/security/advisories/GHSA-x757-f885-jf96\">GHSA-x757-f885-jf96</a>, <a class=\"link\" href=\"https://github.com/akitaonrails/ai-jail/security/advisories/GHSA-vfpj-x5w3-3h4m\">GHSA-vfpj-x5w3-3h4m</a>)는 2.11.0, 2.13.0, 3.7.1, 3.8.0에서 해결되었습니다. 제3자 업체가 ai-jail을 감사한 적은 없습니다."
     },
     "fixes": {
       "title": "최근 보안 수정",
       "items": [
+        "3.8.0: 포트 범위 지정 <code>--allow-host HOST[:PORT]</code> 외부 연결(포트 없는 호스트는 기본 443과 80 포트), <code>.git/hooks</code>, <code>.git/config</code>, <code>.gitmodules</code>용 옵트인 <code>--protect-git-metadata</code> 쓰기 보호, <code>/</code>·홈 상위 디렉터리·시스템 루트를 거부하는 프로젝트 루트 검증, 중첩된 macOS Seatbelt 빠른 실패 감지, 존재하지 않는 Seatbelt 경로의 심볼릭 링크 상위 경로 정규화를 추가했습니다(<a class=\"link\" href=\"https://github.com/akitaonrails/ai-jail/security/advisories/GHSA-vfpj-x5w3-3h4m\">GHSA-vfpj-x5w3-3h4m</a>).",
+        "3.7.0~3.7.1: Antigravity(<code>agy</code>)용 기본 필터링 외부 연결 API 호스트를 추가하고, PTY 출력 필터의 UTF-8 C1 <code>0xc2</code> 선행 바이트 보류 버그를 수정했으며(<a class=\"link\" href=\"https://github.com/akitaonrails/ai-jail/security/advisories/GHSA-x757-f885-jf96\">GHSA-x757-f885-jf96</a>), <code>--macos-pasteboard</code> 아래 macOS <code>pbcopy</code>용 <code>com.apple.lsd.mapdb</code> 허용과 읽기 전용 프로젝트 파일시스템 지원을 추가했습니다.",
+        "3.6.0: 권한 확장 내역을 표시하는 이름 붙은 <code>[profiles.NAME]</code> 테이블, 실행별 관측 기능(<code>--run-summary</code>, <code>--teardown-report</code>, 종료 사유 진단), 조정 가능한 Linux <code>--rlimit</code>와 seccomp로 잠긴 <code>--cpus</code>, Linux ARM64 릴리스 압축 파일, eCryptfs 하위 디렉터리용 Landlock <code>ReadDir</code> 처리를 추가했습니다.",
+        "3.5.0: Linux에 모드 0600 <code>--egress-log</code> 연결 기록 기능(요청 본문이나 시크릿은 기록하지 않음)과 넓은 호스트 IPC 없는 범위 제한 <code>--macos-pasteboard</code> 클립보드 접근을 추가했습니다.",
+        "3.4.0~3.4.2: 옵트인 <code>--terminal-appearance</code> 필터링을 추가하고, 대체 화면 터미널 모드 초기화를 수정했으며, btrfs/tmpfs 재부팅 뒤에도 유지되도록 저장된 디렉터리 권한을 파일시스템 ID에 묶고 <code>forge setup github-app</code> 저장소 토큰 요청을 수정했습니다.",
+        "3.3.0~3.3.1: 파싱 오류, <code>--dry-run</code>, <code>status</code>에서 <code>env_pass</code> 시크릿 값을 가리고, exec 경계에서 슈퍼비전 게이트 쓰기 디스크립터를 닫았으며, 연결된 worktree용 <code>project_strategy = \"repo-root\"</code> 추가, Linux의 mise 명령 래퍼 지원, 응답 없는 <code>--prompt-hosts</code> 알림 종료를 반영했습니다.",
         "3.2.0: 대화형 TUI가 접근 권한 개요 화면에서 바로 저장하여 검토 내용과 저장된 정책 사이의 불일치를 없앴으며, <code>OPEN</code> 권한의 취소(Cancel) 우선 확인과 실행 직전 포지 바인딩 검증을 유지합니다.",
         "3.1.0: 단색 환경에서도 안전한 <code>ALLOWED</code>, <code>CLOSED</code>, <code>OPEN</code> 레이블, 값을 표시하거나 저장하지 않는 환경 변수 이름 선택기, inode를 검증하는 디렉터리 브라우저, 명시적 Docker/Podman 소켓 탐색을 갖춘 상시 Ratatui 온보딩 및 <code>configure</code> UI를 도입했습니다.",
         "3.0.1: <code>ai-memory</code> 같은 래퍼가 직접 권한을 부여하지 않고 요청만 할 수 있도록 페일 클로즈 래퍼 연동 규약(<code>--harness</code>, <code>--request-file</code>, <code>capabilities --json</code>, <code>status --json</code>)을 추가했습니다.",
@@ -202,7 +211,7 @@
       },
       {
         "q": "감사를 받았나요?",
-        "a": "공개적으로 진행되었습니다. 1.0 이전에는 프로젝트가 스스로 감사했고, 2026년 9월에는 2.3.0을 대상으로 한 독립적인 소스 감사 두 건이 저장소에 공개되었으며, 2.4.0, 2.11.0, 2.13.0에서 공개된 보안 권고를 회귀 테스트와 함께 해결했습니다. 제3자 업체의 감사는 없었습니다. 코드는 GPL 3.0으로 공개되어 있고, 비공개 취약점 신고를 환영합니다."
+        "a": "공개적으로 진행되었습니다. 1.0 이전에는 프로젝트가 스스로 감사했고, 2026년 9월에는 2.3.0을 대상으로 한 독립적인 소스 감사 두 건이 저장소에 공개되었으며, 2.4.0, 2.11.0, 2.13.0, 3.7.1, 3.8.0에서 공개된 보안 권고를 회귀 테스트와 함께 해결했습니다. 제3자 업체의 감사는 없었습니다. 코드는 GPL 3.0으로 공개되어 있고, 비공개 취약점 신고를 환영합니다."
       }
     ]
   },

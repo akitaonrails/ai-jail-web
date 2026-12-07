@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Baixe o ai-jail para Linux, Debian/Ubuntu e macOS",
-    "description": "Baixe a release mais recente do ai-jail: arquivos pré-compilados para Linux x86_64, pacote .deb para Debian/Ubuntu e macOS Apple Silicon com checksums SHA-256, gerenciadores de pacotes e notas da release."
+    "description": "Baixe a release mais recente do ai-jail: arquivos pré-compilados para Linux x86_64, Linux ARM64, pacote .deb para Debian/Ubuntu e macOS Apple Silicon com checksums SHA-256, gerenciadores de pacotes e notas da release."
   },
   "hero": {
     "title": "Baixe o ai-jail {tag}",
@@ -21,6 +21,10 @@
       {
         "title": "Linux x86_64",
         "text": "Precisa do bubblewrap, o programa pequeno que o ai-jail usa para montar o sandbox. A maioria das distribuições empacota como <code>bubblewrap</code>."
+      },
+      {
+        "title": "Linux ARM64",
+        "text": "Arquivo pré-compilado para Linux ARM de 64 bits (<code>aarch64</code>). Precisa do <code>bubblewrap</code> da sua distribuição."
       },
       {
         "title": "Debian e Ubuntu (.deb)",

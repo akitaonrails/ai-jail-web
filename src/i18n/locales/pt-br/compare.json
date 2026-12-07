@@ -180,7 +180,7 @@
           "Sim. <code>.git/hooks</code>, <code>.git/config</code>, as configurações em <code>.claude</code>, <code>.mcp.json</code>, arquivos rc do shell e outros ficam somente leitura.",
           "Sim. <code>.git</code>, <code>.agents</code> e <code>.codex</code> dentro das raízes graváveis ficam somente leitura.",
           "",
-          "Nenhum embutido. O projeto inteiro é gravável, <code>.git/</code> incluído, e o git do lado do host confia no que encontra ali. Você mesmo mascara ou nega caminhos com <code>--mask</code> e <code>deny_paths</code>. <a class=\"link\" href=\"/security/#limits\">Por que o <code>.git/</code> importa</a>."
+          "Desligado por padrão; opt-in com <code>--protect-git-metadata</code> (<code>protect_git_metadata = true</code>), que nega escritas em <code>.git/hooks</code>, <code>.git/config</code>, <code>config.worktree</code> e <code>.gitmodules</code> mantendo os commits funcionando. Você também pode mascarar ou negar caminhos com <code>--mask</code> e <code>deny_paths</code>. <a class=\"link\" href=\"/security/#limits\">Por que o <code>.git/</code> importa</a>."
         ]
       },
       {
@@ -240,7 +240,7 @@
       }
     ],
     "nestedTitle": "Mantenha os pedidos de permissão, mas não conte com um sandbox dentro de outro",
-    "nestedText": "No Linux, o ai-jail bloqueia as chamadas de sistema que criam namespaces e montagens novos, como <code>unshare</code> e <code>mount</code>, porque é por elas que um processo escapa. Um sandbox do bubblewrap iniciado pelo agente dentro da jaula precisa dessas chamadas, e a documentação do ai-jail não diz que essa combinação funciona. A documentação do Claude Code, no momento em que este texto foi escrito, oferece <code>enableWeakerNestedSandbox</code> para cenários aninhados e diz que a opção <a class=\"link\" href=\"https://code.claude.com/docs/en/sandboxing\">enfraquece consideravelmente a segurança</a>."
+    "nestedText": "No Linux, o ai-jail bloqueia as chamadas de sistema que criam namespaces e montagens novos, como <code>unshare</code> e <code>mount</code>, porque é por elas que um processo escapa. No macOS, perfis do Seatbelt não podem ser aninhados e o ai-jail sai rapidamente se iniciado dentro de um. Por isso, um sandbox do bubblewrap ou do Seatbelt iniciado pelo agente dentro da jaula não aninha de forma limpa. A documentação do Claude Code, no momento em que este texto foi escrito, oferece <code>enableWeakerNestedSandbox</code> para cenários aninhados e diz que a opção <a class=\"link\" href=\"https://code.claude.com/docs/en/sandboxing\">enfraquece consideravelmente a segurança</a>."
   },
   "heavy": {
     "title": "Docker, dev containers e máquinas virtuais",

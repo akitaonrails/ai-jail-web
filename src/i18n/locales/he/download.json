@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "הורדת ai-jail ל-Linux, ל-Debian/Ubuntu ול-macOS",
-    "description": "הורדת הגרסה האחרונה של ai-jail: ארכיונים מוכנים ל-Linux x86_64, חבילת .deb ל-Debian/Ubuntu ו-macOS Apple Silicon עם checksums מסוג SHA-256, מנהלי חבילות והערות גרסה."
+    "description": "הורדת הגרסה האחרונה של ai-jail: ארכיונים מוכנים ל-Linux x86_64,‏ Linux ARM64, חבילת .deb ל-Debian/Ubuntu ו-macOS Apple Silicon עם checksums מסוג SHA-256, מנהלי חבילות והערות גרסה."
   },
   "hero": {
     "title": "הורדת ai-jail {tag}",
@@ -21,6 +21,10 @@
       {
         "title": "Linux x86_64",
         "text": "צריך bubblewrap, התוכנית הקטנה ש-ai-jail משתמש בה כדי לבנות את ה-sandbox. ברוב ההפצות החבילה נקראת <code>bubblewrap</code>."
+      },
+      {
+        "title": "Linux ARM64",
+        "text": "ארכיון מוכן ל-Linux על ARM ב-64 ביט (<code>aarch64</code>). צריך <code>bubblewrap</code> מההפצה שלכם."
       },
       {
         "title": "Debian ו-Ubuntu (‏.deb)",

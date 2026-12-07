@@ -28,7 +28,7 @@ const next = withText([
 ] as const, raw<Point[]>('next'));
 
 // Flags are structure; the consequence of each one is in the catalog, in the same order.
-const flags = ['--network', '--allow-host', '--forward-port', '--toolchains', '--secret', '--audit-log', '--docker', '--kvm', '--x11', '--systemd-user', '--inherit-env', '--agent-state', '--github', '--aws', '--kube', '--gcloud', '--docker-config', '--audio', '--no-private-home'];
+const flags = ['--network', '--allow-host', '--forward-port', '--toolchains', '--secret', '--audit-log', '--docker', '--kvm', '--x11', '--systemd-user', '--inherit-env', '--agent-state', '--github', '--aws', '--kube', '--gcloud', '--docker-config', '--audio', '--macos-pasteboard', '--no-private-home'];
 const consequences = raw<string[]>('switches.rows');
 
 // Counted in the ai-jail repository at facts.testsCountedAt: #[test] in tests/sandbox_escape.rs and in src/.

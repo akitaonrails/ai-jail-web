@@ -22,7 +22,7 @@
       },
       {
         "title": "המאגר האמין <code>~/.config/ai-jail</code>",
-        "text": "יושב מחוץ לריפוזיטורי, בהרשאות בעלים בלבד (0700/0600) ומוסתר מהכלא כך שתהליך שרץ ב-sandbox לא יכול לערוך את ההרשאות של עצמו להרצה הבאה. הקובץ <code>config.toml</code> שומר ברירות מחדל גלובליות וטבלאות <code>[commands.&lt;name&gt;]</code>; הקבצים תחת <code>projects/&lt;id&gt;.toml</code> שומרים בחירות לפי פרויקט שנשמרו מה-TUI."
+        "text": "יושב מחוץ לריפוזיטורי, בהרשאות בעלים בלבד (0700/0600) ומוסתר מהכלא כך שתהליך שרץ ב-sandbox לא יכול לערוך את ההרשאות של עצמו להרצה הבאה. הקובץ <code>config.toml</code> שומר ברירות מחדל גלובליות, טבלאות <code>[commands.&lt;name&gt;]</code> וטבלאות <code>[profiles.&lt;name&gt;]</code> לשימוש חוזר; הקבצים תחת <code>projects/&lt;id&gt;.toml</code> שומרים בחירות לפי פרויקט שנשמרו מה-TUI."
       },
       {
         "title": "דגלי שורת הפקודה",
@@ -61,7 +61,7 @@
             "text": "כל הרשת. כל מה שהסוכן יכול לקרוא, הוא יכול לשלוח החוצה. אם הסוכן צריך רק כמה hosts, <code>--allow-host</code> הדוק יותר. בלי אף אחד משני הדגלים, ה-sandbox מגיע רק אל <a class=\"link\" href=\"/install/#first\">ה-host של ה-API של סוכן מוכר</a>, וב-Linux גם אל <a class=\"link\" href=\"#toolchains\">ה-registries של החבילות</a> שה-toolchains פותחים דרך הפרוקסי; <code>--no-network</code> סוגר את שניהם."
           },
           {
-            "text": "ה-sandbox מגיע רק ל-host הציבורי שצוין ולתת-הדומיינים שלו, ב-TCP דרך הפרוקסי המובנה של ai-jail. אפשר לחזור על הדגל. הרשימה מתווספת לברירת המחדל, ולכן סוכן מוכר שומר על ה-host של ה-API שלו. נדחה יחד עם <code>--network</code> או עם <code>--browser</code>, וקובץ פרויקט לא אמין יכול רק לקצר את הרשימה."
+            "text": "ה-sandbox מגיע רק ל-host הציבורי שצוין ולתת-הדומיינים שלו, ב-TCP דרך הפרוקסי המובנה של ai-jail. שם host חשוף פותח את פורטים <code>443</code> ו-<code>80</code>; כתבו <code>HOST:PORT</code> (למשל <code>github.com:22</code>) כדי לפתוח רק את הפורט הזה. אפשר לחזור על הדגל. הרשימה מתווספת לברירת המחדל, ולכן סוכן מוכר שומר על ה-host של ה-API שלו. נדחה יחד עם <code>--network</code> או עם <code>--browser</code>, וקובץ פרויקט לא אמין יכול רק לקצר את הרשימה."
           },
           {
             "text": "כמו <code>--allow-host</code>, ומתיר בנוסף ל-host שצוין להיפתר לכתובות פרטיות, פנימיות או של tailnet (‏RFC 1918,‏ RFC 4193 unique-local ו-RFC 6598 carrier-grade NAT) עבור GitLab,‏ Gitea או registries פנימיים באירוח עצמי. כתובות loopback,‏ link-local ו-metadata של ענן נשארות חסומות."
@@ -175,10 +175,16 @@
             "text": "פרופיל דפדפן נפרד. הערך <code>hard</code> (ברירת המחדל) לא שומר כלום בין הרצות בתיקיית טיוטה מאומתת לכל הפעלה; הערך <code>soft</code> שומר פרופיל תחת <code>~/.local/share/ai-jail/browsers</code>."
           },
           {
+            "text": "מאפשר לתוכנות שמתאימות את עצמן לערכת הנושא בתוך ה-PTY האינטראקטיבי לתשאל את צבע הרקע (OSC 11), את זהות הטרמינל DA1 ואת התראות מצב בהיר/כהה בזמן אמת של Mode 2031. גישה ללוח ההעתקה ותשאולים אחרים של הטרמינל נשארים חסומים. כבוי כברירת מחדל ונפרד ממעבר ישיר גולמי לטרמינל."
+          },
+          {
             "text": "מאפשר ל-Chromium ללא ממשק ול-Playwright לעלות ב-macOS על ידי הוספת כללי הרישום והחיפוש המתוחמים של Mach בשם <code>*.MachPortRendezvousServer.&lt;pid&gt;</code> בלבד. כל שאר שירותי הדסקטופ של המארח נשארים חסומים. כבוי תחת <code>--lockdown</code>."
           },
           {
             "text": "מעניק רק את חיפוש ה-Mach של <code>com.apple.trustd.agent</code> ב-macOS כדי שלקוחות TLS של Go ו-Security.framework כמו <code>gh</code> יוכלו לאמת תעודות בלי המתג הרחב <code>--macos-host-ipc</code>. כבוי תחת <code>--lockdown</code>."
+          },
+          {
+            "text": "מתיר רק את חיפושי ה-Mach של <code>com.apple.pasteboard.1</code> ושל <code>com.apple.lsd.mapdb</code> ב-macOS להעתקה והדבקה מקוריות של טקסט ותמונות (כולל <code>pbcopy</code>) בלי IPC רחב של המארח. תוכן לוח ההעתקה הוא מידע של המארח (כולל סיסמאות וטוקנים שהועתקו), כך שכל מה שרץ בתוך הכלא יכול לקרוא או להחליף אותו. כבוי תחת <code>--lockdown</code>."
           },
           {
             "text": "מאפשר לתהליך שרץ ב-sandbox ב-macOS לפתוח צומתי PTY slave בזמן ריצה (<code>/dev/ttys*</code>) עבור כלים שמפעילים פסאודו-טרמינלים משלהם כמו <code>expect</code>, מרבבי טרמינל ו-<code>xcodebuild</code> שמריץ סימולטור של iOS. כבוי תחת <code>--lockdown</code>."
@@ -189,7 +195,7 @@
         "title": "קבצים",
         "rows": [
           {
-            "text": "מעגן נתיב נוסף לקריאה בלבד. כדי לעגן אותו במקום אחר כותבים <code>SOURCE:DEST</code>. אפשר לחזור עליו. ב-<code>ai-jail configure</code>, דפדפן התיקיות מקבע את זהות ה-inode של היעד במערכת הקבצים, כך שיעדים שהוזזו או הוחלפו נכשלים סגור."
+            "text": "מעגן נתיב נוסף לקריאה בלבד. כדי לעגן אותו במקום אחר כותבים <code>SOURCE:DEST</code>. אפשר לחזור עליו. מקורות חסרים ב-<code>ro_maps</code> וב-<code>rw_maps</code> מדולגים עם אזהרה, בעוד ש-<code>overlay_maps</code> דוחה אותם. ב-<code>ai-jail configure</code>, דפדפן התיקיות מקבע את ה-inode ואת מזהה מערכת הקבצים של היעד, כך שיעדים שהוזזו או הוחלפו נכשלים סגור בזמן שהרשאות על btrfs ו-tmpfs שורדות אתחול."
           },
           {
             "text": "מעגן נתיב נוסף לקריאה וכתיבה. אפשר לחזור עליו."
@@ -199,6 +205,26 @@
           },
           {
             "text": "אף פעם לא מעגן את תיקיית הנקודה שצוינה, למשל <code>.my_secrets</code>. אפשר לחזור עליו."
+          },
+          {
+            "text": "מונע כתיבה אל <code>.git/hooks</code>,‏ <code>.git/config</code>,‏ <code>config.worktree</code> ו-<code>.gitmodules</code> בתוך הפרויקט הפתוח לכתיבה, בזמן ש-<code>.git/objects</code>,‏ <code>.git/refs</code> ו-<code>index</code> נשארים פתוחים לכתיבה כדי ש-commits ימשיכו לעבוד. מדיניות פרויקט לא אמינה יכולה להדליק אותו ולעולם לא לכבות."
+          }
+        ]
+      },
+      {
+        "title": "פרופילים ומגבלות משאבים",
+        "rows": [
+          {
+            "text": "מחיל טבלת <code>[profiles.NAME]</code> בשם מתוך <code>~/.config/ai-jail/config.toml</code> להפעלה אחת. כל גישה שהפרופיל מרחיב מעבר לקו הבסיס (פרטי גישה, עיגונים, מגבלות ומעבדים) מודפסת לפני ההפעלה ונרשמת ביומן הביקורת."
+          },
+          {
+            "text": "הגדרה גלובלית בלבד שמשתפת מדיניות פרויקט שמורה אחת בין שורשים של Git worktrees מקושרים, לפי הריפוזיטורי הראשי. הפרויקט שמעוגן נשאר ה-worktree עצמו, והמטא-דאטה של הריפוזיטורי עובר אימות מבני לפני בחירת המדיניות."
+          },
+          {
+            "text": "קובע מגבלת משאבים אחת לתהליך ב-Linux (<code>nproc</code>, <code>nofile</code>, <code>core</code>, <code>cpu</code>, <code>fsize</code>, <code>data</code> או <code>as</code>; מקבל מספרים שלמים, <code>K</code>/<code>M</code>/<code>G</code>/<code>T</code> או <code>unlimited</code>). אפשר לחזור עליו. הגבלות של פרויקט יכולות רק להדק מגבלות, והמגבלות של ה-supervisor נשארות נפרדות ממגבלות תהליכי הבן."
+          },
+          {
+            "text": "מקבע את ה-sandbox לקבוצת ליבות CPU מפורשת ב-Linux (כמו <code>0-3</code> או <code>8,24</code>) בלי root ובלי systemd, ננעלת דרך seccomp כך שה-sandbox לא יכול להרחיב אותה. מדיניות של פרויקט יכולה רק לצמצם את הקבוצה."
           }
         ]
       },
@@ -230,6 +256,15 @@
           },
           {
             "text": "עובר על שרשרת ה-hash של יומן הביקורת ויוצא: 0 כשהיא שלמה, 1 בחוליה השבורה הראשונה, 2 כשאין יומן. רשומות שנכתבו לפני 2.2 מדווחות כ-legacy, וזו לא שגיאה."
+          },
+          {
+            "text": "מוסיף שורת JSON אחת במצב 0600 לכל חיבור ביציאה המסוננת (host, פורט, החלטה, סיבה, בתים ומשך, לעולם לא תוכן בקשות או סודות). ב-CLI בלבד, רק ב-Linux, ונדחה כשהרשת כבויה או פתוחה."
+          },
+          {
+            "text": "כותב דוח JSON פרטי אחד עם גרסה במצב 0600 בסוף ההרצה, שמשלב קוד יציאה, תהליכים ששרדו את הסגירה ב-Linux, צריכת משאבים של תהליכי הבן, מזהה הרצה וספירות של יציאה מסוננת, בלי לשנות את קוד היציאה של הפקודה."
+          },
+          {
+            "text": "אוסף תהליכי רקע ששרדו אחרי הפקודה שבתוך הכלא בתוך ה-PID namespace ב-Linux (קודם SIGTERM ואחרי 2 שניות SIGKILL) ומציין את שמות השורדים ב-stderr."
           }
         ]
       },
@@ -319,7 +354,7 @@
     "points": [
       {
         "title": "כלים, לקריאה בלבד",
-        "text": "מגרסה 2.4.1, ai-jail ממפה את ההתקנות ואת ההגדרות של mise לקריאה בלבד. ל-Rust הוא ממפה כך גם את <code>~/.cargo/bin</code> ואת <code>~/.rustup</code>, כדי ש-<code>cargo</code> ו-<code>rustc</code> יימצאו. פרטי הגישה של Cargo ו-<code>config.toml</code> נשארים בחוץ. מכיוון ש-mise לא יכול להתקין כלום לתוך מיפוי לקריאה בלבד, ai-jail מגדיר בפנים <code>MISE_NOT_FOUND_AUTO_INSTALL=false</code>, כך שכלי חסר נכשל פעם אחת במקום בכל קריאה."
+        "text": "מגרסה 2.4.1, ai-jail ממפה את ההתקנות ואת ההגדרות של mise לקריאה בלבד, וב-Linux קושר קובץ נעילה ריק ששייך לכלא מעל קובץ הנעילה של מעטפות הפקודה של mise כך שהן ממשיכות לעבוד בלי לגעת במארח. ל-Rust הוא ממפה לקריאה בלבד את <code>~/.cargo/bin</code> ואת <code>~/.rustup</code>, כדי ש-<code>cargo</code> ו-<code>rustc</code> יימצאו בזמן שפרטי הגישה של Cargo ו-<code>config.toml</code> נשארים בחוץ. מכיוון ש-mise לא יכול להתקין לתוך מיפוי לקריאה בלבד, ai-jail מגדיר בפנים <code>MISE_NOT_FOUND_AUTO_INSTALL=false</code>, כך שכלי חסר נכשל פעם אחת במקום בכל קריאה."
       },
       {
         "title": "cache ששייך לכלא",
@@ -362,7 +397,7 @@
         "text": "<code>--no-toolchains</code>: בלי caches של תלויות ובלי registries של חבילות."
       },
       {
-        "text": "<code>--mask</code>, <code>--deny-path</code> ו-<code>--hide-dotdir</code> מורידים נתיבים בודדים, ו-<code>--map</code> או <code>--rw-map</code> צרים מחליפים הרשאה רחבה. הם משנים את מה שה-sandbox רואה; עוזר במארח, כמו ה-daemon של Docker או שירות שמאחורי <code>--forward-port</code>, עדיין קורא את הקבצים האמיתיים."
+        "text": "<code>--protect-git-metadata</code>,‏ <code>--mask</code>,‏ <code>--deny-path</code> ו-<code>--hide-dotdir</code> נועלים את ה-hooks וההגדרות של <code>.git</code> או מורידים נתיבים בודדים, ו-<code>--map</code> או <code>--rw-map</code> צרים מחליפים הרשאה רחבה. הם משנים את מה שה-sandbox רואה; עוזר במארח, כמו ה-daemon של Docker או שירות שמאחורי <code>--forward-port</code>, עדיין קורא את הקבצים האמיתיים."
       },
       {
         "text": "<code>--lockdown</code>: הפרויקט לקריאה בלבד, בלי התחברות, בלי toolchains, בלי registries, Landlock ו-seccomp מחמירים, ועדיין לא מכונה וירטואלית."
@@ -424,7 +459,7 @@
       },
       {
         "title": "סוכן ש-ai-jail לא מכיר",
-        "text": "הכלי ai-jail מתיר את ה-host של ה-API מעצמו עבור <a class=\"link\" href=\"/install/#first\">חמישה סוכנים</a>. כל סוכן אחר מקבל ממכם את ה-host שלו עם <code>--allow-host</code>. אם ה-host חסר ברשימה, האזהרה בזמן ההפעלה נוקבת בשמו."
+        "text": "הכלי ai-jail מתיר את ה-host של ה-API מעצמו עבור <a class=\"link\" href=\"/install/#first\">שישה סוכנים</a>. כל סוכן אחר מקבל ממכם את ה-host שלו עם <code>--allow-host</code>. אם ה-host חסר ברשימה, האזהרה בזמן ההפעלה נוקבת בשמו."
       },
       {
         "title": "הרצה ללא התחברות",

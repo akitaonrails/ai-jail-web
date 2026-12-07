@@ -42,7 +42,7 @@
       },
       {
         "title": "タスクに必要なものを開ける",
-        "text": "初回の対話実行では、ai-jailが<code>For developers</code>プリセットを選択済みにしたターミナル設定画面を開くため、Claude Code、Codex、Gemini、Grok、Devinはログイン済みで起動し、自身のAPIホストに届きます。<code>ai-jail configure</code>でいつでも開き直せるほか、<code>--allow-host</code>や<code>--network</code>などのフラグを直接渡すこともできます。"
+        "text": "初回の対話実行では、ai-jailが<code>For developers</code>プリセットを選択済みにしたターミナル設定画面を開くため、Claude Code、Codex、Gemini、Antigravity、Grok、Devinはログイン済みで起動し、自身のAPIホストに届きます。<code>ai-jail configure</code>でいつでも開き直せるほか、<code>--allow-host</code>や<code>--network</code>などのフラグを直接渡すこともできます。"
       }
     ]
   },

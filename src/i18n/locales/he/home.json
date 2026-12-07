@@ -42,7 +42,7 @@
       },
       {
         "title": "פותחים את מה שהמשימה צריכה",
-        "text": "בהרצה האינטראקטיבית הראשונה, ai-jail פותח מסך הגדרה ויזואלי בטרמינל עם ה-preset <code>For developers</code> מסומן מראש, כך ש-Claude Code,‏ Codex,‏ Gemini,‏ Grok ו-Devin עולים מחוברים ומגיעים ל-host של ה-API שלהם. אפשר לפתוח מחדש את <code>ai-jail configure</code> בכל רגע, או להעביר ישירות דגלים כמו <code>--allow-host</code> ו-<code>--network</code>."
+        "text": "בהרצה האינטראקטיבית הראשונה, ai-jail פותח מסך הגדרה ויזואלי בטרמינל עם ה-preset <code>For developers</code> מסומן מראש, כך ש-Claude Code,‏ Codex,‏ Gemini,‏ Antigravity,‏ Grok ו-Devin עולים מחוברים ומגיעים ל-host של ה-API שלהם. אפשר לפתוח מחדש את <code>ai-jail configure</code> בכל רגע, או להעביר ישירות דגלים כמו <code>--allow-host</code> ו-<code>--network</code>."
       }
     ]
   },

@@ -180,7 +180,7 @@
           "あり。<code>.git/hooks</code>、<code>.git/config</code>、<code>.claude</code>の設定、<code>.mcp.json</code>、シェルのrcファイルなどは読み取り専用のままです。",
           "あり。書き込み可能なルートの下にある<code>.git</code>、<code>.agents</code>、<code>.codex</code>は読み取り専用です。",
           "",
-          "組み込みではなし。プロジェクト全体が書き込み可能で、<code>.git/</code>も含まれます。ホスト側のgitはそこにあるものを信頼します。パスのマスクや拒否は、<code>--mask</code>と<code>deny_paths</code>で自分で指定します。<a class=\"link\" href=\"/security/#limits\"><code>.git/</code>が問題になる理由</a>。"
+          "デフォルトでは無効で、<code>--protect-git-metadata</code>（<code>protect_git_metadata = true</code>）によるオプトインです。コミットが機能する状態を保ったまま、<code>.git/hooks</code>、<code>.git/config</code>、<code>config.worktree</code>、<code>.gitmodules</code>への書き込みを拒否します。<code>--mask</code>と<code>deny_paths</code>でパスをマスクまたは拒否することもできます。<a class=\"link\" href=\"/security/#limits\"><code>.git/</code>が問題になる理由</a>。"
         ]
       },
       {
@@ -240,7 +240,7 @@
       }
     ],
     "nestedTitle": "プロンプトは残す。ただしサンドボックスの中のサンドボックスは当てにしない",
-    "nestedText": "Linuxでは、ai-jailは<code>unshare</code>や<code>mount</code>など、新しい名前空間やマウントを作るシステムコールをブロックします。プロセスが脱出するときに使う手段だからです。エージェントがジェイルの中で起動するbubblewrapのサンドボックスにはこれらのシステムコールが必要で、この組み合わせが動くとはai-jailのドキュメントに書かれていません。Claude Codeのドキュメントは執筆時点で、入れ子の構成向けに<code>enableWeakerNestedSandbox</code>を用意しており、これは<a class=\"link\" href=\"https://code.claude.com/docs/en/sandboxing\">セキュリティを大幅に弱める</a>と説明しています。"
+    "nestedText": "Linuxでは、ai-jailは<code>unshare</code>や<code>mount</code>など、新しい名前空間やマウントを作るシステムコールをブロックします。プロセスが脱出するときに使う手段だからです。macOSではSeatbeltプロファイルを入れ子にできず、その中で起動されたai-jailは即座に終了します。そのため、エージェントがジェイルの中で起動するbubblewrapやSeatbeltのサンドボックスはきれいに入れ子になりません。Claude Codeのドキュメントは執筆時点で、入れ子の構成向けに<code>enableWeakerNestedSandbox</code>を用意しており、これは<a class=\"link\" href=\"https://code.claude.com/docs/en/sandboxing\">セキュリティを大幅に弱める</a>と説明しています。"
   },
   "heavy": {
     "title": "Docker、devコンテナ、仮想マシン",

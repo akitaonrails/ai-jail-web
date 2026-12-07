@@ -65,9 +65,9 @@
       },
       {
         "name": "Resource limits",
-        "tag": "rlimits",
-        "is": "Caps the kernel enforces on how much a process tree may use: 4,096 processes and 65,536 open files, with core dumps turned off. Lockdown mode lowers them to 1,024 and 4,096.",
-        "stops": "A fork bomb or a runaway script hits the ceiling inside the jail instead of freezing your machine. The agent cannot raise the limits again."
+        "tag": "rlimits & CPUs",
+        "is": "Caps the kernel enforces on each process: 4,096 processes and 65,536 open files by default, with core dumps turned off, and 1,024 and 4,096 in lockdown. On Linux, <code>--rlimit NAME=VALUE</code> adjusts individual per-process limits (<code>nproc</code>, <code>nofile</code>, <code>core</code>, <code>cpu</code>, <code>fsize</code>, <code>data</code>, <code>as</code>), and <code>--cpus LIST</code> pins the sandbox to an explicit CPU set.",
+        "stops": "A fork bomb or a runaway script hits the ceiling inside the jail instead of freezing your machine. The agent cannot raise its limits or widen its CPU set (locked by seccomp), and runs that end from a limit or signal print a concise exit diagnostic."
       },
       {
         "name": "Environment allowlist",
@@ -79,7 +79,7 @@
         "name": "Terminal proxy",
         "tag": "what comes out",
         "is": "The agent runs behind its own pseudo-terminal, and what it prints passes through a terminal parser before it reaches your screen. The same proxy draws the ai-jail status bar on the bottom row.",
-        "stops": "The proxy filters out escape sequences that touch your clipboard or query your terminal, including UTF-8-encoded C1 control sequences. Inside tmux or zellij it turns itself off, because nested terminals fight over resizing."
+        "stops": "The proxy filters out escape sequences that touch your clipboard or query your terminal, including UTF-8-encoded C1 control sequences. Opt-in <code>--terminal-appearance</code> allows only background-color discovery (OSC 11), DA1 identity, and Mode 2031 live theme changes while keeping clipboard and unrelated queries blocked. Inside tmux or zellij the proxy turns itself off, because nested terminals fight over resizing."
       }
     ]
   },
@@ -95,7 +95,7 @@
       },
       {
         "title": "Filtered",
-        "text": "<code>--allow-host HOST</code> (or <code>--allow-private-host HOST</code> for self-hosted services on private IPs), repeatable. The namespace stays closed; a small bridge inside forwards traffic to a CONNECT proxy outside, which dials only the listed hosts and their subdomains. On Linux, <code>--prompt-hosts</code> can also ask via a desktop notification when the sandbox connects to an unlisted host. The proxy resolves each name once, outside, and dials the address it checked."
+        "text": "<code>--allow-host HOST[:PORT]</code> (or <code>--allow-private-host HOST[:PORT]</code> for self-hosted services on private IPs), repeatable. A bare host opens ports 443 and 80; naming <code>:PORT</code> opens that port alone. The namespace stays closed; a small bridge inside forwards traffic to a CONNECT proxy outside, which dials only the listed hosts, subdomains, and ports. On Linux, <code>--prompt-hosts</code> can also ask via a desktop notification when the sandbox connects to an unlisted destination. The proxy resolves each name once, outside, and dials the address it checked."
       },
       {
         "title": "Open",
@@ -158,7 +158,7 @@
       {
         "what": "Other programs",
         "linux": "Invisible: own process list, no host IPC",
-        "macos": "Mach, IOKit and host IPC are denied by default. Targeted opt-ins (<code>--macos-chromium</code>, <code>--macos-trustd</code>, <code>--allow-pty</code>) open single services without the broad <code>--macos-host-ipc</code>."
+        "macos": "Mach, IOKit and host IPC are denied by default. Targeted opt-ins (<code>--macos-chromium</code>, <code>--macos-trustd</code>, <code>--macos-pasteboard</code>, <code>--allow-pty</code>) open single services without the broad <code>--macos-host-ipc</code>."
       }
     ],
     "windows": {
