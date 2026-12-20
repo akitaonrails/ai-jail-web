@@ -42,7 +42,7 @@
         },
         {
           "title": "Windows",
-          "text": "No está soportado. Usa WSL2 y sigue dentro de él los pasos de Linux."
+          "text": "No está soportado de forma nativa. Usa WSL2 y sigue dentro de él los pasos de Linux (en WSL2, <code>--gpu</code> expone <code>/dev/dxg</code> cuando está disponible)."
         }
       ]
     }
@@ -167,7 +167,7 @@
       "Conviene saber"
     ],
     "notes": {
-      "claude": "Para un segundo perfil de Claude, apunta <code>--claude-dir</code> a su directorio.",
+      "claude": "Para un segundo perfil de Claude, apunta <code>--claude-dir</code> a su directorio (en Claude Code 2.1.347+, importa <code>@~/.claude/CLAUDE.md</code> y mapea solo <code>CLAUDE.md</code> y <code>rules</code> para conservar las instrucciones globales; cerrar sesión con el login compartido del agente cierra también la sesión del host).",
       "codex": "Después de redimensionar la ventana, ai-jail envía a Codex una tecla de redibujado para que la pantalla se repinte. En macOS fuera de lockdown, Codex recibe un <code>ps</code> shim privado y los servicios del sistema concretos que necesita para arrancar, incluso con <code>--no-agent-state</code>; su consulta al Keychain y el socket de control del host siguen requiriendo el estado del agente.",
       "opencode": "Usa <code>--standalone</code>, o ejecuta <code>opencode serve --service</code> y <code>opencode pair</code> dentro de ai-jail. Mira la sección de problemas arriba.",
       "antigravity": "Comparte su login de Google con Gemini. Los alias directos <code>agy</code> y <code>antigravity-cli</code> reciben el mismo estado y los hosts de API de Cloud Code y OAuth por defecto, mientras la telemetría queda excluida.",

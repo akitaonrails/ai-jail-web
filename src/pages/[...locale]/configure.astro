@@ -35,7 +35,7 @@ const rows: { flag: string; key?: string; risk?: Risk }[][] = [
   [
     { flag: '--network', key: 'network = true', risk: 'weakens' },
     { flag: '--allow-host <HOST[:PORT]>', key: 'allow_hosts = [...]', risk: 'optin' },
-    { flag: '--allow-private-host <HOST>', key: 'allow_private_hosts = [...]', risk: 'optin' },
+    { flag: '--allow-private-host <HOST[:PORT]>', key: 'allow_private_hosts = [...]', risk: 'optin' },
     { flag: '--prompt-hosts', key: 'prompt_hosts = true', risk: 'optin' },
     { flag: '--forward-port <PORT>', key: 'forward_ports = [...]', risk: 'weakens' },
     { flag: '--publish-port <PORT>', key: 'publish_ports = [...]', risk: 'optin' },

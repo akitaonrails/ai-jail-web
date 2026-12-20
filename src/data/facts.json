@@ -1,10 +1,10 @@
 {
-  "version": "3.8.0",
+  "version": "3.10.0",
   "license": "GPL-3.0-only",
   "rust": "1.97.1",
-  "unitTests": 1610,
+  "unitTests": 1749,
   "escapeTests": 25,
-  "testsCountedAt": "3.8.0",
-  "reviewedAt": "2026-12-07",
+  "testsCountedAt": "3.10.0",
+  "reviewedAt": "2026-12-20",
   "dependencies": 15
 }

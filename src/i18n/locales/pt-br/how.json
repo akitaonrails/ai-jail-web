@@ -79,7 +79,7 @@
         "name": "Proxy de terminal",
         "tag": "o que sai",
         "is": "O agente roda atrás de um pseudoterminal próprio, e o que ele imprime passa por um parser de terminal antes de chegar à sua tela. O mesmo proxy desenha a barra de status do ai-jail na última linha.",
-        "stops": "O proxy filtra sequências de escape que mexem no seu clipboard ou consultam o seu terminal, incluindo sequências de controle C1 codificadas em UTF-8. A opção <code>--terminal-appearance</code> libera apenas a descoberta de cor de fundo (OSC 11), a identidade DA1 e mudanças de tema ao vivo do Mode 2031, mantendo o clipboard e outras consultas bloqueados. Dentro do tmux ou do zellij o proxy se desliga sozinho, porque terminais aninhados brigam pelo redimensionamento."
+        "stops": "O proxy filtra sequências de escape que mexem no seu clipboard ou consultam o seu terminal, incluindo sequências de controle C1 codificadas em UTF-8. A opção <code>--terminal-appearance</code> libera apenas a descoberta de cor de fundo (OSC 11), a identidade DA1 e mudanças de tema ao vivo do Mode 2031, mantendo o clipboard e outras consultas bloqueados. Ele também devolve o terminal ao suspender um job em primeiro plano (<code>fg</code> para retomar) e restaura o <code>modifyOtherKeys</code> do xterm ao sair. Dentro do tmux ou do zellij o proxy se desliga sozinho, porque terminais aninhados brigam pelo redimensionamento."
       }
     ]
   },
@@ -163,7 +163,7 @@
     ],
     "windows": {
       "title": "Windows",
-      "text": "Não existe backend para Windows. Instale o WSL2 e use a versão de Linux dentro dele, onde você tem todas as camadas do Linux."
+      "text": "Não existe backend para Windows. Instale o WSL2 e use a versão de Linux dentro dele, onde você tem todas as camadas do Linux (e <code>--gpu</code> repassa <code>/dev/dxg</code> quando disponível)."
     }
   },
   "blocks": {

@@ -22,7 +22,7 @@
       },
       {
         "title": "Almacén de confianza <code>~/.config/ai-jail</code>",
-        "text": "Vive fuera del repositorio, accesible solo para tu usuario (0700/0600) y oculto para la jaula de modo que un proceso aislado no pueda editar sus propios permisos para la siguiente ejecución. <code>config.toml</code> guarda los valores globales por defecto, las tablas <code>[commands.&lt;name&gt;]</code> y tablas reutilizables <code>[profiles.&lt;name&gt;]</code>; <code>projects/&lt;id&gt;.toml</code> guarda las opciones por proyecto guardadas desde la TUI."
+        "text": "Vive fuera del repositorio, accesible solo para tu usuario (0700/0600) y oculto para la jaula de modo que un proceso aislado no pueda editar sus propios permisos para la siguiente ejecución. <code>config.toml</code> guarda los valores globales por defecto, las tablas <code>[commands.&lt;name&gt;]</code> y tablas reutilizables <code>[profiles.&lt;name&gt;]</code> (los gestores de dotfiles como GNU Stow pueden enlazar <code>config.toml</code> mediante un symlink directo a un archivo <code>0600</code> tuyo fuera del proyecto, que permanece enmascarado dentro de la jaula); <code>projects/&lt;id&gt;.toml</code> guarda las opciones por proyecto guardadas desde la TUI."
       },
       {
         "title": "Flags del comando",
@@ -64,10 +64,10 @@
             "text": "El sandbox alcanza solo el host público de la lista y sus subdominios, por TCP a través del proxy integrado de ai-jail. Un host sin puerto abre los puertos <code>443</code> y <code>80</code>; escribe <code>HOST:PORT</code> (como <code>github.com:22</code>) para abrir solo ese puerto. Repetible. La lista se suma al valor por defecto, así que un agente conocido conserva el host de su propia API. Se rechaza con <code>--network</code> o con <code>--browser</code>, y un archivo de proyecto no confiable solo puede recortar la lista."
           },
           {
-            "text": "Como <code>--allow-host</code>, y además permite que el host indicado resuelva a direcciones privadas, internas o de tailnet (RFC 1918, RFC 4193 unique-local y RFC 6598 carrier-grade NAT) para instancias propias de GitLab, Gitea o registries internos. Las direcciones de loopback, link-local y metadatos de la nube siguen bloqueadas."
+            "text": "Como <code>--allow-host</code>, y además permite que el host indicado resuelva a direcciones privadas, internas o de tailnet (RFC 1918, RFC 4193 unique-local y RFC 6598 carrier-grade NAT) en los puertos <code>443</code> y <code>80</code> por defecto, o solo en un puerto <code>:PORT</code> indicado, para instancias propias de GitLab, Gitea o servicios internos. Las direcciones de loopback, link-local y metadatos de la nube siguen bloqueadas."
           },
           {
-            "text": "Pregunta mediante una notificación de escritorio (<code>notify-send</code>) con Allow y Deny cuando un comando aislado intenta conectar con un host fuera de la lista bajo salida filtrada. Conserva la decisión en memoria solo para esa sesión y fija las respuestas DNS entre la aprobación y la conexión. Si falta la notificación o expira el tiempo, deniega la conexión. Solo Linux; apagado bajo lockdown."
+            "text": "Pregunta mediante una notificación de escritorio (<code>notify-send</code>) con Allow y Deny cuando un comando aislado intenta conectar con un host fuera de la lista en los puertos <code>443</code> y <code>80</code> bajo salida filtrada. Conserva la decisión en memoria solo para esa sesión y fija las respuestas DNS entre la aprobación y la conexión. Si falta la notificación o expira el tiempo, deniega la conexión. Solo Linux; apagado bajo lockdown."
           },
           {
             "text": "Un puerto del loopback del host, reenviado al loopback propio del sandbox en Linux y permitido mediante Seatbelt en macOS. Un servidor MCP local, un socket del editor o una base de datos de desarrollo en el <code>127.0.0.1</code> del host responde en el mismo puerto dentro, mientras todos los demás puertos del host siguen cerrados. Repetible, se rechaza con <code>--network</code> y para puertos por debajo de 1024, y funciona bajo <code>--lockdown</code>. <a class=\"link\" href=\"#forward\">Mira la receta más abajo</a>."
@@ -99,16 +99,16 @@
         "title": "Agente y entorno",
         "rows": [
           {
-            "text": "El login del propio agente. Monta en lectura y escritura el directorio de estado del harness que arrancas (como <code>~/.claude</code>, <code>~/.codex</code> o las carpetas de Devin) y reenvía su variable de clave de API si está definida en tu shell. Preseleccionado en el preset interactivo <code>For developers</code>; apagado por defecto en ejecuciones no interactivas sin configurar y bajo <code>--lockdown</code>. Pasa <code>--no-agent-state</code> para una ejecución sin sesión."
+            "text": "El login del propio agente. Monta en lectura y escritura el directorio de estado del harness que arrancas (como <code>~/.claude</code>, <code>~/.codex</code> o las carpetas de Devin) y reenvía su variable de clave de API si está definida en tu shell. Preseleccionado en el preset interactivo <code>For developers</code>; apagado por defecto en ejecuciones no interactivas sin configurar y bajo <code>--lockdown</code>. Como comparte el login del host, cerrar sesión dentro de la jaula cierra también la sesión del host; pasa <code>--no-agent-state</code> para una ejecución aislada y sin sesión."
           },
           {
-            "text": "Usa el directorio indicado como estado de Claude y define <code>CLAUDE_CONFIG_DIR</code>."
+            "text": "Usa el directorio indicado como estado de Claude y define <code>CLAUDE_CONFIG_DIR</code>. Desde Claude Code 2.1.347 eso omite <code>~/.claude/CLAUDE.md</code> y <code>~/.claude/rules</code>; ai-jail avisa cuando <code>&lt;PATH&gt;/CLAUDE.md</code> no importa el archivo del host, y puedes mapear solo <code>CLAUDE.md</code> y <code>rules</code> con <code>--map</code>."
           },
           {
             "text": "Pasa una variable de tu shell, o define una con <code>NAME=VALUE</code>. Repetible y nunca se guarda en disco. En <code>ai-jail configure</code>, el selector de entorno con búsqueda registra solo los nombres de las variables aprobadas y lee sus valores actuales en cada arranque."
           },
           {
-            "text": "Lee líneas <code>KEY=VALUE</code> estrictas de un archivo y las pasa como <code>--env</code>, que gana si hay conflicto. El archivo tiene que ser tuyo, un archivo regular, con modo 0600 o más estricto y fuera del proyecto, o el arranque falla. ai-jail nunca guarda los valores en disco."
+            "text": "Lee líneas <code>KEY=VALUE</code> estrictas de un archivo y las pasa como <code>--env</code>. Las entradas del archivo prevalecen sobre el reenvío automático de la clave de API del harness, mientras que un <code>--env</code> explícito gana si hay conflicto. El archivo tiene que ser tuyo, un archivo regular, con modo 0600 o más estricto y fuera del proyecto, o el arranque falla. ai-jail nunca guarda los valores en disco."
           },
           {
             "text": "Mantiene el valor real de <code>KEY</code> fuera del sandbox. El agente ve un marcador de posición (placeholder), y el proxy pone el valor real solo en las peticiones HTTP plano a ese único host público o privado aprobado (enviándolas después por TLS). Necesita <code>--allow-host</code> o <code>--allow-private-host</code>, y la clave tiene que entrar por <code>--env</code> o <code>--env-from-file</code>."
@@ -128,7 +128,7 @@
             "text": "Tus compiladores y gestores de paquetes en solo lectura, sus cachés de dependencias en un almacén propio de la jaula, y los registries de paquetes accesibles a través del proxy filtrado. Solo en Linux, y preseleccionado en el preset <code>For developers</code>; en macOS no se mapea nada y ningún registry es accesible. Lockdown lo apaga. <a class=\"link\" href=\"#toolchains\">Detalles más abajo</a>."
           },
           {
-            "text": "Configura credenciales HTTPS de Git acotadas al repositorio, guardadas fuera del repositorio en <code>~/.config/ai-jail/forges/</code> y vinculadas al ID numérico del repositorio en el forge. Soporta <code>github-app</code> (emite un token de instalación efímero en cada arranque, etiquetado <code>SCOPED</code>) y tokens de proyecto de <code>gitlab</code>, <code>codeberg</code> o <code>gitea</code>."
+            "text": "Configura credenciales HTTPS de Git acotadas al repositorio, guardadas fuera del repositorio en <code>~/.config/ai-jail/forges/</code> y vinculadas al ID numérico del repositorio en el forge. Soporta <code>github-app</code> (emite un token de instalación efímero en cada arranque, etiquetado <code>SCOPED</code>, con permisos opcionales de solo lectura para <code>Checks</code> y <code>Actions</code> desactivados por defecto) y tokens de proyecto de <code>gitlab</code>, <code>codeberg</code> o <code>gitea</code>."
           },
           {
             "text": "Monta tu directorio de configuración de <code>gh</code> en solo lectura y reenvía tu token activo de <code>github.com</code> como <code>GH_TOKEN</code> mediante un archivo en memoria. Lleva la etiqueta <code>OPEN</code> porque ese token conlleva toda tu autoridad sobre repositorios y organizaciones en GitHub; prefiere <code>ai-jail forge setup github-app</code> cuando quieras acceso a un solo repositorio."
@@ -151,7 +151,7 @@
         "title": "Escritorio, hardware y compatibilidad con macOS",
         "rows": [
           {
-            "text": "Los dispositivos de GPU y, con ellos, la superficie de ataque del driver. Solo Linux."
+            "text": "Los dispositivos de GPU (incluido <code>/dev/dxg</code> bajo WSL2 cuando está disponible) y, con ellos, la superficie de ataque del driver. Solo Linux."
           },
           {
             "text": "<code>/dev/kvm</code>, para máquinas virtuales con aceleración por hardware como QEMU o un emulador de Android. Expone la interfaz KVM del kernel del host. Los guests solo tienen la red del sandbox, y ningún dispositivo tun ni vhost. Solo Linux."
@@ -195,10 +195,10 @@
         "title": "Archivos",
         "rows": [
           {
-            "text": "Monta una ruta más en solo lectura. Escribe <code>SOURCE:DEST</code> para montarla en otro lugar. Se puede repetir. Los orígenes que falten en <code>ro_maps</code> y <code>rw_maps</code> se omiten con una advertencia, mientras que <code>overlay_maps</code> los rechaza. En <code>ai-jail configure</code>, el explorador de directorios fija el inodo y el ID del sistema de archivos del destino para que los destinos movidos o reemplazados fallen en cerrado mientras los permisos en btrfs y tmpfs sobreviven a los reinicios."
+            "text": "Monta una ruta más en solo lectura. Escribe <code>SOURCE:DEST</code> para montarla en otro lugar. Se puede repetir. Los orígenes que falten en <code>ro_maps</code> se omiten con una advertencia en ambas plataformas, mientras que <code>overlay_maps</code> los rechaza. En <code>ai-jail configure</code>, el explorador de directorios fija el inodo y el ID del sistema de archivos del destino para que los destinos movidos o reemplazados fallen en cerrado mientras los permisos en btrfs y tmpfs sobreviven a los reinicios."
           },
           {
-            "text": "Monta una ruta más en lectura y escritura. Se puede repetir."
+            "text": "Monta una ruta más en lectura y escritura. Se puede repetir. Si falta el origen, en Linux se omite con una advertencia; en macOS Seatbelt sigue concediendo la ruta de destino para que la jaula pueda crearla."
           },
           {
             "text": "Monta una ruta en copy-on-write: las escrituras del agente van a una capa aparte y el original queda intacto. Solo Linux; en macOS pasa a ser un montaje de solo lectura."
@@ -284,7 +284,7 @@
             "text": "Lee peticiones de acceso con esquema v1 desde un archivo JSON protegido, propiedad del usuario y fuera del repositorio, para que un wrapper pueda proponer hosts, nombres de variables de entorno o montajes para que el usuario los apruebe en la TUI."
           },
           {
-            "text": "Imprime el contrato de integración de wrappers legible por máquina (versión del esquema, tipos de petición soportados y códigos de bloqueo de estado) para que los wrappers nunca tengan que interpretar <code>--help</code>."
+            "text": "Imprime el contrato de integración de wrappers legible por máquina (versión del esquema, tipos de petición soportados, códigos de bloqueo de estado y nombres, alias y prefijos de harnesses reconocidos) para que los wrappers nunca tengan que interpretar <code>--help</code>."
           },
           {
             "text": "Muestra la política efectiva, los permisos guardados y el estado de migración en texto plano o en JSON de verificación previa en solo lectura (<code>status --json</code>)."
@@ -495,7 +495,7 @@
       },
       {
         "title": "Perfiles de Claude separados",
-        "text": "Mantén separados el login del trabajo y el personal apuntando cada ejecución a su propio directorio de Claude."
+        "text": "Mantén separados el login del trabajo y el personal apuntando cada ejecución a su propio directorio de Claude. En Claude Code 2.1.347+, importa allí <code>@~/.claude/CLAUDE.md</code> y mapea solo <code>CLAUDE.md</code> y <code>rules</code> con <code>--map</code> si quieres conservar tus instrucciones globales."
       },
       {
         "title": "Un refactor arriesgado sobre una copia",

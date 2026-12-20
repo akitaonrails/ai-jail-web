@@ -22,7 +22,7 @@
       },
       {
         "title": "Trusted store <code>~/.config/ai-jail</code>",
-        "text": "Lives outside the repository, owner-only (0700/0600) and hidden from the jail so a sandboxed process cannot edit its own grants for the next run. <code>config.toml</code> holds global defaults, <code>[commands.&lt;name&gt;]</code> tables, and reusable <code>[profiles.&lt;name&gt;]</code> tables; <code>projects/&lt;id&gt;.toml</code> holds per-project choices saved by the TUI."
+        "text": "Lives outside the repository, owner-only (0700/0600) and hidden from the jail so a sandboxed process cannot edit its own grants for the next run. <code>config.toml</code> holds global defaults, <code>[commands.&lt;name&gt;]</code> tables, and reusable <code>[profiles.&lt;name&gt;]</code> tables (dotfile managers such as GNU Stow can symlink <code>config.toml</code> directly to a user-owned <code>0600</code> file outside the project, which stays masked inside the jail); <code>projects/&lt;id&gt;.toml</code> holds per-project choices saved by the TUI."
       },
       {
         "title": "Command-line flags",
@@ -64,10 +64,10 @@
             "text": "The sandbox reaches only the listed public host and its subdomains, over TCP through ai-jail's built-in proxy. A bare host opens ports <code>443</code> and <code>80</code>; write <code>HOST:PORT</code> (such as <code>github.com:22</code>) to open that single port alone. Repeatable. The list adds to the default, so a known agent keeps its own API host. Refused with <code>--network</code> or <code>--browser</code>, and an untrusted project file may only shrink the list."
           },
           {
-            "text": "Like <code>--allow-host</code>, and also permits the named host to resolve to private, internal, or tailnet addresses (RFC 1918, RFC 4193 unique-local, and RFC 6598 carrier-grade NAT) for self-hosted GitLab, Gitea, or internal registries. Loopback, link-local, and cloud metadata addresses stay blocked."
+            "text": "Like <code>--allow-host</code>, and also permits the named host to resolve to private, internal, or tailnet addresses (RFC 1918, RFC 4193 unique-local, and RFC 6598 carrier-grade NAT) on ports <code>443</code> and <code>80</code> by default, or on one named <code>:PORT</code> alone, for self-hosted GitLab, Gitea, or internal services. Loopback, link-local, and cloud metadata addresses stay blocked."
           },
           {
-            "text": "Asks via a desktop notification (<code>notify-send</code>) with Allow and Deny when a sandboxed command connects to an unlisted host under filtered egress. Holds the decision in memory for that session only and pins DNS answers between approval and connection. Missing or timed-out prompts deny the connection. Linux only; off under lockdown."
+            "text": "Asks via a desktop notification (<code>notify-send</code>) with Allow and Deny when a sandboxed command connects to an unlisted host on ports <code>443</code> and <code>80</code> under filtered egress. Holds the decision in memory for that session only and pins DNS answers between approval and connection. Missing or timed-out prompts deny the connection. Linux only; off under lockdown."
           },
           {
             "text": "One port of the host's loopback, relayed onto the sandbox's own loopback on Linux and allowed through Seatbelt on macOS. A local MCP server, editor socket, or dev database on the host's <code>127.0.0.1</code> answers at the same port inside, while every other host port stays shut. Repeatable, refused with <code>--network</code> and for ports below 1024, and works under <code>--lockdown</code>. <a class=\"link\" href=\"#forward\">See the recipe below</a>."
@@ -99,16 +99,16 @@
         "title": "Agent and environment",
         "rows": [
           {
-            "text": "The agent's own login. Mounts the invoked harness's state directory read-write (such as <code>~/.claude</code>, <code>~/.codex</code>, or Devin's folders) and forwards its API key variable when set in your shell. Preselected in the interactive <code>For developers</code> preset; off by default in unconfigured non-interactive runs and under <code>--lockdown</code>. Pass <code>--no-agent-state</code> for a logged-out run."
+            "text": "The agent's own login. Mounts the invoked harness's state directory read-write (such as <code>~/.claude</code>, <code>~/.codex</code>, or Devin's folders) and forwards its API key variable when set in your shell. Preselected in the interactive <code>For developers</code> preset; off by default in unconfigured non-interactive runs and under <code>--lockdown</code>. Because it shares the host's login, signing out inside the jail signs the host out too; pass <code>--no-agent-state</code> for an isolated, logged-out run."
           },
           {
-            "text": "Uses the given directory as Claude's state and sets <code>CLAUDE_CONFIG_DIR</code>."
+            "text": "Uses the given directory as Claude's state and sets <code>CLAUDE_CONFIG_DIR</code>. Since Claude Code 2.1.347 that skips <code>~/.claude/CLAUDE.md</code> and <code>~/.claude/rules</code>; ai-jail warns when <code>&lt;PATH&gt;/CLAUDE.md</code> does not import the host file, and you can map only <code>CLAUDE.md</code> and <code>rules</code> with <code>--map</code>."
           },
           {
             "text": "Passes one variable from your shell, or sets one with <code>NAME=VALUE</code>. Repeatable and never saved to disk. In <code>ai-jail configure</code>, the searchable environment picker records approved variable names only and reads their current values at each launch."
           },
           {
-            "text": "Reads strict <code>KEY=VALUE</code> lines from a file and passes them like <code>--env</code>, which wins on conflicts. The file must be yours, a regular file, mode 0600 or stricter, and outside the project, or the launch fails. ai-jail never saves the values to disk."
+            "text": "Reads strict <code>KEY=VALUE</code> lines from a file and passes them like <code>--env</code>. File entries override automatic harness API-key forwarding, while an explicit <code>--env</code> wins on conflicts. The file must be yours, a regular file, mode 0600 or stricter, and outside the project, or the launch fails. ai-jail never saves the values to disk."
           },
           {
             "text": "Keeps the real value of <code>KEY</code> out of the sandbox. The agent sees a placeholder, and the proxy puts the real value only into plain-HTTP requests to that one public or approved private host (carrying them upstream over TLS). Needs <code>--allow-host</code> or <code>--allow-private-host</code>, and the key must come in through <code>--env</code> or <code>--env-from-file</code>."
@@ -128,7 +128,7 @@
             "text": "Your compilers and package managers read only, their dependency caches in a store the jail owns, and the package registries reachable through the filtered proxy. Linux only, and preselected in the <code>For developers</code> preset; on macOS nothing is mapped and no registry is reachable. Lockdown turns it off. <a class=\"link\" href=\"#toolchains\">Details below</a>."
           },
           {
-            "text": "Configures repository-scoped HTTPS Git credentials stored outside the checkout in <code>~/.config/ai-jail/forges/</code> and bound to the forge's numeric repository ID. Supports <code>github-app</code> (mints a short-lived installation token per launch, labeled <code>SCOPED</code>) and <code>gitlab</code>, <code>codeberg</code>, or <code>gitea</code> project tokens."
+            "text": "Configures repository-scoped HTTPS Git credentials stored outside the checkout in <code>~/.config/ai-jail/forges/</code> and bound to the forge's numeric repository ID. Supports <code>github-app</code> (mints a short-lived installation token per launch, labeled <code>SCOPED</code>, with optional read-only <code>Checks</code> and <code>Actions</code> scopes that default off) and <code>gitlab</code>, <code>codeberg</code>, or <code>gitea</code> project tokens."
           },
           {
             "text": "Mounts your <code>gh</code> config directory read only and forwards your active <code>github.com</code> token as <code>GH_TOKEN</code> through an in-memory file. Labeled <code>OPEN</code> because that token carries your full repository and organization authority across GitHub; prefer <code>ai-jail forge setup github-app</code> when you want single-repository access."
@@ -151,7 +151,7 @@
         "title": "Desktop, hardware, and macOS compatibility",
         "rows": [
           {
-            "text": "GPU devices, and with them the driver's attack surface. Linux only."
+            "text": "GPU devices (including <code>/dev/dxg</code> under WSL2 when available), and with them the driver's attack surface. Linux only."
           },
           {
             "text": "<code>/dev/kvm</code>, for hardware-accelerated virtual machines such as QEMU or an Android emulator. It exposes the host kernel's KVM interface. Guests get only the sandbox's network, and no tun or vhost devices. Linux only."
@@ -195,10 +195,10 @@
         "title": "Files",
         "rows": [
           {
-            "text": "Mounts one more path read only. Write <code>SOURCE:DEST</code> to mount it somewhere else. Repeatable. Missing <code>ro_maps</code> and <code>rw_maps</code> sources are skipped with a warning, while <code>overlay_maps</code> refuse them. In <code>ai-jail configure</code>, the directory browser pins the target's inode and filesystem ID so moved or replaced targets fail closed while btrfs and tmpfs grants survive reboots."
+            "text": "Mounts one more path read only. Write <code>SOURCE:DEST</code> to mount it somewhere else. Repeatable. Missing <code>ro_maps</code> sources are skipped with a warning on both platforms, while <code>overlay_maps</code> refuse them. In <code>ai-jail configure</code>, the directory browser pins the target's inode and filesystem ID so moved or replaced targets fail closed while btrfs and tmpfs grants survive reboots."
           },
           {
-            "text": "Mounts one more path read and write. Repeatable."
+            "text": "Mounts one more path read and write. Repeatable. A missing source is skipped with a warning on Linux; on macOS Seatbelt still grants the target path so the jail can create it."
           },
           {
             "text": "Mounts a path copy-on-write: the agent's writes go to a side layer and the original stays untouched. Linux only; on macOS it becomes a read-only mount."
@@ -284,7 +284,7 @@
             "text": "Reads schema-v1 access requests from a guarded, user-owned JSON file outside the checkout so a wrapper can propose hosts, env names, or mounts for user approval in the TUI."
           },
           {
-            "text": "Prints the machine-readable wrapper integration contract (schema version, supported request kinds, and status blocker codes) so wrappers never scrape <code>--help</code>."
+            "text": "Prints the machine-readable wrapper integration contract (schema version, supported request kinds, status blocker codes, and recognized harness names, aliases, and prefixes) so wrappers never scrape <code>--help</code>."
           },
           {
             "text": "Shows the effective policy, saved grants, and migration state in plain text or read-only preflight JSON (<code>status --json</code>)."
@@ -495,7 +495,7 @@
       },
       {
         "title": "Separate Claude profiles",
-        "text": "Keep work and personal logins apart by pointing each run at its own Claude directory."
+        "text": "Keep work and personal logins apart by pointing each run at its own Claude directory. On Claude Code 2.1.347+, import <code>@~/.claude/CLAUDE.md</code> there and map only <code>CLAUDE.md</code> and <code>rules</code> with <code>--map</code> if you still want your global instructions."
       },
       {
         "title": "Try a risky refactor on a copy",

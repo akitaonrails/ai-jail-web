@@ -42,7 +42,7 @@
         },
         {
           "title": "Windows",
-          "text": "対応していません。WSL2を使い、その中でLinuxの手順に従ってください。"
+          "text": "ネイティブには対応していません。WSL2を使い、その中でLinuxの手順に従ってください（WSL2では利用可能な場合に<code>--gpu</code>で<code>/dev/dxg</code>がパススルーされます）。"
         }
       ]
     }
@@ -167,7 +167,7 @@
       "知っておくとよいこと"
     ],
     "notes": {
-      "claude": "2つ目のClaudeプロファイルを使うには、<code>--claude-dir</code>でそのディレクトリを指定します。",
+      "claude": "2つ目のClaudeプロファイルを使うには、<code>--claude-dir</code>でそのディレクトリを指定します（Claude Code 2.1.347以降でグローバル指示を維持するには<code>@~/.claude/CLAUDE.md</code>をインポートし、<code>CLAUDE.md</code>と<code>rules</code>だけをマップしてください。エージェントのログイン情報を共有した状態でサインアウトするとホスト側もサインアウトされます）。",
       "codex": "ウィンドウをリサイズすると、ai-jailがCodexに再描画キーを送ります。macOSのロックダウン外では、<code>--no-agent-state</code>を指定していても、Codexに専用の<code>ps</code>シムと起動に必要な特定のシステムサービスが渡されます。Keychainの検索とホストの制御ソケットには、引き続きエージェントの状態が必要です。",
       "opencode": "<code>--standalone</code>を使うか、<code>opencode serve --service</code>と<code>opencode pair</code>をai-jailの中で実行してください。上のトラブルシューティングを見てください。",
       "antigravity": "GoogleのログインをGeminiと共有します。直接の<code>agy</code>と<code>antigravity-cli</code>エイリアスも同じ状態とデフォルトのCloud CodeおよびOAuth APIホストを受け取り、テレメトリは引き続き除外されます。",

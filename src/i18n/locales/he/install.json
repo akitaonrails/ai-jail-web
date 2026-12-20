@@ -42,7 +42,7 @@
         },
         {
           "title": "Windows",
-          "text": "לא נתמך. השתמשו ב-WSL2 ובצעו בתוכו את השלבים של Linux."
+          "text": "לא נתמך באופן מקורי. השתמשו ב-WSL2 ובצעו בתוכו את השלבים של Linux (ב-WSL2, הדגל <code>--gpu</code> מעביר את <code>/dev/dxg</code> כשהוא זמין)."
         }
       ]
     }
@@ -167,7 +167,7 @@
       "כדאי לדעת"
     ],
     "notes": {
-      "claude": "לפרופיל שני של Claude, הפנו את <code>--claude-dir</code> לתיקייה שלו.",
+      "claude": "לפרופיל שני של Claude, הפנו את <code>--claude-dir</code> לתיקייה שלו (ב-Claude Code 2.1.347 ומעלה, ייבאו את <code>@~/.claude/CLAUDE.md</code> ומפו רק את <code>CLAUDE.md</code> ואת <code>rules</code> כדי לשמור על ההנחיות הגלובליות; התנתקות עם התחברות סוכן משותפת מנתקת גם את המארח).",
       "codex": "אחרי שינוי גודל החלון, ai-jail שולח אל Codex מקש redraw. ב-macOS מחוץ ל-lockdown,‏ Codex מקבל shim פרטי של <code>ps</code> ואת שירותי המערכת המוגדרים שהוא צריך כדי לעלות גם עם <code>--no-agent-state</code>; החיפוש שלו ב-Keychain וה-socket של בקרת המארח עדיין דורשים מצב סוכן.",
       "opencode": "השתמשו ב-<code>--standalone</code>, או הריצו את <code>opencode serve --service</code> ואת <code>opencode pair</code> בתוך ai-jail. ראו פתרון תקלות למעלה.",
       "antigravity": "חולק את ההתחברות ל-Google עם Gemini. גם הקיצורים הישירים <code>agy</code> ו-<code>antigravity-cli</code> מקבלים את אותו מצב ואת ה-hosts ברירת המחדל של ה-API עבור Cloud Code ו-OAuth, בזמן שהטלמטריה נשארת בחוץ.",

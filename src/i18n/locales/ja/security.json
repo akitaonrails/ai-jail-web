@@ -49,7 +49,7 @@
         "マスクの対象はサンドボックスの起動時に存在するパスだけで、Linuxではファイルのマスクは書き込み可能なチェックアウト内の既存のinodeに対してバインドされます。ジェイル内のプロセスがそのパスをunlinkまたはrenameで置き換えた場合、元のホストの秘密情報は隠されたままですが、チェックアウト内の置き換え後のパスはマスクされません。本物の秘密情報はチェックアウトの外に置き、<code>--env-from-file</code>または<code>--secret</code>で注入してください。",
         "許可したホストは丸ごと信頼されます。<code>--allow-host</code>で<code>github.com</code>を許可すると、エージェントはあなたの認証情報が許すどのリポジトリにもpushできます。リポジトリ限定のアクセス権にするには、<code>ai-jail forge setup</code>を使ってください。",
         "<code>--network</code>はネットワーク全体を開けるので、エージェントが読めるものは、プロジェクトも含めて何でも外へ送れます。",
-        "開発者向けプリセット（または<code>--agent-state</code>）では、ai-jailはエージェント自身のログイン情報を読み書き可能でマウントするので、騙されたエージェントは起動中ずっとそれを使えます。<code>--no-agent-state</code>または<code>Fully closed</code>プリセットならログアウト状態での実行になります。",
+        "開発者向けプリセット（または<code>--agent-state</code>）では、ai-jailはエージェント自身のログイン情報を読み書き可能でマウントするので、騙されたエージェントは起動中ずっとそれを使えますし、ジェイル内でサインアウトするとホスト側もサインアウトされます（Claude Code 2.1.348以降ではホスト側に保存されたプラグインのシークレットも消去されます）。<code>--no-agent-state</code>または<code>Fully closed</code>プリセットなら隔離されたログアウト状態での実行になります。",
         "ホスト側のgitは、デフォルトで書き込み可能なプロジェクトの<code>.git/</code>を信頼します。<code>.git/config</code>に書かれたプログラム（<code>core.fsmonitor</code>や<code>core.pager</code>など）や<code>.git/hooks/</code>に置かれたプログラムは、次にホストで該当するgitコマンドが動いたとき、サンドボックスの外であなたとして実行されます。<code>core.fsmonitor</code>なら素の<code>git status</code>で十分で、エディタがバックグラウンドで実行するものでも起き、<code>git diff</code>には何も出ません。<code>--protect-git-metadata</code>（<code>protect_git_metadata = true</code>）を渡すと、コミットが機能する状態を保ったまま<code>.git/hooks</code>、<code>.git/config</code>、<code>config.worktree</code>、<code>.gitmodules</code>を書き込み保護できます（macOSではSeatbeltが<code>.git</code>ディレクトリの名前変更もブロックし、Linuxでは読み取り専用のバインドマウントがその場での編集を止めます。<code>--lockdown</code>や<code>--map .git</code>は中からコミットできなくなる代わりに名前変更も防ぎます）。様子のおかしかったセッションのあとは、ホストでgitを動かす前に、普通のファイル操作ツールで<code>.git/config</code>を読み、<code>.git/hooks</code>の中身を確かめてください。<code>git config --list</code>自体が設定されたページャーを起動します。",
         "<code>--mask</code>と<code>--deny-path</code>が変えるのは、サンドボックスから見えるものだけです。サンドボックスの外でエージェントの代わりに動くものは本物のファイルを読みます。<code>--docker</code>下のDockerデーモン、マップしたソケット経由で届くMCPサーバー、<code>--forward-port</code>の先のサービスがそれです。"
       ]
@@ -95,7 +95,7 @@
       "ほかのX11ウィンドウのキー入力を記録し、スクリーンショットを撮る。",
       "systemdのユーザーマネージャーに、ホスト上でサービスを動かすよう依頼する。",
       "シェルの環境全体を、秘密情報も含めて読む。<code>ai-jail configure</code>で特定の変数名だけを承認するか、<a class=\"link\" href=\"/configure/#secrets\"><code>--env-from-file</code></a>でファイル1つを渡す方法を優先してください。",
-      "開発者向けプリセットで選択済み。エージェントの保存済みのログイン情報、たとえばClaudeの<code>~/.claude</code>やDevinの<code>~/.local/share/devin</code>と<code>~/.config/devin</code>を読み書き可能でマウントし、シェルに設定されていればそのAPIキーもコピーするので、ログイン済みで起動します。サンドボックス内のものは何でも、起動中ずっとその認証情報を使えます。<code>--no-agent-state</code>なら隔離されたログアウト状態での実行になり、<code>--lockdown</code>では無効です。",
+      "開発者向けプリセットで選択済み。エージェントの保存済みのログイン情報、たとえばClaudeの<code>~/.claude</code>やDevinの<code>~/.local/share/devin</code>と<code>~/.config/devin</code>を読み書き可能でマウントし、シェルに設定されていればそのAPIキーもコピーするので、ログイン済みで起動します。サンドボックス内のものは何でも起動中ずっとその認証情報を使え、ジェイル内でサインアウトするとホスト側もサインアウトされます。<code>--no-agent-state</code>なら隔離されたログアウト状態での実行になり、<code>--lockdown</code>では無効です。",
       "すべてのGitHubリポジトリと組織にまたがってあなたとして振る舞う。<code>gh</code>の設定ディレクトリは読み取り専用でマウントされ、有効なgithub.comのトークンはメモリ上のファイルを通じて<code>GH_TOKEN</code>として転送されます。単一リポジトリへのアクセスには、代わりに<code>ai-jail forge setup github-app</code>を使ってください。",
       "<code>~/.aws</code>で、あなたとしてAWSを操作します。マウントは読み取り専用です。",
       "<code>~/.kube</code>にあるすべてのクラスタを、あなたとして操作します。マウントは読み取り専用です。",
@@ -111,7 +111,7 @@
     "lede": "指定より弱い状態で黙って起動するサンドボックスは、エラーで止まるサンドボックスより危険です。次の場合、ai-jailは停止します。",
     "items": [
       "設定ファイルが存在するのに、不正であるか読めない場合。",
-      "リポジトリの<code>.ai-jail</code>がシンボリックリンクである場合、または外部の設定ファイルやラッパーの要求ファイルがシンボリックリンク、ハードリンク、他人の所有、あるいはグループ・全体書き込み可能である場合。",
+      "リポジトリの<code>.ai-jail</code>やプロジェクト・ラッパー用のファイルがシンボリックリンクである場合、または設定ファイルや要求ファイルがハードリンク、他人の所有、あるいはグループ・全体書き込み可能である場合（グローバルの<code>config.toml</code>だけは、ストアとプロジェクトの外にある自分所有の<code>0600</code>ファイルへの直接シンボリックリンクが許可されます）。",
       "<code>--lockdown</code>の指定時に、カーネル側のファイルシステムルールであるLandlockがない、部分的にしか使えない、または適用に失敗した場合。<code>--lockdown --no-landlock</code>も拒否されます。",
       "<code>--allow-tcp-port</code>を指定した場合。このインターフェースではUDPを制限できないため、フラグは互換性のために受け付けますが、起動は失敗し、エラーは<code>--allow-host</code>を案内します。",
       "<code>--network</code>と<code>--allow-host</code>、または<code>--browser</code>と<code>--allow-host</code>を同時に指定した場合。両者は矛盾するので、ai-jailは起動を拒否します。",
@@ -148,6 +148,8 @@
     "fixes": {
       "title": "最近のセキュリティ修正",
       "items": [
+        "3.10.0：<code>--allow-private-host HOST[:PORT]</code>でのポート限定を徹底し、信頼された設定ストアに対する未作成マップの検査をシンボリックリンクの親ディレクトリ経由でも解決するようにし、macOS Seatbeltで未作成の<code>--rw-map</code>対象と<code>--claude-dir</code>の読み取りを許可し、Seatbelt正規表現パス内の引用符と制御文字を処理し、<code>--claude-dir</code>がグローバルの<code>CLAUDE.md</code>を隠す場合に警告を出し、<code>capabilities --json</code>でハーネス名とエイリアスを公開し、終了時にxtermの<code>modifyOtherKeys</code>をリセットしました。",
+        "3.9.0：<code>forge setup</code>でGitHub App向けの読み取り専用<code>Checks</code>・<code>Actions</code>スコープのオプトインを追加し、グローバルの<code>network = true</code>より保存済みのフィルタ付き・オフラインのプロジェクトポリシーを優先し、アクティブなforgeランタイムが発行したものを除くホスト側トークンを<code>OPEN</code>として開示し、自動APIキー転送より<code>--env-from-file</code>を優先し、Stow等で管理されたグローバル<code>config.toml</code>の信頼できるシンボリックリンクに対応し（ジェイル内ではマスク）、所有フォアグラウンドジョブの一時停止時のPTY引き渡しとWSL2での<code>--gpu</code>による<code>/dev/dxg</code>パススルーを追加し、<code>serde_json</code> 1.0.157を含む依存関係を更新しました。",
         "3.8.0：ポート指定の<code>--allow-host HOST[:PORT]</code>外向き通信（ホスト名のみの場合はデフォルトでポート443と80）、<code>.git/hooks</code>・<code>.git/config</code>・<code>.gitmodules</code>を書き込み保護するオプトインの<code>--protect-git-metadata</code>、<code>/</code>やホームの祖先ディレクトリやシステムルートを拒否するプロジェクトルート検証、入れ子のmacOS Seatbeltを即座に失敗させる検出、存在しないSeatbeltパスのシンボリックリンク祖先の正規化を追加しました（<a class=\"link\" href=\"https://github.com/akitaonrails/ai-jail/security/advisories/GHSA-vfpj-x5w3-3h4m\">GHSA-vfpj-x5w3-3h4m</a>）。",
         "3.7.0から3.7.1：Antigravity（<code>agy</code>）向けのデフォルトのフィルタ付き外向き通信APIホストを追加し、PTY出力フィルタにおけるUTF-8 C1の<code>0xc2</code>先頭バイト保持を修正し（<a class=\"link\" href=\"https://github.com/akitaonrails/ai-jail/security/advisories/GHSA-x757-f885-jf96\">GHSA-x757-f885-jf96</a>）、<code>--macos-pasteboard</code>下のmacOSの<code>pbcopy</code>向けに<code>com.apple.lsd.mapdb</code>を許可し、読み取り専用のプロジェクトファイルシステムを許容するようにしました。",
         "3.6.0：権限拡大のレポートを表示する名前付き<code>[profiles.NAME]</code>テーブル、実行ごとの可観測性（<code>--run-summary</code>、<code>--teardown-report</code>、終了理由の診断）、調整可能なLinuxの<code>--rlimit</code>とseccompでロックされる<code>--cpus</code>、Linux ARM64リリースアーカイブ、eCryptfsの下位ディレクトリに対するLandlockの<code>ReadDir</code>処理を追加しました。",

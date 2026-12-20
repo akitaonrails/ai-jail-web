@@ -1,8 +1,124 @@
 {
-  "fetchedAt": "2026-12-07T17:46:06.885Z",
-  "stars": 1558,
-  "forks": 164,
+  "fetchedAt": "2026-12-20T19:57:06.825Z",
+  "stars": 1585,
+  "forks": 166,
   "releases": [
+    {
+      "tag": "v3.10.0",
+      "name": "v3.10.0",
+      "date": "2026-12-19T14:22:24Z",
+      "url": "https://github.com/akitaonrails/ai-jail/releases/tag/v3.10.0",
+      "prerelease": false,
+      "body": "# v3.10.0\n\nHarness discovery for wrappers, private hosts on custom ports, and fixes for\nmacOS map and `--claude-dir` access, profile paths with special characters,\nand keyboard mode after exit.\n\n## Added\n\n- **Harness inventory (issue #295, PR #296).** `ai-jail capabilities --json`\n  lists the harness names `--harness` recognizes, with their aliases, and the\n  open-ended name prefixes. Both fields are additive; `schema_version` stays 1.\n- **Global instructions warning (issue #298, PR #300).** Since Claude Code\n  2.1.347, a custom `CLAUDE_CONFIG_DIR` stops loading `~/.claude` instructions.\n  When `--claude-dir` is set and its `CLAUDE.md` does not import the host\n  `~/.claude/CLAUDE.md`, ai-jail warns at launch. The docs show how to map\n  only `CLAUDE.md` and `rules` instead of the whole `~/.claude`.\n\n## Fixed\n\n- **Private hosts on custom ports (issue #293, PR #294).**\n  `--allow-private-host HOST:PORT` reaches a private, ULA, or CGNAT address on\n  that port. An entry without a port covers 443 and 80, as before.\n- **Missing `--rw-map` on macOS (PR #297).** A `--rw-map` whose path does not\n  exist at launch is granted, so the jail can create it. The trusted config\n  store check now also resolves a missing path through symlinked parents.\n- **`--claude-dir` reads on macOS (PR #302).** The directory is readable as\n  well as writable again, so Claude Code can load its settings there.\n- **Special characters in macOS paths (PR #303).** A quote, newline, or tab in\n  the project, worktree, or home path no longer breaks the profile or the\n  `--protect-git-metadata` and `.claude.json` rules.\n- **Keyboard mode after exit (issue #301).** ai-jail forwards and resets\n  xterm modifyOtherKeys, so keys such as Ctrl+D work normally after an agent\n  exits instead of printing sequences like `;5;100~`.\n\n## Documentation\n\n- **Shared sign-out (issue #299).** With agent state on, signing out inside\n  the jail also signs out the host, per Claude Code 2.1.348. Use\n  `--no-agent-state` to keep the two apart.\n- **Missing maps.** The security model describes how each platform treats a\n  map whose path is missing at launch.\n\nSee the [security model](../docs/SECURITY.md) and\n[full comparison](https://github.com/akitaonrails/ai-jail/compare/v3.9.0...v3.10.0).\n\n## Checksums (SHA256)\n```\n6640836f5efaa555fc5cb2fd799ec26583d8468beeb797cd0d019e670582b6c2  ai-jail-linux-aarch64.tar.gz\n970b0fcf1f6c964cd57f2b42a0e36f777a0291b5f43e399594e3f103a9f51110  ai-jail-linux-x86_64.tar.gz\nea10c61258bdec6b1aa65b25cd935eefa953cc2b3a03ec5c4953ae1a04ccfa7d  ai-jail-macos-aarch64.tar.gz\ndee5599f819978cafa9c05f35815008633cc7ed764cfc56fdfddec484762c83e  ai-jail_3.10.0_amd64.deb\n```\n\n## Install\n```bash\nbrew tap akitaonrails/tap && brew install ai-jail\nyay -S ai-jail-bin\ncargo install --locked ai-jail\n# Debian/Ubuntu: download the .deb below, then\nsudo apt install ./ai-jail_*_amd64.deb\n```\n",
+      "assets": [
+        {
+          "name": "ai-jail-linux-aarch64.tar.gz",
+          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v3.10.0/ai-jail-linux-aarch64.tar.gz",
+          "size": 2526212,
+          "downloads": 3
+        },
+        {
+          "name": "ai-jail-linux-aarch64.tar.gz.sha256",
+          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v3.10.0/ai-jail-linux-aarch64.tar.gz.sha256",
+          "size": 95,
+          "downloads": 4
+        },
+        {
+          "name": "ai-jail-linux-x86_64.tar.gz",
+          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v3.10.0/ai-jail-linux-x86_64.tar.gz",
+          "size": 2729955,
+          "downloads": 36
+        },
+        {
+          "name": "ai-jail-linux-x86_64.tar.gz.sha256",
+          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v3.10.0/ai-jail-linux-x86_64.tar.gz.sha256",
+          "size": 94,
+          "downloads": 8
+        },
+        {
+          "name": "ai-jail-macos-aarch64.tar.gz",
+          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v3.10.0/ai-jail-macos-aarch64.tar.gz",
+          "size": 2252636,
+          "downloads": 33
+        },
+        {
+          "name": "ai-jail-macos-aarch64.tar.gz.sha256",
+          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v3.10.0/ai-jail-macos-aarch64.tar.gz.sha256",
+          "size": 95,
+          "downloads": 2
+        },
+        {
+          "name": "ai-jail_3.10.0_amd64.deb",
+          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v3.10.0/ai-jail_3.10.0_amd64.deb",
+          "size": 2308868,
+          "downloads": 8
+        },
+        {
+          "name": "ai-jail_3.10.0_amd64.deb.sha256",
+          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v3.10.0/ai-jail_3.10.0_amd64.deb.sha256",
+          "size": 91,
+          "downloads": 5
+        }
+      ]
+    },
+    {
+      "tag": "v3.9.0",
+      "name": "v3.9.0",
+      "date": "2026-12-14T13:57:48Z",
+      "url": "https://github.com/akitaonrails/ai-jail/releases/tag/v3.9.0",
+      "prerelease": false,
+      "body": "# v3.9.0\n\nOptional GitHub CI access, improved terminal job control, and fixes for saved\nnetwork policy, credential disclosure, Stow-managed config, and WSL2 GPU access.\n\n## Added\n\n- **Read-only GitHub CI access (PR #282).** GitHub App setup can opt into\n  Checks and Actions permissions independently. Checks exposes check results.\n  Actions also exposes workflow runs, logs, and artifacts. Installation\n  tokens remain scoped to the selected repository. Both options default off.\n\n## Fixed\n\n- **Saved network policy (PR #281).** An explicitly saved filtered or\n  offline project policy takes precedence over a global unrestricted default.\n  A one-off `--network` can replace saved built-in model hosts. Explicit\n  filtering rules and credentials that require the proxy still conflict.\n- **Automatic model egress (PR #287).** `--no-browser` preserves automatic\n  model API hosts when the network posture is otherwise unset.\n- **Credential source and precedence (issue #284, PRs #285 and #288).**\n  Effective-access review describes a token as forge-issued only when the\n  active forge runtime supplied it. Host-provided tokens are disclosed as open\n  authority. Explicit `--env-from-file` entries take precedence over automatic\n  forwarding for the same API key.\n- **Terminal suspension (PR #283).** A directly observed child in an owned\n  foreground job can return the terminal to the shell on suspension and\n  resume with `fg`. Waiting wrappers resume the child and show a message when\n  ai-jail cannot safely suspend the shared job.\n- **WSL2 GPU (PR #290).** On Linux under WSL2, `--gpu` exposes `/dev/dxg`\n  when the host device is available.\n- **Stow-managed global config (issue #291, PR #292).** The global\n  `config.toml` can link directly to a trusted file outside the project.\n  Preference saves preserve the link and update the resolved file, which\n  stays masked inside the jail.\n\n## Dependencies\n\n- Refreshed dependencies compatible with the pinned Rust toolchain, including\n  Landlock, Rustls, and Serde. Use the `webpki-roots` 1.x trust store directly.\n  The update includes the patched `serde_json` 1.0.157.\n\nSee the [security model](../docs/SECURITY.md) and\n[full comparison](https://github.com/akitaonrails/ai-jail/compare/v3.8.0...v3.9.0).\n\n## Checksums (SHA256)\n```\n1056fb023fcbdff0e3b3457230979bd4c1a9a1f84673426de77e2bcf129edbc2  ai-jail-linux-aarch64.tar.gz\n636308ea10b8ad7aa3773359d0a8c80ed4d7a598ab33cf7f876fae428e6d95c3  ai-jail-linux-x86_64.tar.gz\n4fecb22261986e2ab29e06bb6e0a872babf969749fe96998c5e3750d79a6cf3d  ai-jail-macos-aarch64.tar.gz\n3bd7b1d6fa0f4c20d0035297b57388afe175a49fe541444b1f38f71418535542  ai-jail_3.9.0_amd64.deb\n```\n\n## Install\n```bash\nbrew tap akitaonrails/tap && brew install ai-jail\nyay -S ai-jail-bin\ncargo install --locked ai-jail\n# Debian/Ubuntu: download the .deb below, then\nsudo apt install ./ai-jail_*_amd64.deb\n```\n",
+      "assets": [
+        {
+          "name": "ai-jail-linux-aarch64.tar.gz",
+          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v3.9.0/ai-jail-linux-aarch64.tar.gz",
+          "size": 2519438,
+          "downloads": 8
+        },
+        {
+          "name": "ai-jail-linux-aarch64.tar.gz.sha256",
+          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v3.9.0/ai-jail-linux-aarch64.tar.gz.sha256",
+          "size": 95,
+          "downloads": 10
+        },
+        {
+          "name": "ai-jail-linux-x86_64.tar.gz",
+          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v3.9.0/ai-jail-linux-x86_64.tar.gz",
+          "size": 2719109,
+          "downloads": 174
+        },
+        {
+          "name": "ai-jail-linux-x86_64.tar.gz.sha256",
+          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v3.9.0/ai-jail-linux-x86_64.tar.gz.sha256",
+          "size": 94,
+          "downloads": 30
+        },
+        {
+          "name": "ai-jail-macos-aarch64.tar.gz",
+          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v3.9.0/ai-jail-macos-aarch64.tar.gz",
+          "size": 2246085,
+          "downloads": 93
+        },
+        {
+          "name": "ai-jail-macos-aarch64.tar.gz.sha256",
+          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v3.9.0/ai-jail-macos-aarch64.tar.gz.sha256",
+          "size": 95,
+          "downloads": 5
+        },
+        {
+          "name": "ai-jail_3.9.0_amd64.deb",
+          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v3.9.0/ai-jail_3.9.0_amd64.deb",
+          "size": 2302834,
+          "downloads": 23
+        },
+        {
+          "name": "ai-jail_3.9.0_amd64.deb.sha256",
+          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v3.9.0/ai-jail_3.9.0_amd64.deb.sha256",
+          "size": 90,
+          "downloads": 8
+        }
+      ]
+    },
     {
       "tag": "v3.8.0",
       "name": "v3.8.0",
@@ -15,49 +131,49 @@
           "name": "ai-jail-linux-aarch64.tar.gz",
           "url": "https://github.com/akitaonrails/ai-jail/releases/download/v3.8.0/ai-jail-linux-aarch64.tar.gz",
           "size": 2508976,
-          "downloads": 0
+          "downloads": 16
         },
         {
           "name": "ai-jail-linux-aarch64.tar.gz.sha256",
           "url": "https://github.com/akitaonrails/ai-jail/releases/download/v3.8.0/ai-jail-linux-aarch64.tar.gz.sha256",
           "size": 95,
-          "downloads": 0
+          "downloads": 8
         },
         {
           "name": "ai-jail-linux-x86_64.tar.gz",
           "url": "https://github.com/akitaonrails/ai-jail/releases/download/v3.8.0/ai-jail-linux-x86_64.tar.gz",
           "size": 2699997,
-          "downloads": 0
+          "downloads": 184
         },
         {
           "name": "ai-jail-linux-x86_64.tar.gz.sha256",
           "url": "https://github.com/akitaonrails/ai-jail/releases/download/v3.8.0/ai-jail-linux-x86_64.tar.gz.sha256",
           "size": 94,
-          "downloads": 0
+          "downloads": 30
         },
         {
           "name": "ai-jail-macos-aarch64.tar.gz",
           "url": "https://github.com/akitaonrails/ai-jail/releases/download/v3.8.0/ai-jail-macos-aarch64.tar.gz",
           "size": 2233446,
-          "downloads": 0
+          "downloads": 101
         },
         {
           "name": "ai-jail-macos-aarch64.tar.gz.sha256",
           "url": "https://github.com/akitaonrails/ai-jail/releases/download/v3.8.0/ai-jail-macos-aarch64.tar.gz.sha256",
           "size": 95,
-          "downloads": 0
+          "downloads": 4
         },
         {
           "name": "ai-jail_3.8.0_amd64.deb",
           "url": "https://github.com/akitaonrails/ai-jail/releases/download/v3.8.0/ai-jail_3.8.0_amd64.deb",
           "size": 2286088,
-          "downloads": 0
+          "downloads": 23
         },
         {
           "name": "ai-jail_3.8.0_amd64.deb.sha256",
           "url": "https://github.com/akitaonrails/ai-jail/releases/download/v3.8.0/ai-jail_3.8.0_amd64.deb.sha256",
           "size": 90,
-          "downloads": 0
+          "downloads": 11
         }
       ]
     },
@@ -79,19 +195,19 @@
           "name": "ai-jail-linux-aarch64.tar.gz.sha256",
           "url": "https://github.com/akitaonrails/ai-jail/releases/download/v3.7.1/ai-jail-linux-aarch64.tar.gz.sha256",
           "size": 95,
-          "downloads": 6
+          "downloads": 11
         },
         {
           "name": "ai-jail-linux-x86_64.tar.gz",
           "url": "https://github.com/akitaonrails/ai-jail/releases/download/v3.7.1/ai-jail-linux-x86_64.tar.gz",
           "size": 2674479,
-          "downloads": 437
+          "downloads": 770
         },
         {
           "name": "ai-jail-linux-x86_64.tar.gz.sha256",
           "url": "https://github.com/akitaonrails/ai-jail/releases/download/v3.7.1/ai-jail-linux-x86_64.tar.gz.sha256",
           "size": 94,
-          "downloads": 42
+          "downloads": 48
         },
         {
           "name": "ai-jail-macos-aarch64.tar.gz",
@@ -131,25 +247,25 @@
           "name": "ai-jail-linux-aarch64.tar.gz",
           "url": "https://github.com/akitaonrails/ai-jail/releases/download/v3.7.0/ai-jail-linux-aarch64.tar.gz",
           "size": 2489448,
-          "downloads": 4
+          "downloads": 5
         },
         {
           "name": "ai-jail-linux-aarch64.tar.gz.sha256",
           "url": "https://github.com/akitaonrails/ai-jail/releases/download/v3.7.0/ai-jail-linux-aarch64.tar.gz.sha256",
           "size": 95,
-          "downloads": 2
+          "downloads": 6
         },
         {
           "name": "ai-jail-linux-x86_64.tar.gz",
           "url": "https://github.com/akitaonrails/ai-jail/releases/download/v3.7.0/ai-jail-linux-x86_64.tar.gz",
           "size": 2673747,
-          "downloads": 68
+          "downloads": 72
         },
         {
           "name": "ai-jail-linux-x86_64.tar.gz.sha256",
           "url": "https://github.com/akitaonrails/ai-jail/releases/download/v3.7.0/ai-jail-linux-x86_64.tar.gz.sha256",
           "size": 94,
-          "downloads": 11
+          "downloads": 15
         },
         {
           "name": "ai-jail-macos-aarch64.tar.gz",
@@ -167,13 +283,13 @@
           "name": "ai-jail_3.7.0_amd64.deb",
           "url": "https://github.com/akitaonrails/ai-jail/releases/download/v3.7.0/ai-jail_3.7.0_amd64.deb",
           "size": 2263500,
-          "downloads": 9
+          "downloads": 10
         },
         {
           "name": "ai-jail_3.7.0_amd64.deb.sha256",
           "url": "https://github.com/akitaonrails/ai-jail/releases/download/v3.7.0/ai-jail_3.7.0_amd64.deb.sha256",
           "size": 90,
-          "downloads": 5
+          "downloads": 6
         }
       ]
     },
@@ -189,7 +305,7 @@
           "name": "ai-jail-linux-aarch64.tar.gz",
           "url": "https://github.com/akitaonrails/ai-jail/releases/download/v3.6.0/ai-jail-linux-aarch64.tar.gz",
           "size": 2490711,
-          "downloads": 4
+          "downloads": 5
         },
         {
           "name": "ai-jail-linux-aarch64.tar.gz.sha256",
@@ -201,19 +317,19 @@
           "name": "ai-jail-linux-x86_64.tar.gz",
           "url": "https://github.com/akitaonrails/ai-jail/releases/download/v3.6.0/ai-jail-linux-x86_64.tar.gz",
           "size": 2674555,
-          "downloads": 75
+          "downloads": 98
         },
         {
           "name": "ai-jail-linux-x86_64.tar.gz.sha256",
           "url": "https://github.com/akitaonrails/ai-jail/releases/download/v3.6.0/ai-jail-linux-x86_64.tar.gz.sha256",
           "size": 94,
-          "downloads": 26
+          "downloads": 49
         },
         {
           "name": "ai-jail-macos-aarch64.tar.gz",
           "url": "https://github.com/akitaonrails/ai-jail/releases/download/v3.6.0/ai-jail-macos-aarch64.tar.gz",
           "size": 2225210,
-          "downloads": 50
+          "downloads": 51
         },
         {
           "name": "ai-jail-macos-aarch64.tar.gz.sha256",
@@ -247,7 +363,7 @@
           "name": "ai-jail-linux-x86_64.tar.gz",
           "url": "https://github.com/akitaonrails/ai-jail/releases/download/v3.5.0/ai-jail-linux-x86_64.tar.gz",
           "size": 2414778,
-          "downloads": 383
+          "downloads": 444
         },
         {
           "name": "ai-jail-linux-x86_64.tar.gz.sha256",
@@ -259,7 +375,7 @@
           "name": "ai-jail-macos-aarch64.tar.gz",
           "url": "https://github.com/akitaonrails/ai-jail/releases/download/v3.5.0/ai-jail-macos-aarch64.tar.gz",
           "size": 2055710,
-          "downloads": 84
+          "downloads": 85
         },
         {
           "name": "ai-jail-macos-aarch64.tar.gz.sha256",
@@ -271,7 +387,7 @@
           "name": "ai-jail_3.5.0_amd64.deb",
           "url": "https://github.com/akitaonrails/ai-jail/releases/download/v3.5.0/ai-jail_3.5.0_amd64.deb",
           "size": 2058796,
-          "downloads": 17
+          "downloads": 18
         },
         {
           "name": "ai-jail_3.5.0_amd64.deb.sha256",
@@ -293,7 +409,7 @@
           "name": "ai-jail-linux-x86_64.tar.gz",
           "url": "https://github.com/akitaonrails/ai-jail/releases/download/v3.4.2/ai-jail-linux-x86_64.tar.gz",
           "size": 2388171,
-          "downloads": 142
+          "downloads": 143
         },
         {
           "name": "ai-jail-linux-x86_64.tar.gz.sha256",
@@ -317,7 +433,7 @@
           "name": "ai-jail_3.4.2_amd64.deb",
           "url": "https://github.com/akitaonrails/ai-jail/releases/download/v3.4.2/ai-jail_3.4.2_amd64.deb",
           "size": 2038266,
-          "downloads": 7
+          "downloads": 8
         },
         {
           "name": "ai-jail_3.4.2_amd64.deb.sha256",
@@ -508,98 +624,6 @@
           "url": "https://github.com/akitaonrails/ai-jail/releases/download/v3.3.0/ai-jail_3.3.0_amd64.deb.sha256",
           "size": 90,
           "downloads": 6
-        }
-      ]
-    },
-    {
-      "tag": "v3.2.0",
-      "name": "v3.2.0",
-      "date": "2026-11-06T17:56:00Z",
-      "url": "https://github.com/akitaonrails/ai-jail/releases/tag/v3.2.0",
-      "prerelease": false,
-      "body": "# v3.2.0\n\nThe onboarding UI now saves straight from the access overview. The separate\nfinal review page is gone: the screen that makes every choice is the screen you\nconfirm, so nothing is shown twice and nothing can differ between the review\nand what gets written.\n\nBackward compatible: existing profiles, config files, and CLI flags are\nunchanged.\n\n## Guided access UI\n\n- **One decision surface.** `Save configuration` persists exactly the choices\n  visible in the overview, including the effective-access details beside them.\n  First-run onboarding then launches the harness; `ai-jail configure HARNESS`\n  saves and exits without launching. The plain-terminal fallback keeps its\n  `Save and launch [s], launch once [o], cancel [q]` choice, and that unsaved\n  one-off launch remains a fallback-only path.\n- **Confirmations stay at the boundary, not at the exit.** Grants that hand\n  over real authority still ask in a Cancel-first dialog before anything is\n  written: a first save with the host GitHub token names its complete\n  repository and organization authority, and each arbitrary environment\n  variable is approved individually with its value never displayed or stored.\n- **The first-run developer preset is visible about what it selects.** It\n  preselects agent credential state and dependency toolchains (the raw\n  CLI/config defaults remain off), with the GitHub token still gated by the\n  OPEN confirmation above. An untrusted repository policy can only tighten\n  these; it cannot enable any of them.\n\n## Reliability and documentation\n\n- Forge authority confirmed in the overview is still compared with the runtime\n  binding immediately before launch, and a mismatch fails closed. The\n  diagnostic for that case now says \"confirmation\" rather than referring to a\n  review screen that no longer exists.\n- Terminal tests now assert against the rendered screen instead of raw bytes,\n  because the save dialog is drawn incrementally and its labels never appear as\n  one contiguous write. Two test-isolation defects surfaced by the larger\n  suite were fixed alongside it: a spawned `git` helper inherited a working\n  directory that another test was deleting, and the two tests that change the\n  process working directory now hold the crate-wide env lock.\n- `docs/TUI_DESIGN.md` records why a one-off unsaved launch is fallback-only,\n  and the security model, user guide, and CLI/TUI parity inventory match the\n  new flow. The README screenshots were regenerated from the current UI, so\n  the overview, environment selector, and directory browser show what a first\n  run actually draws.\n\nSee the [onboarding guide](../docs/USER_GUIDE.md) for complete walkthroughs and\nthe [CLI/TUI parity contract](../docs/CLI_TUI_PARITY.md) for the maintained\ncapability inventory.\n\n## Checksums (SHA256)\n```\nfd93fb499d087fc0c83412af9619c4e038a2e3aedbe1bc3caf0ff1cd306e778a  ai-jail-linux-x86_64.tar.gz\n6d1176173c44c142a3f625d4b67da49054fa91c4b4b597f6fb0d051584b125bc  ai-jail-macos-aarch64.tar.gz\nbea0df5b143de69d550e50fa6929968d7a63dbbfb6790f8f676d424370c09199  ai-jail_3.2.0_amd64.deb\n```\n\n## Install\n```bash\nbrew tap akitaonrails/tap && brew install ai-jail\nyay -S ai-jail-bin\ncargo install --locked ai-jail\n# Debian/Ubuntu: download the .deb below, then\nsudo apt install ./ai-jail_*_amd64.deb\n```\n",
-      "assets": [
-        {
-          "name": "ai-jail-linux-x86_64.tar.gz",
-          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v3.2.0/ai-jail-linux-x86_64.tar.gz",
-          "size": 2355709,
-          "downloads": 81
-        },
-        {
-          "name": "ai-jail-linux-x86_64.tar.gz.sha256",
-          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v3.2.0/ai-jail-linux-x86_64.tar.gz.sha256",
-          "size": 94,
-          "downloads": 5
-        },
-        {
-          "name": "ai-jail-macos-aarch64.tar.gz",
-          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v3.2.0/ai-jail-macos-aarch64.tar.gz",
-          "size": 2005495,
-          "downloads": 26
-        },
-        {
-          "name": "ai-jail-macos-aarch64.tar.gz.sha256",
-          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v3.2.0/ai-jail-macos-aarch64.tar.gz.sha256",
-          "size": 95,
-          "downloads": 4
-        },
-        {
-          "name": "ai-jail_3.2.0_amd64.deb",
-          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v3.2.0/ai-jail_3.2.0_amd64.deb",
-          "size": 2009382,
-          "downloads": 8
-        },
-        {
-          "name": "ai-jail_3.2.0_amd64.deb.sha256",
-          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v3.2.0/ai-jail_3.2.0_amd64.deb.sha256",
-          "size": 90,
-          "downloads": 3
-        }
-      ]
-    },
-    {
-      "tag": "v3.1.0",
-      "name": "v3.1.0",
-      "date": "2026-11-06T06:20:28Z",
-      "url": "https://github.com/akitaonrails/ai-jail/releases/tag/v3.1.0",
-      "prerelease": false,
-      "body": "# v3.1.0\n\nai-jail 3.1 replaces the first-run checklist with one persistent terminal UI\nthat keeps access choices, security explanations, editors, and final review in\nthe same session. It also brings the important host capabilities into one\nauditable interface without changing their CLI equivalents.\n\n## Guided access UI\n\n- The new Ratatui interface has responsive split/stacked layouts, keyboard\n  navigation, concise details, explicit focus, monochrome-safe state labels,\n  and Cancel-first dialogs for OPEN authority. It never asks TUI users to type\n  `OPEN` or answer a separate y/n prompt.\n- `Fully closed`, `For developers`, and `Mostly open` presets preview their\n  effects live before they are applied. The developer preset enables filtered\n  model/package access, harness state, and the visibly OPEN host GitHub token;\n  unrestricted networking, SSH, loopback, and container-engine control stay\n  closed.\n- The searchable environment selector displays names but never values. The\n  directory browser supports filtering, path completion, a separate selected\n  pane, one-key read-only/read-write changes, and security validation before a\n  path becomes a grant.\n- Selected-key SSH, trusted wrapper requests, and the complete effective-access\n  review now remain inside the same UI. Wrapper requests begin undecided and\n  require an explicit approve or reject decision.\n- An additional-capabilities screen covers uncommon host integrations,\n  credential stores, devices, workspace options, and macOS compatibility.\n  A tested CLI/TUI parity inventory prevents future options from silently\n  disappearing from the onboarding design.\n\n## Container and network clarity\n\n- Docker/Podman control is a first-page OPEN capability that no preset enables.\n  ai-jail discovers reachable Unix sockets from `DOCKER_HOST`,\n  `CONTAINER_HOST`, rootless runtime locations, Docker Desktop, Colima, and\n  conventional rootful paths. TCP/SSH daemon endpoints are not mounted.\n- Linux and macOS now pass the exact admitted socket through both\n  `DOCKER_HOST` and `CONTAINER_HOST`, so Docker-compatible and native Podman\n  clients use the same reviewed endpoint.\n- The unrestricted-network choice now states plainly that closing it may still\n  leave selected filtered destinations reachable, while `Fully closed` blocks\n  all destinations.\n\n## Security and documentation\n\n- Forge authority shown during onboarding is captured without loading a\n  credential and compared with the runtime binding immediately before launch.\n  If repository identity or authority appears, disappears, or changes after\n  review, launch fails closed.\n- OPEN/CLOSED language, final-review behavior, presets, migration boundaries,\n  and capability parity are covered by provenance-linked tests and current\n  user, security, wrapper, and TUI design documentation.\n- The README now includes current screenshots of the main access review,\n  environment selector, and directory browser.\n\nSee the [onboarding guide](../docs/USER_GUIDE.md) for complete walkthroughs and\nthe [CLI/TUI parity contract](../docs/CLI_TUI_PARITY.md) for the maintained\ncapability inventory.\n\n## Checksums (SHA256)\n```\n1e2bc630079f7db40ca33884ba83141e20ca640a8604b56cd13b3430b3995aee  ai-jail-linux-x86_64.tar.gz\n301934d6730373b20510e93639bdfbb5c16982cb3512e4c7e5c4fe408e45504a  ai-jail-macos-aarch64.tar.gz\n54063805ae61ce203622b5335c4cd049ddede556d656e2143e7b7dfeab99595c  ai-jail_3.1.0_amd64.deb\n```\n\n## Install\n```bash\nbrew tap akitaonrails/tap && brew install ai-jail\nyay -S ai-jail-bin\ncargo install --locked ai-jail\n# Debian/Ubuntu: download the .deb below, then\nsudo apt install ./ai-jail_*_amd64.deb\n```\n",
-      "assets": [
-        {
-          "name": "ai-jail-linux-x86_64.tar.gz",
-          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v3.1.0/ai-jail-linux-x86_64.tar.gz",
-          "size": 2346206,
-          "downloads": 74
-        },
-        {
-          "name": "ai-jail-linux-x86_64.tar.gz.sha256",
-          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v3.1.0/ai-jail-linux-x86_64.tar.gz.sha256",
-          "size": 94,
-          "downloads": 4
-        },
-        {
-          "name": "ai-jail-macos-aarch64.tar.gz",
-          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v3.1.0/ai-jail-macos-aarch64.tar.gz",
-          "size": 1993725,
-          "downloads": 28
-        },
-        {
-          "name": "ai-jail-macos-aarch64.tar.gz.sha256",
-          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v3.1.0/ai-jail-macos-aarch64.tar.gz.sha256",
-          "size": 95,
-          "downloads": 1
-        },
-        {
-          "name": "ai-jail_3.1.0_amd64.deb",
-          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v3.1.0/ai-jail_3.1.0_amd64.deb",
-          "size": 2002746,
-          "downloads": 1
-        },
-        {
-          "name": "ai-jail_3.1.0_amd64.deb.sha256",
-          "url": "https://github.com/akitaonrails/ai-jail/releases/download/v3.1.0/ai-jail_3.1.0_amd64.deb.sha256",
-          "size": 90,
-          "downloads": 1
         }
       ]
     }

@@ -42,7 +42,7 @@
         },
         {
           "title": "Windows",
-          "text": "지원하지 않습니다. WSL2를 쓰고 그 안에서 Linux 절차를 따르세요."
+          "text": "네이티브로는 지원하지 않습니다. WSL2를 쓰고 그 안에서 Linux 절차를 따르세요(WSL2에서는 사용 가능한 경우 <code>--gpu</code>가 <code>/dev/dxg</code>를 전달합니다)."
         }
       ]
     }
@@ -167,7 +167,7 @@
       "알아 둘 점"
     ],
     "notes": {
-      "claude": "두 번째 Claude 프로필을 쓰려면 <code>--claude-dir</code>로 해당 디렉터리를 지정하세요.",
+      "claude": "두 번째 Claude 프로필을 쓰려면 <code>--claude-dir</code>로 해당 디렉터리를 지정하세요(Claude Code 2.1.347 이상에서 전역 지침을 유지하려면 <code>@~/.claude/CLAUDE.md</code>를 가져오고 <code>CLAUDE.md</code>와 <code>rules</code>만 매핑하세요. 에이전트 로그인을 공유한 채 로그아웃하면 호스트도 함께 로그아웃됩니다).",
       "codex": "창 크기를 바꾸면 ai-jail이 Codex에 다시 그리기 키를 보냅니다. macOS에서 락다운이 아닐 때 Codex는 <code>--no-agent-state</code>를 주더라도 전용 <code>ps</code> 심과 시작에 필요한 지정 시스템 서비스를 받습니다. Keychain 조회와 호스트 제어 소켓은 여전히 에이전트 상태가 필요합니다.",
       "opencode": "<code>--standalone</code>을 쓰거나, ai-jail 안에서 <code>opencode serve --service</code>와 <code>opencode pair</code>를 실행하세요. 위의 문제 해결 항목을 보세요.",
       "antigravity": "Gemini와 Google 로그인을 공유합니다. 직접 실행하는 <code>agy</code>와 <code>antigravity-cli</code> 별칭도 같은 상태와 기본 Cloud Code·OAuth API 호스트를 받으며, 텔레메트리는 제외된 채로 남습니다.",

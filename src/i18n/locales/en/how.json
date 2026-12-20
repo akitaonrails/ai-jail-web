@@ -79,7 +79,7 @@
         "name": "Terminal proxy",
         "tag": "what comes out",
         "is": "The agent runs behind its own pseudo-terminal, and what it prints passes through a terminal parser before it reaches your screen. The same proxy draws the ai-jail status bar on the bottom row.",
-        "stops": "The proxy filters out escape sequences that touch your clipboard or query your terminal, including UTF-8-encoded C1 control sequences. Opt-in <code>--terminal-appearance</code> allows only background-color discovery (OSC 11), DA1 identity, and Mode 2031 live theme changes while keeping clipboard and unrelated queries blocked. Inside tmux or zellij the proxy turns itself off, because nested terminals fight over resizing."
+        "stops": "The proxy filters out escape sequences that touch your clipboard or query your terminal, including UTF-8-encoded C1 control sequences. Opt-in <code>--terminal-appearance</code> allows only background-color discovery (OSC 11), DA1 identity, and Mode 2031 live theme changes while keeping clipboard and unrelated queries blocked. It also hands the terminal back on foreground job suspension (<code>fg</code> to resume) and resets xterm <code>modifyOtherKeys</code> on exit. Inside tmux or zellij the proxy turns itself off, because nested terminals fight over resizing."
       }
     ]
   },
@@ -163,7 +163,7 @@
     ],
     "windows": {
       "title": "Windows",
-      "text": "There is no Windows backend. Install WSL2 and use the Linux version inside it, where you get all the Linux layers."
+      "text": "There is no Windows backend. Install WSL2 and use the Linux version inside it, where you get all the Linux layers (and <code>--gpu</code> passes through <code>/dev/dxg</code> when available)."
     }
   },
   "blocks": {
